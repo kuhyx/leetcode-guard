@@ -6,7 +6,7 @@
 # fail in production.
 bandit==1.9.4
 codespell==2.4.3
-coverage==7.17.5
+coverage==7.18.0
 crdt-sync @ git+https://github.com/kuhyx/utils@crdt-sync-v0.11.1#subdirectory=crdt-sync
 earned-time @ git+https://github.com/kuhyx/utils@earned-time-v0.24.0#subdirectory=earned_time
 focus-project @ git+https://github.com/kuhyx/utils@focus-project-v0.10.1#subdirectory=focus_project
@@ -17,7 +17,7 @@ leetcode-coach @ git+https://github.com/kuhyx/utils@leetcode-coach-v0.1.7#subdir
 mcp==2.3.0
 mypy==2.4.1
 pre-commit==4.7.0
-pylint==4.1.4
+pylint==4.1.5
 pytest==9.2.0
 pytest-cov==7.1.0
 pytest-randomly==5.1.0

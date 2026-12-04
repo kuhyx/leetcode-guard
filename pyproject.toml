@@ -375,6 +375,11 @@ addopts = [
     "--strict-markers",
     "--strict-config",
     "-ra",
+    # Parallel execution via xdist (workstealing) so the gate step finishes < 60 s.
+    "-n",
+    "auto",
+    "--dist",
+    "worksteal",
     # A fixture-only plugin module rather than more conftest.py, which is
     # already near the repo's 400-line cap. Registering it as a plugin is what
     # makes its autouse gatelock hermeticity apply suite-wide.

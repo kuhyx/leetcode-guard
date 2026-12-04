@@ -71,7 +71,7 @@ dev_dependencies:
   flutter_launcher_icons: 0.14.4
   flutter_test:
     sdk: flutter
-  very_good_analysis: ^11.0.0
+  very_good_analysis: ^11.1.0
   # The fake WebView platform the LeetCode view's tests run on.
   webview_flutter_platform_interface: 2.15.1
 
