@@ -28,7 +28,7 @@ import threading
 import time
 from typing import TYPE_CHECKING, Any
 
-from leetcode_guard import _gate, _lock_poll
+from leetcode_guard import _gate, _lock_reveal
 from leetcode_guard._auth import AuthState
 from leetcode_guard._leetcode import GraphQLResult
 from leetcode_guard._lock import LeetcodeGuard
@@ -118,7 +118,9 @@ def trial(rtt: float, workdir: Path, *, lag: float, port: int) -> tuple[float, f
     )
     # Watch the repaint itself: the first model whose balance line differs
     # from the startup one is the credit landing on screen. Patched at module
-    # level so the harness needs no private attribute of the guard.
+    # level, in ``_lock_reveal``: ``repaint`` (the poll's tail) looks it up there.
+    # It was ``_lock_poll`` until repaint moved, and the script then never saw a
+    # credit (``credit inf ms``).
     credited: list[float] = []
     painted: list[str] = []
 
@@ -130,7 +132,7 @@ def trial(rtt: float, workdir: Path, *, lag: float, port: int) -> tuple[float, f
             guard.root.after(10, guard.root.quit)
         return count
 
-    _lock_poll.apply_viewmodel = watched
+    _lock_reveal.apply_viewmodel = watched
     rung: list[float] = []
 
     def ring_later() -> None:
@@ -148,7 +150,7 @@ def trial(rtt: float, workdir: Path, *, lag: float, port: int) -> tuple[float, f
     try:
         guard.root.mainloop()
     finally:
-        _lock_poll.apply_viewmodel = paint
+        _lock_reveal.apply_viewmodel = paint
         guard.on_close()
         guard.root.destroy()
     if guard.nudge_down:

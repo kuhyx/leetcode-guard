@@ -32,7 +32,6 @@ from gatelock import (
     assert_not_under_pytest,
     wait_for_turn,
 )
-from gatelock.error_report import watch_stalls
 
 from leetcode_guard import _errors
 from leetcode_guard import _glyphs as g
@@ -53,6 +52,7 @@ from leetcode_guard._lock_state import EscapeKit, OutageState, RunState
 from leetcode_guard._lock_study import StudyMixin
 from leetcode_guard._network_incident import build_tracker as build_incident_tracker
 from leetcode_guard._poller import PollerSettings, SolvePoller
+from leetcode_guard._stall_watchdog import watching
 from leetcode_guard._study_restart import arm_input, wind_down_study
 from leetcode_guard._sync import sync_quietly
 from leetcode_guard._view import build_guard_view
@@ -167,7 +167,7 @@ class LeetcodeGuard(
             PollerSettings(
                 interval_ms=self.run_state.poll_interval,
                 work=self.check,
-                on_result=self.on_poll_result,
+                on_result=self.deliver_poll_result,
                 executor=deps.seams.executor,
                 on_watch=self.run_state.phases.file_watch,
             ),
@@ -245,6 +245,5 @@ class LeetcodeGuard(
         The stall watch starts here, not at ``GateRoot()``: construction blocks
         Tk on purpose (``wait_for_turn``, the surface build), filed as c890f31a.
         """
-        if _errors.SLOT.reporter is not None:
-            watch_stalls(self.root, _errors.SLOT.reporter)
-        self.lock.run()
+        with watching(self.root, _errors.SLOT.reporter):
+            self.lock.run()

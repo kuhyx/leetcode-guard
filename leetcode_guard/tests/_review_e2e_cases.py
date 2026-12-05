@@ -24,8 +24,8 @@ if TYPE_CHECKING:
 Claims = list[tuple[str, bool]]
 
 _logger: Final = logging.getLogger(__name__)
-ARM_SECONDS: Final = 15.0
-"""A lock arms in 2-3 s here; far past that it never will."""
+ARM_SECONDS: Final = 30.0
+"""A lock arms in 2-3 s here, 10+ s on a host at IO saturation; far past that it never will."""
 SWAP_BOUND: Final = 1.5
 """Seconds from the tutor's rename to the swapped rows on screen: the watch's
 1 s stat period plus one poll. Each rep renames at a different phase of that
@@ -79,13 +79,19 @@ def due_doc(world: World, due_ms: list[int], *, seq: int) -> str:
 
 
 def put_due(world: World, *, due: bool, seq: int) -> float:
-    """Replace the file the way the tutor does (rename); the rename's time."""
+    """Replace the file the way the tutor does (rename); a time just before it.
+
+    Stamped before the rename, not after: a harness descheduled between the
+    rename and the stamp (loaded host) would stamp later than the lock's own
+    sighting of the swap, and ``wait(after=...)`` then never finds it (``inf``).
+    """
     now = int(time.time() * 1000)
     ms = [now - 60_000 * i for i in (1, 2, 3)] if due else [now + 3_600_000]
     tmp = world.tutor / "review_due.json.tmp"
     tmp.write_text(due_doc(world, ms, seq=seq), encoding="utf-8")
+    stamp = time.time()
     os.replace(tmp, world.tutor / "review_due.json")
-    return time.time()
+    return stamp
 
 
 def armed(world: World, want: Callable[[State], bool]) -> State | None:

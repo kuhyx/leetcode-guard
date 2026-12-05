@@ -148,7 +148,7 @@ repos:
         name: Study mode really releases the X grab (Xvfb)
         entry: >-
           xvfb-run -a -s "-screen 0 1600x1200x24"
-          python3 -m scripts.verify_study_grab
+          bash scripts/ci_mirror.sh python -m scripts.verify_study_grab
         language: system
         pass_filenames: false
         always_run: true
@@ -160,7 +160,7 @@ repos:
         name: A SOLVE row's rework button releases the X grab (Xvfb)
         entry: >-
           xvfb-run -a -s "-screen 0 1600x1200x24"
-          python3 -m scripts.verify_study_grab --rework
+          bash scripts/ci_mirror.sh python -m scripts.verify_study_grab --rework
         language: system
         pass_filenames: false
         always_run: true
@@ -173,7 +173,7 @@ repos:
         name: A restart keeps study mode, grab released (Xvfb)
         entry: >-
           xvfb-run -a -s "-screen 0 1600x1200x24"
-          python3 -m scripts.verify_restart_study
+          bash scripts/ci_mirror.sh python -m scripts.verify_restart_study
         language: system
         pass_filenames: false
         always_run: true
@@ -187,7 +187,7 @@ repos:
         name: Review-first row on a real lock (Xvfb)
         entry: >-
           xvfb-run -a -s "-screen 0 1600x1200x24"
-          python3 -m scripts.verify_review_first
+          bash scripts/ci_mirror.sh python -m scripts.verify_review_first
         language: system
         pass_filenames: false
         always_run: true
@@ -199,7 +199,7 @@ repos:
         name: Tooltips stay above a raised lock surface (Xvfb)
         entry: >-
           xvfb-run -a -s "-screen 0 1600x1200x24"
-          python3 -m scripts.verify_tooltip_stack
+          bash scripts/ci_mirror.sh python -m scripts.verify_tooltip_stack
         language: system
         pass_filenames: false
         always_run: true

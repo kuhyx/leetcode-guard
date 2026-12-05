@@ -25,15 +25,17 @@ which no tutor signature could ever match.
 
 from __future__ import annotations
 
+import json
 import logging
 from pathlib import Path
-from typing import Final
+from typing import Final, NamedTuple
 
 from gatelock.log_integrity import verify_entry_hmac
 
+from leetcode_guard._content_memo import ContentMemo, digest, key_digest
 from leetcode_guard._ledger import key_available
 from leetcode_guard._read_json import MISSING
-from leetcode_guard._tutor_read import read_tutor_json
+from leetcode_guard._tutor_read import read_tutor_bytes
 
 _logger: Final = logging.getLogger(__name__)
 
@@ -82,6 +84,48 @@ def _verified(row: object, key_file: Path | None, logger: logging.Logger) -> boo
         return False
 
 
+class _Verdict(NamedTuple):
+    """One file's verification outcome, as remembered."""
+
+    rows: tuple[Row, ...] | None
+    warnings: tuple[str, ...]
+
+
+_VERDICTS: ContentMemo[_Verdict] = ContentMemo()
+"""Verified rows by (file digest, key digest, strict): the ~2,300 HMACs of the
+tutor ledger ran on the Tk thread every poll (c890f31a); now once per change."""
+
+
+def _judge(
+    document: object, path: Path, *, strict: bool, key_file: Path | None
+) -> _Verdict:
+    """Verify every row of a parsed tutor file; the warnings are returned."""
+    warnings: list[str] = []
+    log = _Reasons(warnings)
+    rows = document.get("entries") if isinstance(document, dict) else None
+    if document is MISSING or not isinstance(rows, list):
+        log.warning("tutor file %s missing or malformed: cannot check", path)
+        return _Verdict(None, tuple(warnings))
+    kept = [row for row in rows if _verified(row, key_file, log)]
+    if len(kept) != len(rows):
+        if strict:
+            log.warning(
+                "%s: %d unverified rows: cannot check", path, len(rows) - len(kept)
+            )
+            return _Verdict(None, tuple(warnings))
+        log.warning("%s: %d unverified rows ignored", path, len(rows) - len(kept))
+    return _Verdict(tuple(kept), tuple(warnings))
+
+
+def _parse(data: bytes, path: Path, log: logging.Logger) -> object:
+    """The file's JSON, or :data:`MISSING` (warned) when it is not valid."""
+    try:
+        return json.loads(data.decode("utf-8"))
+    except (ValueError, RecursionError) as exc:
+        log.warning("tutor file %s is not valid JSON, theory unknown: %s", path, exc)
+        return MISSING
+
+
 def signed_rows(
     name: str,
     *,
@@ -97,26 +141,30 @@ def signed_rows(
     row can only pay less, but a dropped state row can un-do a module, which
     would pay theory again. ``reasons`` (a per-poll reader that logs once itself)
     logs nothing and collects each message there instead.
+
+    The verdict is remembered by the digest of the file's bytes and the key's
+    (``_content_memo``) and its warnings replayed on every read, so an unchanged
+    file costs a read and a hash. The rows are shared between callers: read-only.
     """
     path = TUTOR_DIR / name
     log = _reporter(reasons)
     if not key_available(key_file=key_file):
         log.warning("HMAC key unreadable: %s cannot be verified", path)
         return None
-    document = read_tutor_json(path, log)
-    rows = document.get("entries") if isinstance(document, dict) else None
-    if document is MISSING or not isinstance(rows, list):
+    data = read_tutor_bytes(path, log)
+    if data is None:
         log.warning("tutor file %s missing or malformed: cannot check", path)
         return None
-    kept = [row for row in rows if _verified(row, key_file, log)]
-    if len(kept) != len(rows):
-        if strict:
-            log.warning(
-                "%s: %d unverified rows: cannot check", path, len(rows) - len(kept)
-            )
-            return None
-        log.warning("%s: %d unverified rows ignored", path, len(rows) - len(kept))
-    return kept
+    memo_key = (digest(data), key_digest(key_file), strict)
+    verdict = _VERDICTS.get(memo_key)
+    if verdict is None:
+        document = _parse(data, path, log)
+        verdict = _judge(document, path, strict=strict, key_file=key_file)
+        if document is not MISSING:
+            _VERDICTS.put(memo_key, verdict)
+    for message in verdict.warnings:
+        log.warning("%s", message)
+    return None if verdict.rows is None else list(verdict.rows)
 
 
 def detail_of(row: Row) -> dict[str, object]:

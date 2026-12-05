@@ -17,6 +17,7 @@ from leetcode_guard._daycost import local_today
 from leetcode_guard._ledger import to_json
 from leetcode_guard._ledger_entries import credit_entry
 from leetcode_guard._ledger_io import append, load_ledger
+from leetcode_guard._submissions import ProbeStatus, SolveProbe
 from leetcode_guard.tests._guard_factories import create_guard, probe_of
 from leetcode_guard.tests._ledger_fixtures import submission
 from leetcode_guard.tests.test_lock_study import locked_guard
@@ -166,3 +167,52 @@ def test_the_strip_dots_show_banked_progress(tmp_path: Path, hmac_key: Path):
     text = guard.strip_text()
 
     assert (text.filled, text.hollow) == (2, 1)
+
+
+def test_the_poller_path_yields_to_tk_between_the_two_halves(
+    tmp_path: Path, hmac_key: Path
+):
+    """``deliver_poll_result`` harvests now and paints in a later Tk callback."""
+    guard = shortfall_guard(tmp_path, hmac_key, "new-1", demo_mode=False)
+
+    guard.deliver_poll_result(guard.check())
+    ledger = load_ledger(tmp_path / "ledger.json", key_file=hmac_key)
+    assert MONDAY_ROW.format(1) not in ledger.entries  # decide/paint not run yet
+
+    delay, second_half = guard.root.after.call_args.args
+    assert delay == 0
+    second_half()
+    ledger = load_ledger(tmp_path / "ledger.json", key_file=hmac_key)
+    assert MONDAY_ROW.format(1) in ledger.entries
+
+
+def test_a_lock_that_closed_between_the_halves_paints_nothing(
+    tmp_path: Path, hmac_key: Path
+):
+    """The second half checks ``closed`` first: a closed lock is left alone."""
+    guard = shortfall_guard(tmp_path, hmac_key, "new-1", demo_mode=False)
+
+    guard.deliver_poll_result(guard.check())
+    guard.run_state.closed = True
+    guard.root.after.call_args.args[1]()
+
+    ledger = load_ledger(tmp_path / "ledger.json", key_file=hmac_key)
+    assert MONDAY_ROW.format(1) not in ledger.entries
+
+
+def test_a_lock_that_closes_in_the_first_half_never_schedules_the_second(
+    tmp_path: Path, hmac_key: Path, monkeypatch: pytest.MonkeyPatch
+):
+    """A blind outage that closes the lock ends the poll after the first half."""
+    guard = shortfall_guard(tmp_path, hmac_key, "new-1", demo_mode=False)
+    monkeypatch.setattr(guard, "_blind_for_long_enough", lambda: True)
+    monkeypatch.setattr(
+        guard, "_handle_outage", lambda: setattr(guard.run_state, "closed", True)
+    )
+    guard.root.after.reset_mock()
+
+    guard.deliver_poll_result(
+        SolveProbe(status=ProbeStatus.UNVERIFIABLE, submissions=(), reason="x")
+    )
+
+    guard.root.after.assert_not_called()

@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, Any, Final
 from gatelock.log_integrity import compute_entry_hmac, verify_entry_hmac
 
 from leetcode_guard._atomic_json import write_json
+from leetcode_guard._content_memo import ContentMemo, file_digest, key_digest
 from leetcode_guard._problem import Problem, parse_problem
 from leetcode_guard._read_json import MISSING, read_json
 
@@ -145,6 +146,11 @@ def _schema_fault(raw: dict[str, Any]) -> str | None:
     return None
 
 
+_READS: ContentMemo[CachedPool] = ContentMemo()
+"""Parsed pools by (file digest, key digest): one parse serves the lock, the
+theory poll and the snapshot until the file or the key changes."""
+
+
 def read_cache(path: Path, *, key_file: Path | None = None) -> CachedPool | None:
     """Load a previously written pool, or ``None`` if there isn't a usable one.
 
@@ -152,8 +158,25 @@ def read_cache(path: Path, *, key_file: Path | None = None) -> CachedPool | None
     shared key); an unsigned or edited file still loads, unverified.
 
     Every corruption mode returns ``None`` with a WARNING rather than raising,
-    for the same reason as :func:`write_cache`.
+    for the same reason as :func:`write_cache`. A good pool is remembered by the
+    digest of its bytes (``_content_memo``), so an unchanged file costs a read
+    and a hash, not a 1.2 MB parse and a whole-file HMAC.
     """
+    before = file_digest(path)
+    if before is None:
+        return _parse_cache(path, key_file)
+    key = (before, key_digest(key_file))
+    hit = _READS.get(key)
+    if hit is not None:
+        return hit
+    pool = _parse_cache(path, key_file)
+    if pool is not None and file_digest(path) == before:
+        _READS.put(key, pool)
+    return pool
+
+
+def _parse_cache(path: Path, key_file: Path | None) -> CachedPool | None:
+    """:func:`read_cache` without the memo."""
     raw = _read_object(path)
     if raw is None:
         return None

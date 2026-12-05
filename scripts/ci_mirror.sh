@@ -13,6 +13,8 @@
 #              workflow's install), rebuilt only when requirements.txt changes
 #              (hash-gated so day-to-day runs stay fast);
 #   precommit  `pre-commit run --all-files` (mirrors the pre-commit workflow);
+#   python     run the clean venv's python with the given args (the Xvfb verify
+#              hooks use it: `language: system` python3 has no python-xlib)
 #   pytest     `python -m pytest -n auto --dist worksteal` in that clean venv
 #              (CI_MIRROR_WORKERS=6 under a 4 GiB cap: 24 workers get OOM-killed)
 #              (mirrors Tests; extra args are passed through);
@@ -158,6 +160,7 @@ main() {
         precommit) run_precommit_all_files ;;
         pytest) run_pytest_clean_venv "$@" ;;
         render) run_real_tk_render ;;
+        python) ensure_venv && exec "$VENV_DIR/bin/python" "$@" ;;
         flutter-test) bash "$ROOT/scripts/flutter_test_shard.sh" "$@" ;;
         all)
             ensure_venv
@@ -166,7 +169,7 @@ main() {
             run_real_tk_render
             log "all CI gates passed locally — safe to push"
             ;;
-        *) fail "unknown stage '$stage' (venv|precommit|pytest|render|flutter-test|all)" ;;
+        *) fail "unknown stage '$stage' (venv|precommit|pytest|render|python|flutter-test|all)" ;;
     esac
 }
 

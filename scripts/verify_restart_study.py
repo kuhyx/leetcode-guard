@@ -27,7 +27,8 @@ nudge port or display :0.
 
 from __future__ import annotations
 
-import importlib
+import ctypes
+import ctypes.util
 import json
 import logging
 import os
@@ -103,25 +104,51 @@ def _run(role: str, workdir: Path) -> tuple[list[dict[str, Any]], int]:
 
 
 class _GrabProbe:
-    """Asks X whether some client holds the keyboard grab (python-xlib)."""
+    """Asks X whether some client holds the keyboard grab (libX11 over ctypes).
+
+    Not python-xlib: it is an optional extra that a ``language: system`` hook
+    cannot install, and the pre-push gate failed on its ImportError. libX11 is
+    what Tk itself links, so it is there wherever this script can run at all.
+    """
+
+    _GRAB_SUCCESS = 0
+    _ASYNC = 1
+    _CURRENT_TIME = 0
 
     def __init__(self) -> None:
-        self._x = importlib.import_module("Xlib.X")
-        self._dpy = importlib.import_module("Xlib.display").Display()
+        name = ctypes.util.find_library("X11") or "libX11.so.6"
+        self._x = ctypes.CDLL(name)
+        self._x.XOpenDisplay.restype = ctypes.c_void_p
+        self._x.XOpenDisplay.argtypes = [ctypes.c_char_p]
+        self._x.XDefaultRootWindow.restype = ctypes.c_ulong
+        self._x.XDefaultRootWindow.argtypes = [ctypes.c_void_p]
+        self._x.XGrabKeyboard.restype = ctypes.c_int
+        self._x.XGrabKeyboard.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_ulong,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_int,
+            ctypes.c_ulong,
+        ]
+        self._x.XUngrabKeyboard.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+        self._x.XSync.argtypes = [ctypes.c_void_p, ctypes.c_int]
+        display = os.environ.get("DISPLAY", "").encode() or None
+        self._dpy = self._x.XOpenDisplay(display)
+        if not self._dpy:
+            msg = f"cannot open X display {display!r}"
+            raise RuntimeError(msg)
+        self._root = self._x.XDefaultRootWindow(self._dpy)
 
     def held(self) -> bool:
         """Take the grab if it is free and give it straight back."""
-        owner_events = True
-        got = self._dpy.screen().root.grab_keyboard(
-            owner_events,
-            self._x.GrabModeAsync,
-            self._x.GrabModeAsync,
-            self._x.CurrentTime,
+        got = self._x.XGrabKeyboard(
+            self._dpy, self._root, 1, self._ASYNC, self._ASYNC, self._CURRENT_TIME
         )
-        self._dpy.sync()
-        if got == self._x.GrabSuccess:
-            self._dpy.ungrab_keyboard(self._x.CurrentTime)
-            self._dpy.sync()
+        self._x.XSync(self._dpy, 0)
+        if got == self._GRAB_SUCCESS:
+            self._x.XUngrabKeyboard(self._dpy, self._CURRENT_TIME)
+            self._x.XSync(self._dpy, 0)
             return False
         return True
 

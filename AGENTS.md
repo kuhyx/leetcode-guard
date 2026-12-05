@@ -163,6 +163,15 @@ see it; `scripts/verify_heartbeat_upgrade.py` seeds a profile with 1.0.0 first. 
 **A swapped idle lock stalls Tk >1 s** (2026-11-22): the unit pins `MemorySwapMax=0`, deploy sets
 it live; never `MemoryLow`/mlock (no-ops), Open's browser gets its own scope. `verify_stall_swap.py`.
 
+**The lock's poll must stay cheap on the Tk thread** (c890f31a, third recurrence 2026-12-05): the
+poll handler ran ~250 ms of CPU every tick (pool cache parsed twice, ~2,300 tutor-ledger HMACs, the
+ledger's own rows) and a loaded host stretched it past 1 s. The pool parse, the tutor rows' verdicts
+and the ledger rows' verdicts are memoised by the digest of the file's bytes and the key's
+(`_content_memo`; never by mtime/size). `_stall_watchdog` logs the Tk thread's stack and
+`/proc/pressure` + loadavg to the journal when the loop is >0.5 s late, so a recurrence names its
+cause. `scripts/verify_tk_wait_load.py` is the load check (`max_wait_s`); a new per-poll file read on
+the Tk thread needs a memo of its own.
+
 **`# noqa` / `# type: ignore` are banned by a pygrep hook**, even in docstrings.
 
 **Any module that does `import tkinter as tk` must be added to `TK_MODULES` in

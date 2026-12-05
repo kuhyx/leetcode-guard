@@ -18,6 +18,7 @@ import logging
 from typing import TYPE_CHECKING, Final
 
 from leetcode_guard._atomic_json import write_json
+from leetcode_guard._content_memo import ContentMemo, digest, key_digest
 from leetcode_guard._ledger import (
     CREDIT,
     SEEN,
@@ -35,6 +36,14 @@ if TYPE_CHECKING:
 _logger: Final = logging.getLogger(__name__)
 
 _VERSION: Final = 1
+
+_VERDICTS: ContentMemo[tuple[bool | None, ...]] = ContentMemo()
+"""Per-row verdicts by (file digest, key digest), ``None`` for an unparsable row.
+
+The lock's poll loads the ledger and ``difficulty.json`` on the Tk thread every
+tick; re-verifying every row each time was the bulk of what was left of its CPU
+after the pool and tutor-ledger memos (c890f31a). The verdict is a function of
+the file's bytes and the key's bytes, so those are the memo's key."""
 
 
 @dataclass
@@ -115,7 +124,8 @@ def load_ledger(path: Path, *, key_file: Path | None = None) -> Ledger:
         return ledger
 
     try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        data = path.read_bytes()
+        raw = json.loads(data)
     except OSError, ValueError:
         # .exception() already attaches the traceback, so the exception object
         # must not also be interpolated into the message.
@@ -127,14 +137,25 @@ def load_ledger(path: Path, *, key_file: Path | None = None) -> Ledger:
         _logger.error("ledger at %s has no entries array -- treating it as empty", path)
         return ledger
 
-    for row in rows:
+    memo_key = (digest(data), key_digest(key_file))
+    known = _VERDICTS.get(memo_key) if ledger.integrity_ok else None
+    seen: list[bool | None] = []
+    for index, row in enumerate(rows):
         entry = from_json(row)
         if entry is None:
             ledger.unparsable += 1
             _logger.error("ledger at %s holds an unreadable entry: %r", path, row)
+            seen.append(None)
             continue
-        checked = _with_verification(entry, ledger=ledger, key_file=key_file)
+        verdict = known[index] if known is not None and index < len(known) else None
+        if verdict is None:
+            checked = _with_verification(entry, ledger=ledger, key_file=key_file)
+        else:
+            checked = _with_verdict(entry, verified=verdict, ledger=ledger)
+        seen.append(checked.verified)
         ledger.entries[checked.entry_id] = checked
+    if ledger.integrity_ok and known is None:
+        _VERDICTS.put(memo_key, tuple(seen))
 
     if ledger.tampered:
         _logger.error(
@@ -143,6 +164,18 @@ def load_ledger(path: Path, *, key_file: Path | None = None) -> Ledger:
             ledger.tampered,
         )
     return ledger
+
+
+def _with_verdict(
+    entry: LedgerEntry,
+    *,
+    verified: bool,
+    ledger: Ledger,
+) -> LedgerEntry:
+    """Attach a remembered verdict, counting tampering as a fresh check would."""
+    if not verified:
+        ledger.tampered += 1
+    return replace(entry, detail=dict(entry.detail), verified=verified)
 
 
 def _with_verification(

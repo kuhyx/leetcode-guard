@@ -112,6 +112,10 @@ unfixable = []
 # The restart harness: its PASS/FAIL lines are its output (T201), and it starts
 # its own lock processes by design (S603, a fixed argv of this repo's module).
 "scripts/verify_restart_study.py" = ["S603", "T201"]
+# The Tk-wait load harness: ``HOME`` is redirected before the package is
+# imported, so its imports are lazy (PLC0415); it wraps Tk's ``after`` and
+# multiprocessing seams, which are untyped (ANN401, ARG005).
+"scripts/verify_tk_wait_load.py" = ["ANN401", "ARG005", "PLC0415", "PLW0603"]
 # The tooltip stacking check: its PASS/FAIL lines ARE its output (T201).
 "scripts/verify_tooltip_stack.py" = ["T201"]
 # The evening-chain e2e: its PASS/FAIL lines ARE its output (T201); it starts

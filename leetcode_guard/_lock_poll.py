@@ -183,10 +183,29 @@ class PollMixin:
             )
         return probe
 
-    def on_poll_result(self, probe: SolveProbe | None) -> None:
-        """Fold one probe into the ledger and repaint.
+    def deliver_poll_result(self, probe: SolveProbe | None) -> None:
+        """What the poller calls: :meth:`on_poll_result` in two Tk callbacks.
 
-        ``None`` means :meth:`_check` *raised*, and it used to return here. That
+        The harvest/theory half and the decide/paint half together ran ~100 ms
+        of CPU in one callback, which a loaded host stretched past 1 s
+        (c890f31a). Between them Tk gets to run its other timers.
+        """
+        probe = self._fold_probe(probe)
+        if probe is not None:
+            self.root.after(0, lambda: self._decide_and_paint(probe))
+
+    def on_poll_result(self, probe: SolveProbe | None) -> None:
+        """Fold one probe into the ledger and repaint, in one go."""
+        probe = self._fold_probe(probe)
+        if probe is not None:
+            self._decide_and_paint(probe)
+
+    def _fold_probe(self, probe: SolveProbe | None) -> SolveProbe | None:
+        """First half: count the probe, harvest and mint; ``None`` ends the poll.
+
+        Returns the probe to decide on, or ``None`` when the lock closed.
+
+        A ``None`` probe means :meth:`check` *raised*, and it used to return here. That
         skipped both ``state.record`` and the repaint, so a probe that raised
         every tick -- a bad cookie jar, an SSL failure, a resolver exception --
         left ``consecutive_unverifiable`` at zero for ever. The blind-time route
@@ -216,7 +235,7 @@ class PollMixin:
         elif self._blind_for_long_enough():
             self._handle_outage()
             if self.run_state.closed:
-                return
+                return None
 
         if self.deps.write_ledger:
             moment = self.deps.moment()
@@ -231,7 +250,12 @@ class PollMixin:
             mint_theory(self.ledger, self.deps, demo=self.run_state.demo)
             if result.gained:
                 self._end_burst()
+        return probe
 
+    def _decide_and_paint(self, probe: SolveProbe) -> None:
+        """Second half: decide the day, then release or repaint."""
+        if self.run_state.closed:
+            return
         decision = self.decision()
         if not decision.locked:
             if decision.charge is not None and self.deps.write_ledger:

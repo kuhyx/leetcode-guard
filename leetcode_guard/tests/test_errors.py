@@ -7,7 +7,7 @@ import json
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock
 
-from leetcode_guard import _errors, _lock
+from leetcode_guard import _errors, _stall_watchdog
 from leetcode_guard.tests._guard_factories import create_guard
 
 if TYPE_CHECKING:
@@ -33,7 +33,7 @@ def test_lock_window_watches_stalls_once_installed(
 ) -> None:
     """A lock window built after install reports its own freezes."""
     watch = MagicMock()
-    monkeypatch.setattr(_lock, "watch_stalls", watch)
+    monkeypatch.setattr(_stall_watchdog, "watch_stalls", watch)
     monkeypatch.setattr(_errors.SLOT, "reporter", MagicMock())
     guard, _ = create_guard(tmp_path)
     guard.run()
@@ -52,7 +52,7 @@ def test_stall_clock_starts_with_the_event_loop_not_the_constructor(
     ``run`` hands control to Tk.
     """
     watch = MagicMock()
-    monkeypatch.setattr(_lock, "watch_stalls", watch)
+    monkeypatch.setattr(_stall_watchdog, "watch_stalls", watch)
     monkeypatch.setattr(_errors.SLOT, "reporter", MagicMock())
     guard, _ = create_guard(tmp_path)
     watch.assert_not_called()
@@ -65,7 +65,7 @@ def test_no_reporter_means_no_stall_watch(
 ) -> None:
     """Tests and tools that never installed the reporter watch nothing."""
     watch = MagicMock()
-    monkeypatch.setattr(_lock, "watch_stalls", watch)
+    monkeypatch.setattr(_stall_watchdog, "watch_stalls", watch)
     monkeypatch.setattr(_errors.SLOT, "reporter", None)
     guard, _ = create_guard(tmp_path)
     guard.run()
