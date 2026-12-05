@@ -6,7 +6,7 @@ import json
 from typing import TYPE_CHECKING
 
 from leetcode_guard import _history_store, _history_sync
-from leetcode_guard._history_queries import HistoryPage, HistoryRow
+from leetcode_guard._history_queries import Detail, HistoryPage, HistoryRow
 from leetcode_guard.tests._attempt_helpers import T0
 
 if TYPE_CHECKING:
@@ -25,9 +25,11 @@ class Remote:
         self,
         pages: dict[int, HistoryPage | None],
         code: dict[str, str | None] | None = None,
+        failure: dict[str, dict[str, str | int] | None] | None = None,
     ) -> None:
         self.pages = pages
         self.code = code
+        self.failure = failure
         self.page_calls: list[tuple[str, int]] = []
         self.code_calls: list[str] = []
 
@@ -36,10 +38,16 @@ class Remote:
         self.page_calls.append((slug, offset))
         return self.pages[offset]
 
-    def detail(self, sub_id: str) -> str | None:
-        """``code-<id>`` unless scripted otherwise."""
+    def detail(self, sub_id: str) -> Detail | None:
+        """``code-<id>`` unless scripted otherwise; no failure fields by default.
+
+        A ``code`` map answers per id (a missing id = the whole read failed); a
+        ``failure`` map holds the failure fields per id, ``None`` = read failed.
+        """
         self.code_calls.append(sub_id)
-        return f"code-{sub_id}" if self.code is None else self.code.get(sub_id)
+        code = f"code-{sub_id}" if self.code is None else self.code.get(sub_id)
+        fields = {} if self.failure is None else self.failure.get(sub_id, {})
+        return None if code is None or fields is None else Detail(code, fields)
 
 
 def run(remote: Remote, key: Path, at: float = T0 + 60) -> str:
@@ -47,7 +55,7 @@ def run(remote: Remote, key: Path, at: float = T0 + 60) -> str:
     return _history_sync.history_line(
         clock=lambda: at,
         fetch_page=remote.page,
-        fetch_code=remote.detail,
+        fetch_detail=remote.detail,
         key_file=key,
     )
 

@@ -47,6 +47,7 @@ from leetcode_guard._difficulty import credited_slugs
 from leetcode_guard._difficulty_resolve import resolve_difficulties
 from leetcode_guard._display_lines import (
     attempts_line,
+    delayed_line,
     history_line,
     phone_errors_line,
     push_line,
@@ -207,6 +208,7 @@ def main(*, key_file: Path | None = None) -> int:
     print(f"phone errors: {phone_errors_line()}")
     # Last, so their network calls cannot delay the lines above.
     print(f"attempts: {attempts_line(key_file)}")
+    print(f"delayed: {delayed_line(key_file)}")
     print(f"history: {history_line(key_file)}")
     return EXIT_OK
 

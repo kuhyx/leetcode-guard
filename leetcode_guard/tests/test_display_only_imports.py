@@ -39,6 +39,7 @@ DISPLAY_ONLY = {
     "_attempt_queries",
     # Per-problem submission history with code (phase 2): context for a
     # coaching Claude. ``_history_sync`` is NOT listed, like ``_attempt_line``.
+    "_history_failure",
     "_history_queries",
     "_history_store",
     # The coach log's finished reviews: they clear a flag, so a decider that read
@@ -50,6 +51,15 @@ DISPLAY_ONLY = {
     "_postmortem_rows",
     # The running post-mortem's stage and ETA (unsigned progress.json).
     "_postmortem_progress",
+    # Delayed checks and the twin hold-back: they read the tutor's unsigned
+    # ``log.jsonl``/``cards.json``/``coverage.json`` and write an unsigned
+    # record. They only choose which problems are SUGGESTED; ``_delayed_view``
+    # (the pure part the lock's poll shares) is a producer below.
+    "_delayed_checks",
+    "_delayed_gate",
+    "_delayed_plan",
+    "_delayed_seen",
+    "_twins",
 }
 DISPLAY_PRODUCERS = {
     # The lock's unit view (SPEC C5): it reads the tutor's cards.json and
@@ -68,6 +78,13 @@ DISPLAY_PRODUCERS = {
     # Its file watch: only brings the lock's poll forward, but it stats the same
     # tutor file, so no decider may depend on it either.
     "_review_file_watch",
+    # Delayed checks, as far as the lock's repaint needs them: the signed
+    # credits' times and which "solved" slugs may not hide an offered check.
+    # ``_pool_delayed`` applies the plan to the ranked list and ``_delayed_sync``
+    # is the harvester's fenced writer; neither may reach a decider.
+    "_delayed_view",
+    "_pool_delayed",
+    "_delayed_sync",
 }
 DECIDER_PREFIXES = (
     "_balance",

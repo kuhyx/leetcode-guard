@@ -46,6 +46,9 @@ SITE_DOWN: Final = "☁✗"
 """LeetCode is down while this machine is online."""
 SITE_UP: Final = "☁✓"
 OPEN: Final = "↗"
+DELAYED_CHECK: Final = "⟳"
+"""A delayed check (a clockwise open circle arrow): solved before or held back,
+offered now to see whether the repaired idea holds. It does not count as practice."""
 THEORY_PENDING: Final = "✎"
 """The tutor has not taught this problem's block yet (``_theory``)."""
 ESCAPE: Final = "⎋"
@@ -105,7 +108,14 @@ def weight_mark(difficulty: str) -> str:
     return CREDIT * _WEIGHT.get(difficulty, 1)
 
 
-def problem_mark(difficulty: str, ac_rate: float, *, waits: bool = False) -> str:
-    """A row's mark: ``◆◆  48%``, led by the pencil while its theory waits."""
+def problem_mark(
+    difficulty: str, ac_rate: float, *, waits: bool = False, delayed: bool = False
+) -> str:
+    """A row's mark: ``◆◆  48%``, led by the pencil while its theory waits.
+
+    A delayed check leads with :data:`DELAYED_CHECK` as well.
+    """
     mark = f"{weight_mark(difficulty)}  {ac_rate:.0f}%"
-    return f"{THEORY_PENDING}  {mark}" if waits else mark
+    if waits:
+        mark = f"{THEORY_PENDING}  {mark}"
+    return f"{DELAYED_CHECK}  {mark}" if delayed else mark

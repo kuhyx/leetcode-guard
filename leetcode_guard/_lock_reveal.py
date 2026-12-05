@@ -96,10 +96,13 @@ class RevealMixin:
         """Submit the next unchecked batch, if any and if nothing is in flight."""
         if self.run_state.closed or self.reveal_blind or self.reveal_future is not None:
             return
+        # An offered delayed check is solved on purpose: LeetCode's "solved" must
+        # not remove it (``_delayed_view``); a new solve closes it via the probe.
+        offered = self.deps.pool.delayed_slugs
         unchecked = [
             line.slug
             for line in self.model.problems[: self._reveal_depth]
-            if line.slug and line.slug not in self._checked
+            if line.slug and line.slug not in self._checked and line.slug not in offered
         ]
         slugs = unchecked[:ROW_BATCH]
         if not slugs:
@@ -137,7 +140,10 @@ class RevealMixin:
             self.deps.pool = replace(
                 pool,
                 problems=tuple(
-                    p for p in pool.problems if p.title_slug not in evidence.solved
+                    p
+                    for p in pool.problems
+                    if p.title_slug not in evidence.solved
+                    or p.title_slug in pool.delayed_slugs
                 ),
             )
             self.model = self.build_model(self._last_probe)

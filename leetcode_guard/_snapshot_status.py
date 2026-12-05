@@ -160,6 +160,7 @@ def status_section(full: FullStatus) -> dict[str, Any]:
                 "difficulty": item.difficulty,
                 "ac_rate": item.ac_rate,
                 "url": item.url,
+                "delayed_check": item.delayed_check,
             }
             for item in full.gate.pool.suggestions
         ],

@@ -3,14 +3,16 @@
 kuhy, 2026-11-22: a Claude coaching a problem "should also have access to my
 history of approaches", failed and accepted. Each run mirrors ONE slug into
 ``history/<slug>.json`` (``_history_store``), at most one page of
-``questionSubmissionList`` plus ``CODE_BUDGET`` ``submissionDetails`` reads, so
+``questionSubmissionList`` plus ``CODE_BUDGET`` ``submissionDetails`` reads (each
+fills the code and, on a failed row, the compiler message / failing test), so
 the harvester's minute stays a handful of requests and a rate limit (which
 LeetCode answers like an expired session) is never provoked.
 
 Which slug: the problems he touched (attempts.json submissions, ledger credits),
 in this order -- one with activity newer than its mirror, newest first; then a
-mirror still owing an older page; then one still owing code. Nothing due: no
-request at all.
+mirror still owing an older page; then one still owing code or, on a failed row,
+its failure detail (a read takes the newest owing rows first, which also
+backfills mirrors written before the detail existed). Nothing due: no request.
 
 Called by ``_harvest_run.main`` after the attempts line, fenced there like it:
 nothing here may stop a credit or change the exit code. Reads the ledger only
@@ -36,11 +38,11 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-    from leetcode_guard._history_queries import HistoryPage
+    from leetcode_guard._history_queries import Detail, HistoryPage
     from leetcode_guard._history_store import Mirror
 
     PageFn = Callable[[str, int], HistoryPage | None]
-    CodeFn = Callable[[str], str | None]
+    DetailFn = Callable[[str], Detail | None]
 
 _logger: Final = logging.getLogger(__name__)
 
@@ -67,7 +69,7 @@ def _activity(key_file: Path | None) -> dict[str, int]:
 
 
 def _pick(activity: dict[str, int]) -> tuple[Mirror, int | None] | None:
-    """The slug due now and the page offset to fetch (``None`` = code only)."""
+    """The slug due now and the page offset to fetch (``None`` = reads only)."""
     later: list[tuple[Mirror, int | None]] = []
     for slug in sorted(activity, key=lambda name: (-activity[name], name)):
         mirror = load(slug)
@@ -75,7 +77,7 @@ def _pick(activity: dict[str, int]) -> tuple[Mirror, int | None] | None:
             return mirror, 0
         if not mirror.complete:
             later.append((mirror, mirror.next_offset))
-        elif mirror.missing_code():
+        elif mirror.owed():
             later.append((mirror, None))
     owing_page = [item for item in later if item[1] is not None]
     return (owing_page or later or [None])[0]
@@ -108,7 +110,7 @@ def history_line(
     *,
     clock: Callable[[], float] = time.time,
     fetch_page: PageFn | None = None,
-    fetch_code: CodeFn | None = None,
+    fetch_detail: DetailFn | None = None,
     key_file: Path | None = None,
 ) -> str:
     """Mirror one due slug; describe what happened, for the journal.
@@ -116,37 +118,42 @@ def history_line(
     Args:
         clock: Unix seconds; injected so tests never sleep.
         fetch_page: ``(slug, offset) -> page``; ``None`` = the harvester's client.
-        fetch_code: ``submission id -> code``; ``None`` = the harvester's client.
+        fetch_detail: ``submission id -> code and failure``; ``None`` = the
+            harvester's client.
         key_file: The ledger's HMAC key override, for tests.
 
     Returns:
         ``idle``, ``<slug>: could not check``, or
-        ``<slug>: 7 submissions, 5 with code``.
+        ``<slug>: 7 submissions, 5 with code, 3/4 failed with detail``.
     """
     due = _pick(_activity(key_file))
     if due is None:
         return "idle"
     mirror, offset = due
-    page_fn, code_fn = _client_fns(fetch_page, fetch_code)
+    page_fn, detail_fn = _client_fns(fetch_page, fetch_detail)
     if offset is not None:
         page = page_fn(mirror.slug, offset)
         if page is None:
             return f"{mirror.slug}: could not check"
         _merge_page(mirror, offset, page)
         mirror.fetched_at = int(clock())
-    for sub_id in mirror.missing_code()[:CODE_BUDGET]:
-        mirror.set_code(sub_id, code_fn(sub_id))
+    for sub_id in mirror.owed()[:CODE_BUDGET]:
+        mirror.set_detail(sub_id, detail_fn(sub_id))
     save(mirror)
     rows = _plural(len(mirror.rows), "submission")
-    return f"{mirror.slug}: {rows}, {mirror.with_code()} with code"
+    line = f"{mirror.slug}: {rows}, {mirror.with_code()} with code"
+    held, failed = mirror.with_failure()
+    return f"{line}, {held}/{failed} failed with detail" if failed else line
 
 
-def _client_fns(page: PageFn | None, code: CodeFn | None) -> tuple[PageFn, CodeFn]:
+def _client_fns(
+    page: PageFn | None, detail: DetailFn | None
+) -> tuple[PageFn, DetailFn]:
     """The injected fetchers, or both bound to one production client."""
-    if page is not None and code is not None:
-        return page, code
+    if page is not None and detail is not None:
+        return page, detail
     post = build_client().post
     return (
         page or (lambda slug, offset: _history_queries.fetch_page(post, slug, offset)),
-        code or (lambda sub_id: _history_queries.fetch_code(post, sub_id)),
+        detail or (lambda sub_id: _history_queries.fetch_detail(post, sub_id)),
     )

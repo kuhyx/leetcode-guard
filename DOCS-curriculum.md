@@ -114,6 +114,12 @@ before any window opens, so a raise here is a lock that never arms.
 
 The mark fails closed; the list fails open.
 
+## Delayed checks and twins
+
+Re-queued checks (`delayed_checks.json`), the review gate and the 7-day twin hold-back are
+documented in `DOCS-attempts.md` ("Delayed checks and twin hold-back"). They read the same tutor
+files as the theory marks, fail open the same way, and only change what is *suggested*.
+
 ## Known limits
 
 Theory state is read once per resolve. The pencil mark and the order refresh

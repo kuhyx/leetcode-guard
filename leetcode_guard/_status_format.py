@@ -11,6 +11,7 @@ from dataclasses import asdict
 from typing import TYPE_CHECKING, Any
 
 from leetcode_guard._debt import debt_summary
+from leetcode_guard._glyphs import DELAYED_CHECK
 from leetcode_guard._progress import DIFFICULTY_WEIGHTS
 from leetcode_guard._status_unit import unit_lines
 
@@ -111,6 +112,7 @@ def format_status(snapshot: StatusSnapshot) -> str:
     lines.extend(f"  note: {note}" for note in snapshot.pool.notes)
     lines.extend(
         f"  {index:2d}. {item.title} -- {item.difficulty} - {item.ac_rate:.1f}%"
+        + (f"  {DELAYED_CHECK} delayed check" if item.delayed_check else "")
         for index, item in enumerate(snapshot.pool.suggestions, start=1)
     )
     return "\n".join(lines)

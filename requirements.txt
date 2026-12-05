@@ -13,7 +13,7 @@ focus-project @ git+https://github.com/kuhyx/utils@focus-project-v0.10.1#subdire
 freedays @ git+https://github.com/kuhyx/utils@freedays-v0.4.4#subdirectory=freedays
 gatelock @ git+https://github.com/kuhyx/utils@gatelock-v0.16.2#subdirectory=gatelock
 kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.3.2#subdirectory=kuhy_credit
-leetcode-coach @ git+https://github.com/kuhyx/utils@leetcode-coach-v0.1.7#subdirectory=leetcode_coach
+leetcode-coach @ git+https://github.com/kuhyx/utils@leetcode-coach-v0.1.8#subdirectory=leetcode_coach
 mcp==2.3.0
 mypy==2.4.1
 pre-commit==4.7.0
@@ -24,5 +24,5 @@ pytest-randomly==5.1.0
 pytest-xdist==3.8.0
 requests==2.34.2
 ruff==0.17.6
-sickdays @ git+https://github.com/kuhyx/utils@sickdays-v0.5.9#subdirectory=sickdays
+sickdays @ git+https://github.com/kuhyx/utils@sickdays-v0.5.10#subdirectory=sickdays
 types-requests==2.33.0.20261030

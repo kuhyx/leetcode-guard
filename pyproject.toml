@@ -28,9 +28,9 @@ dependencies = [
     "freedays @ git+https://github.com/kuhyx/utils@freedays-v0.4.4#subdirectory=freedays",
     # The "Created by kuhy" logo on the lock window.
     "kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.3.2#subdirectory=kuhy_credit",
-    "sickdays @ git+https://github.com/kuhyx/utils@sickdays-v0.5.9#subdirectory=sickdays",
+    "sickdays @ git+https://github.com/kuhyx/utils@sickdays-v0.5.10#subdirectory=sickdays",
     "focus-project @ git+https://github.com/kuhyx/utils@focus-project-v0.10.1#subdirectory=focus_project",
-    "leetcode-coach @ git+https://github.com/kuhyx/utils@leetcode-coach-v0.1.7#subdirectory=leetcode_coach",
+    "leetcode-coach @ git+https://github.com/kuhyx/utils@leetcode-coach-v0.1.8#subdirectory=leetcode_coach",
     "requests==2.34.2",
 ]
 

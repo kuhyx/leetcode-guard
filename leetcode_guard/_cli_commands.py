@@ -70,12 +70,15 @@ def cmd_probe() -> int:
         )
 
     now = datetime.now(tz=UTC).timestamp()
+    ledger = load_ledger(LEDGER_FILE)
     pool = resolve_pool(
         client.post,
         POOL_CACHE_FILE,
         now=now,
         solved=SolvedKnowledge(
-            auth=client.auth, slugs=solved_slugs(load_ledger(LEDGER_FILE))
+            auth=client.auth,
+            slugs=solved_slugs(ledger),
+            ledger=ledger,
         ),
     )
     print(f"\npool:     {len(pool.problems)} problems from {pool.source}")
@@ -198,12 +201,15 @@ def cmd_cache_statements() -> int:
     """Mirror problem statements so the lock is usable with no network."""
     client = build_client()
     now = datetime.now(tz=UTC).timestamp()
+    ledger = load_ledger(LEDGER_FILE)
     pool = resolve_pool(
         client.post,
         POOL_CACHE_FILE,
         now=now,
         solved=SolvedKnowledge(
-            auth=client.auth, slugs=solved_slugs(load_ledger(LEDGER_FILE))
+            auth=client.auth,
+            slugs=solved_slugs(ledger),
+            ledger=ledger,
         ),
     )
     targets = pool.problems[:STATEMENT_CACHE_COUNT]

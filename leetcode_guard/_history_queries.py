@@ -9,7 +9,9 @@ Measured 2026-11-22 with a live cookie (slug ``matrix-diagonal-sum``,
 submission on the problem, failed ones included (``Accepted``, ``Wrong Answer``,
 ``Compile Error``), 20 a page with ``hasNext``, each with ``id statusDisplay
 lang timestamp runtime memory``; ``timestamp`` is Unix seconds as a string.
-``submissionDetails(id)`` returns the ``code``. Both need the session cookie.
+``submissionDetails(id)`` returns the ``code`` and, for a failed one, the
+compiler message, the runtime error or the failing test (``_history_failure``).
+Both need the session cookie.
 
 Two-valued like ``_attempt_queries``: ``None`` is "could not check" (transport
 error, GraphQL error, or the HTTP 200 with a null payload of an expired session
@@ -21,6 +23,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 import logging
 from typing import TYPE_CHECKING, Final
+
+from leetcode_guard._history_failure import FIELDS, parse
 
 if TYPE_CHECKING:
     from leetcode_guard._leetcode import GraphQLResult, PostFn
@@ -42,11 +46,21 @@ query submissionList($offset: Int!, $limit: Int!, $questionSlug: String!) {
 }
 """
 
-DETAIL_QUERY: Final = """
-query submissionDetails($submissionId: Int!) {
-  submissionDetails(submissionId: $submissionId) { code }
-}
-"""
+DETAIL_QUERY: Final = (
+    "query submissionDetails($submissionId: Int!) {"
+    f" submissionDetails(submissionId: $submissionId) {{ code {' '.join(FIELDS)} }}"
+    " }"
+)
+
+
+@dataclass(frozen=True)
+class Detail:
+    """One ``submissionDetails`` read: the code and the filled failure fields."""
+
+    code: str | None
+    """``None`` when LeetCode answered without code."""
+    failure: dict[str, str | int]
+    """Failure fields LeetCode filled (``_history_failure.parse``); may be empty."""
 
 
 @dataclass(frozen=True)
@@ -105,11 +119,13 @@ def fetch_page(post: PostFn, slug: str, offset: int) -> HistoryPage | None:
     return HistoryPage(rows, has_next=found.get("hasNext") is True)
 
 
-def fetch_code(post: PostFn, submission_id: str) -> str | None:
-    """The submitted code, or ``None`` when it cannot be read."""
+def fetch_detail(post: PostFn, submission_id: str) -> Detail | None:
+    """The code and failure fields, or ``None`` when they cannot be read."""
     found = _payload(post(DETAIL_QUERY, {"submissionId": int(submission_id)}), _DETAIL)
-    code = None if found is None else found.get("code")
-    return code if isinstance(code, str) else None
+    if found is None:
+        return None
+    code = found.get("code")
+    return Detail(code if isinstance(code, str) else None, parse(found))
 
 
 def _text(item: dict[str, object], key: str) -> str:

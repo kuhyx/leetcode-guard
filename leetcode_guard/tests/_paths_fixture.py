@@ -21,6 +21,8 @@ from leetcode_guard import (
     _coach_reviews,
     _constants,
     _curriculum,
+    _delayed_checks,
+    _delayed_seen,
     _history_store,
     _phase_file,
     _theory,
@@ -96,6 +98,14 @@ def _isolate_paths(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     # Shipped config rather than state, but with the real unit list in force
     # every ordering test would quietly depend on it. Absent = the old order.
     monkeypatch.setattr(_curriculum, "CURRICULUM_FILE", tmp_path / "curriculum.json")
+    # Shipped config, like the curriculum: absent = no delayed checks, so a test
+    # never depends on the real prefix-sums list or the real tutor's reviews.
+    monkeypatch.setattr(
+        _delayed_checks, "DELAYED_CHECKS_FILE", tmp_path / "delayed_checks.json"
+    )
+    monkeypatch.setattr(
+        _delayed_seen, "DELAYED_SEEN_FILE", data / "delayed_checks_seen.json"
+    )
     # The real tutor data dir is live state: a test must never read it.
     monkeypatch.setattr(_theory, "TUTOR_DATA_DIR", tmp_path / "tutor")
     monkeypatch.setattr(_tutor_signed, "TUTOR_DIR", tmp_path / "tutor")

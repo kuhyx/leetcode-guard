@@ -11,6 +11,7 @@ import logging
 from typing import TYPE_CHECKING, Final
 
 from leetcode_guard import _glyphs as g
+from leetcode_guard._constants import SUGGESTION_COUNT
 
 if TYPE_CHECKING:
     from leetcode_guard._pool_resolve import PoolResolution
@@ -37,6 +38,8 @@ class ProblemLine:
     """Credit weight and acceptance rate: ``◆◆  48%``."""
     difficulty: str = ""
     """``Easy``/``Medium``/``Hard``: picks the mark's colour, never painted."""
+    delayed: bool = False
+    """A delayed check (``_delayed_plan``): the mark carries its glyph."""
 
 
 def unit_problems(
@@ -50,12 +53,20 @@ def unit_problems(
     blocks = pool.blocks
     if not unit or blocks is None:
         return pool.problems
-    return tuple(
+    delayed = pool.delayed_slugs
+    mine = tuple(
         p
         for p in pool.problems
         if blocks.unit_id(p) == unit
         and (not easy_only or (p.difficulty == "Easy" and not p.paid_only))
     )
+    # An offered delayed check of another unit still shows: just inside the rows
+    # the surface opens on (as ``PoolResolution.window`` does), behind the unit's
+    # own leading rows, so a narrowed list cannot bury or hide an offer.
+    shown = {p.title_slug for p in mine}
+    extra = tuple(p for p in pool.problems if p.title_slug in delayed - shown)
+    at = min(max(SUGGESTION_COUNT - len(extra), 0), len(mine))
+    return mine[:at] + extra + mine[at:]
 
 
 def note_easy_fallback(unit: str, *, empty: bool) -> None:
@@ -87,6 +98,7 @@ def format_lines(
     lines: list[ProblemLine] = []
     dropped: list[str] = []
     blocks = None if narrowed else pool.blocks
+    delayed = pool.delayed_slugs
     for problem in problems:
         if len(lines) == limit:
             break
@@ -102,8 +114,10 @@ def format_lines(
                     problem.difficulty,
                     problem.ac_rate,
                     waits=blocks is not None and blocks.waits(problem),
+                    delayed=problem.title_slug in delayed,
                 ),
                 difficulty=problem.difficulty,
+                delayed=problem.title_slug in delayed,
             )
         )
     return tuple(lines), tuple(dropped)

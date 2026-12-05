@@ -13,6 +13,7 @@ import time
 from typing import TYPE_CHECKING, Any, Final
 
 from leetcode_guard._daycost import local_today
+from leetcode_guard._delayed_view import ledger_credits, view_solved
 from leetcode_guard._difficulty_resolve import resolve_probe
 from leetcode_guard._escape_flow import is_offerable
 from leetcode_guard._gate import apply_decision
@@ -136,9 +137,20 @@ class PollMixin:
         alone lags a solve by one harvest, and an unverifiable probe harvests
         nothing at all.
         """
-        return solved_slugs(self.ledger) | frozenset(
+        known = solved_slugs(self.ledger) | frozenset(
             item.title_slug for item in probe.submissions
         )
+        # An offered delayed check is solved already; it stays on the list
+        # until a solve at or after its offer (``_delayed_view``).
+        times = [
+            (slug, credit.at)
+            for slug, credits in ledger_credits(self.ledger).items()
+            for credit in credits
+        ]
+        times.extend(
+            (item.title_slug, float(item.timestamp)) for item in probe.submissions
+        )
+        return view_solved(known, self.deps.pool.delayed, times)
 
     def should_offer_escape(self) -> bool:
         """Whether the hatch is currently visible."""

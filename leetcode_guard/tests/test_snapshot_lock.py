@@ -107,6 +107,7 @@ def test_a_problem_row_carries_its_title_difficulty_and_url():
         "title": first.title,
         "difficulty": "Easy",
         "url": f"https://leetcode.com/problems/{first.title_slug}/",
+        "delayed_check": False,
     }
 
 

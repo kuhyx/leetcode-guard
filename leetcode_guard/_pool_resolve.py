@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Final, Literal, TypeGuard
 
 from leetcode_guard._constants import POOL_TTL_SECONDS, SUGGESTION_COUNT
 from leetcode_guard._pool_cache import CachedPool, read_cache, write_cache
+from leetcode_guard._pool_delayed import plan_for, with_requeued, without_held
 from leetcode_guard._pool_fetch import fetch_pool
 from leetcode_guard._pool_notes import ledger_note, refresh_failed_note, stale_note
 from leetcode_guard._pool_verify import (
@@ -35,6 +36,7 @@ if TYPE_CHECKING:
     from leetcode_guard._auth import AuthState
     from leetcode_guard._curriculum import Blocks
     from leetcode_guard._leetcode import PostFn
+    from leetcode_guard._ledger_io import Ledger
 
 _logger: Final = logging.getLogger(__name__)
 
@@ -76,6 +78,11 @@ class SolvedKnowledge:
     """The HMAC key the signed theory phase is verified with; ``None`` = the
     shared key. It decides which unit's Easy problems lead (``_unit_rank``)."""
 
+    ledger: Ledger | None = None
+    """The loaded ledger, for the display-only delayed checks and twin hold-back
+    (``_delayed_plan``): the signed credits' times. ``None`` = no holds, no
+    delayed checks. Nothing that decides reads it from here."""
+
 
 @dataclass(frozen=True)
 class PoolResolution:
@@ -86,6 +93,35 @@ class PoolResolution:
     notes: tuple[str, ...]
     blocks: Blocks | None = None
     """The curriculum order the list was ranked by; ``None`` = acceptance order."""
+    delayed: tuple[tuple[str, float], ...] = ()
+    """``(slug, offered_at)`` of each delayed check on the list: solved before
+    (a re-queue) or held back until now (a twin); marked in every surface."""
+
+    def window(self, limit: int) -> tuple[Problem, ...]:
+        """The first ``limit`` problems, with every offered delayed check kept in.
+
+        A delayed check ranks behind its unit's normal problems, so on a long
+        list it would fall outside the rows a surface shows and the offer would
+        be invisible. Those that do are put at the end of the window (still
+        behind the normal problems, in list order) in place of the rows there.
+        """
+        head = self.problems[:limit]
+        delayed = self.delayed_slugs
+        if not delayed:
+            return head
+        shown = {p.title_slug for p in head}
+        extra = tuple(
+            p for p in self.problems[limit:] if p.title_slug in delayed - shown
+        )
+        if not extra:
+            return head
+        keep = max(limit - len(extra), 0)
+        return head[:keep] + extra[: max(limit - keep, 0)]
+
+    @property
+    def delayed_slugs(self) -> frozenset[str]:
+        """The slugs of :attr:`delayed`."""
+        return frozenset(slug for slug, _ in self.delayed)
 
     @property
     def empty(self) -> bool:
@@ -127,13 +163,17 @@ def resolve_pool(
     if cached is not None and cached.is_current(
         now=now, ttl=ttl, refreshable=can_fetch
     ):
-        return _resolved(cached.problems, "cache", notes, solved=solved, post=post)
+        return _resolved(
+            cached.problems, "cache", notes, solved=solved, post=post, now=now
+        )
 
     if post is not None:
         fetched = fetch_pool(post)
         if fetched.problems:
             if not fetched.complete and _is_good(cached):
-                return _kept(cached, fetched.reason, notes, solved=solved, post=post)
+                return _kept(
+                    cached, fetched.reason, notes, solved=solved, post=post, now=now
+                )
             if not fetched.complete:
                 notes.append(f"Problem list may be incomplete: {fetched.reason}.")
             write_cache(
@@ -151,6 +191,7 @@ def resolve_pool(
                 notes,
                 solved=solved,
                 post=post,
+                now=now,
             )
         notes.append(refresh_failed_note(fetched.reason))
 
@@ -162,6 +203,7 @@ def resolve_pool(
             notes,
             solved=solved,
             post=post,
+            now=now,
         )
 
     _logger.warning("no problem pool available: no live fetch and no cache")
@@ -181,6 +223,7 @@ def _kept(
     *,
     solved: SolvedKnowledge,
     post: PostFn | None,
+    now: float,
 ) -> PoolResolution:
     """Answer from a good cache after a cut-short refresh, writing nothing.
 
@@ -192,7 +235,9 @@ def _kept(
         "pool refresh incomplete (%s): kept the last complete problem list", reason
     )
     notes.append(refresh_failed_note(reason))
-    return _resolved(cached.problems, "stale-cache", notes, solved=solved, post=post)
+    return _resolved(
+        cached.problems, "stale-cache", notes, solved=solved, post=post, now=now
+    )
 
 
 def _ordering(
@@ -228,16 +273,26 @@ def _resolved(
     *,
     solved: SolvedKnowledge,
     post: PostFn | None,
+    now: float,
 ) -> PoolResolution:
     """Rank and package a non-empty pool, verifying the top of it live."""
     blocks, key = _ordering(problems, solved)
     ranked = rank_pool(problems, solved_slugs=solved.slugs, block=key)
+    # After the ranking, so the phase machine saw the full pool: held twins are
+    # hidden from what is suggested only (``_pool_delayed``).
+    delayed_plan = plan_for(solved.ledger, solved.slugs, now)
+    ranked = without_held(ranked, delayed_plan)
     ranked, evidence = verify_live(ranked, post=post, limit=solved.verify_limit)
+    ranked, delayed = with_requeued(ranked, problems, delayed_plan, key)
     note = live_note(evidence)
     if note is not None:
         notes.append(note)
     if not ranked:
         notes.append(NO_SUGGESTIONS_NOTE)
     return PoolResolution(
-        problems=tuple(ranked), source=source, notes=tuple(notes), blocks=blocks
+        problems=tuple(ranked),
+        source=source,
+        notes=tuple(notes),
+        blocks=blocks,
+        delayed=delayed,
     )

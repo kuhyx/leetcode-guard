@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "unit": "prefix-sums",
+  "subject": "leetcode-easy-algorithms-in-typescript",
+  "module": "prefix-sums",
+  "slugs": [
+    "find-the-middle-index-in-array",
+    "equal-score-substrings",
+    "maximum-population-year"
+  ],
+  "gate_cards": [
+    "prefix-sum-definition",
+    "exclusive-scan-skips-current",
+    "exclusive-scan-leading-identity",
+    "range-sum-two-prefixes",
+    "scan-any-binary-operation",
+    "element-share-of-prefix-sums"
+  ]
+}

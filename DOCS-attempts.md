@@ -97,10 +97,89 @@ the session does not count. The hint ladder itself stays H0-H3.
 
 Editing `attempts.json` can only add or remove a row in a review list.
 
+## `history/<slug>.json`: the failure of a failed submission
+
+Display-only, beside `attempts.json` (the `history:` journal line, `_history_sync`).
+Every row of the mirror that is not `Accepted` may carry one optional nested `failure`
+object from LeetCode's `submissionDetails` (measured 2026-11-30, a Compile Error, a Wrong
+Answer and a Runtime Error of `maximum-population-year`). This is the reader contract for
+the tutor's `postmortem/evidence.py` (`--measure`, `--prompt`); the same text is the
+`_history_store` docstring.
+
+```json
+{"id": "2205341679", "status": "Wrong Answer", "code": "...", "failure": {
+  "kind": "Wrong Answer", "lastTestcase": "[[1950,1961],[1960,1971]]",
+  "expectedOutput": "1960", "codeOutput": "1950", "totalCorrect": 36, "totalTestcases": 53}}
+```
+
+- `failure` is **optional**. Absent means "not read yet, or a row written before 2026-11-30",
+  never "no failure". Older mirror files stay valid. An Accepted row never has one.
+- `kind` is always there and first: LeetCode's `statusDisplay` (`Compile Error`, `Runtime
+  Error`, `Wrong Answer`, `Time Limit Exceeded`, ...). Every other key is there only when
+  LeetCode filled it; `{"kind": ...}` alone is a row that was read and had nothing to say.
+- Keys keep LeetCode's names: `compileError` (the compiler message), `runtimeError`,
+  `fullCodeOutput`, `lastTestcase` (the failing input), `expectedOutput`, `codeOutput` (the
+  actual output), `stdOutput`; ints `totalCorrect` / `totalTestcases` (only when
+  `totalTestcases` > 0). A Compile Error's `codeOutput` is a JSON copy of `compileError`.
+- Each text field is at most 2000 characters. A longer one is cut to exactly 2000, ending with
+  a newline and `[...]`, and the object then has `"truncated": true` (absent otherwise).
+- Backfill: a failed row with code but no `failure` is read again, newest first, inside the same
+  `CODE_BUDGET` (5 reads a run) as missing code. One `submissionDetails` call fills both. A row whose
+  read fails is counted in `failure_tries` (cap 3, apart from `code_tries`) and then left
+  alone; the reader ignores that counter.
+- The `history:` line ends with `, <n>/<m> failed with detail` when the mirror has failed rows.
+
+## Delayed checks and twin hold-back
+
+Display-only (`_delayed_plan`, `_pool_delayed`); credits, charges, the lock, phase and debt
+never read it (`test_display_only_imports.py` bans the modules). A held twin is only not
+*suggested*: solving it anyway still credits.
+
+**`leetcode_guard/delayed_checks.json`** (shipped, loaded by `_delayed_checks`, fails open like
+`curriculum.json`: missing or malformed means no delayed checks, WARNING when malformed):
+
+```json
+{"version": 1, "unit": "prefix-sums", "subject": "leetcode-easy-algorithms-in-typescript",
+ "module": "prefix-sums", "slugs": ["find-the-middle-index-in-array", "..."],
+ "gate_cards": ["prefix-sum-definition", "..."]}
+```
+
+- **Gate** (`_delayed_gate`): the tutor's `log.jsonl` and `subjects/<subject>/cards.json`. Every
+  gate card needs a `review` event with `rev >= card.rev`; suspended cards do not count; a card
+  missing from `cards.json` keeps the gate closed and logs a WARNING. The gate opens at the latest
+  of the per-card earliest qualifying review times.
+- **Offer**: once open, each slug is offered from the gate instant, even though it was solved
+  before: it is re-added after the ranking (`rank_pool` drops solved problems), behind the rows
+  that rank before it (difficulty, then the focus key), with `delayed_check: true` in the
+  snapshot, the MCP rows and the status text (glyph `⟳` in the lock). It stays offered until a
+  ledger credit at or after `offered_at` (a recorded offer stays even if a later card edit closes
+  the gate). The mid-lock "solved" checks do not remove it.
+- **Visibility**: ranking behind the normal problems must not hide an offer. A list shorter than
+  the pool (`--status`, MCP, the snapshot `suggestions`) keeps every offered check in its window,
+  at the end of it (`PoolResolution.window`). The lock rows narrowed to the current unit add the
+  offers of other units just inside the first `SUGGESTION_COUNT` rows (`unit_problems`), still
+  behind that unit's leading rows.
+- **Twins**: `subjects/<subject>/coverage.json` `twins` lists (`keep` / `hold`). A `hold` slug is
+  off every suggestion list (pool, snapshot, MCP, lock, study) until `HOLD_SECONDS` = 7x24 h after
+  the `keep`'s signed ledger credit (`submitted_at`); then it is offered as a delayed check. A
+  `keep` never accepted keeps its `hold` hidden; a `hold` already solved is not offered; no
+  `coverage.json` means no holds. Phase sees the full pool: hiding happens after ranking.
+
+**`delayed_checks_seen.json`** (the contract for the tutor's post-mortem; unsigned, written only by
+the harvester's `delayed:` step; shape and rules in the `_delayed_seen` docstring):
+
+```json
+{"version": 1, "checks": {"<slug>": {"kind": "requeue"|"twin", "unit": "...",
+  "offered_at": 1795952370.359, "accepted_submission_id": "2205341679"|null, "solved_at": 1795999999.0|null}}}
+```
+
+A slug with `solved_at` set was solved as a delayed check, not as a fresh one-shot. The tutor-side
+read is not part of this repo. `attempts.json` is unchanged.
+
 ## The import ban
 
 The attempt modules (`_attempt_paths`, `_model`, `_store`, `_io`, `_server`,
-`_queries`, plus `_attempts`, `_attempt_report` and `_coach_reviews`) must never be imported by
+`_queries`, `_history_failure`, `_history_queries`, `_history_store`, `_delayed_checks`, `_delayed_gate`, `_delayed_plan`, `_delayed_seen`, `_delayed_sync`, `_delayed_view`, `_twins`, `_pool_delayed`, plus `_attempts`, `_attempt_report` and `_coach_reviews`) must never be imported by
 anything that decides, charges or credits; `tests/test_display_only_imports.py`
 checks it transitively. `_attempt_line` is the one exception: `_harvest_run`
 imports it lazily and fenced, and it never writes the ledger.

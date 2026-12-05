@@ -31,7 +31,7 @@ def test_a_failed_and_an_accepted_attempt_are_mirrored_with_code(hmac_key: Path)
 
     line = run(Remote({0: page}), hmac_key)
 
-    assert line == "two-sum: 2 submissions, 2 with code"
+    assert line == "two-sum: 2 submissions, 2 with code, 1/1 failed with detail"
     assert codes("two-sum") == {"2": "code-2", "1": "code-1"}
     assert mirror("two-sum")["complete"] is True
     statuses = [item["status"] for item in mirror("two-sum")["submissions"]]
@@ -61,8 +61,12 @@ def test_code_is_fetched_at_most_five_per_run_and_resumed(hmac_key: Path):
     rows = tuple(row(n, T0 - n) for n in range(7, 0, -1))
     remote = Remote({0: HistoryPage(rows, has_next=False)})
 
-    assert run(remote, hmac_key) == "two-sum: 7 submissions, 5 with code"
-    assert run(remote, hmac_key) == "two-sum: 7 submissions, 7 with code"
+    assert run(remote, hmac_key) == (
+        "two-sum: 7 submissions, 5 with code, 5/7 failed with detail"
+    )
+    assert run(remote, hmac_key) == (
+        "two-sum: 7 submissions, 7 with code, 7/7 failed with detail"
+    )
     assert len(remote.code_calls) == len(rows)
     assert remote.page_calls == [("two-sum", 0)]
 
@@ -120,7 +124,7 @@ def test_a_newer_attempt_refetches_the_newest_page(hmac_key: Path):
 
     assert (
         run(Remote({0: new}), hmac_key, at=T0 + 160)
-        == "two-sum: 2 submissions, 2 with code"
+        == "two-sum: 2 submissions, 2 with code, 1/1 failed with detail"
     )
 
 

@@ -124,6 +124,7 @@ def get_suggested_problems(limit: int = SUGGESTION_COUNT) -> list[dict[str, Any]
             "url": item.url,
             "unit": item.unit,
             "theory": item.theory,
+            "delayed_check": item.delayed_check,
         }
         for item in snapshot.pool.suggestions
     ]

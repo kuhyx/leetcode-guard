@@ -127,7 +127,7 @@ def read_pool(
         None,
         POOL_CACHE_FILE if files.cache is None else files.cache,
         now=now,
-        solved=SolvedKnowledge(auth=auth, slugs=solved_slugs(ledger)),
+        solved=SolvedKnowledge(auth=auth, slugs=solved_slugs(ledger), ledger=ledger),
     )
     return pool, auth
 
@@ -135,6 +135,7 @@ def read_pool(
 def _pool_view(ledger: Ledger, files: PoolFiles, *, now: float, limit: int) -> PoolView:
     pool, auth = read_pool(ledger, files, now=now)
     blocks = pool.blocks
+    delayed = pool.delayed_slugs
     return PoolView(
         auth_present=auth.present,
         auth_note=auth.note,
@@ -148,8 +149,9 @@ def _pool_view(ledger: Ledger, files: PoolFiles, *, now: float, limit: int) -> P
                 url=problem.url,
                 unit="" if blocks is None else blocks.unit_id(problem),
                 theory="" if blocks is None else blocks.theory_of(problem).value,
+                delayed_check=problem.title_slug in delayed,
             )
-            for problem in pool.problems[:limit]
+            for problem in pool.window(limit)
         ),
     )
 

@@ -29,6 +29,9 @@ class Suggestion:
     """The curriculum block it is served in; ``""`` without a curriculum."""
     theory: str = ""
     """``none``/``done``/``pending``/``unknown`` for that block's tutor module."""
+    delayed_check: bool = False
+    """A delayed check (``_delayed_plan``): solved before or held back, offered now
+    to see whether the repaired idea holds. Credits are unchanged."""
 
 
 @dataclass(frozen=True)

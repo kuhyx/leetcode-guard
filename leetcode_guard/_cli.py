@@ -167,6 +167,7 @@ def _run_lock(*, demo_mode: bool, evening: bool) -> int:
             # already-solved problems back at the top of the demo surface.
             slugs=solved_slugs(ledger)
             | frozenset(item.title_slug for item in probe.submissions),
+            ledger=ledger,
         ),
     )
 

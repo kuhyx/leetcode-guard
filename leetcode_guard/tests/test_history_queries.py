@@ -10,11 +10,13 @@ import logging
 
 import pytest
 
+from leetcode_guard._history_failure import FIELDS
 from leetcode_guard._history_queries import (
+    DETAIL_QUERY,
     PAGE_SIZE,
     HistoryPage,
     HistoryRow,
-    fetch_code,
+    fetch_detail,
     fetch_page,
 )
 from leetcode_guard._leetcode import GraphQLResult
@@ -121,19 +123,93 @@ def test_code_is_read_by_integer_id():
         GraphQLResult(data={"submissionDetails": {"code": "class S: ..."}})
     )
 
-    assert fetch_code(post, "42") == "class S: ..."
+    detail = fetch_detail(post, "42")
+
+    assert detail is not None
+    assert (detail.code, detail.failure) == ("class S: ...", {})
     assert post.calls[0][1] == {"submissionId": 42}
+
+
+def test_the_query_asks_for_every_failure_field():
+    """The field names were measured live; a typo would fail the whole read."""
+    for name in (*FIELDS, "code"):
+        assert name in DETAIL_QUERY
+
+
+def test_a_wrong_answer_detail_keeps_only_the_filled_fields():
+    """Measured shape: null/empty fields are dropped, counts kept with a total."""
+    post = fake_post(
+        GraphQLResult(
+            data={
+                "submissionDetails": {
+                    "code": "c",
+                    "compileError": None,
+                    "runtimeError": None,
+                    "fullCodeOutput": None,
+                    "lastTestcase": "[[1950,1961]]",
+                    "expectedOutput": "1960",
+                    "codeOutput": "1950",
+                    "stdOutput": "",
+                    "totalCorrect": 36,
+                    "totalTestcases": 53,
+                }
+            }
+        )
+    )
+
+    detail = fetch_detail(post, "42")
+
+    assert detail is not None
+    assert detail.failure == {
+        "lastTestcase": "[[1950,1961]]",
+        "expectedOutput": "1960",
+        "codeOutput": "1950",
+        "totalCorrect": 36,
+        "totalTestcases": 53,
+    }
+
+
+def test_a_compile_error_detail_drops_the_zero_test_counts():
+    """A compile error ran no tests: ``totalTestcases`` 0 says nothing."""
+    post = fake_post(
+        GraphQLResult(
+            data={
+                "submissionDetails": {
+                    "code": "c",
+                    "compileError": "Line 6: error TS2364",
+                    "totalCorrect": None,
+                    "totalTestcases": 0,
+                }
+            }
+        )
+    )
+
+    detail = fetch_detail(post, "42")
+
+    assert detail is not None
+    assert detail.failure == {"compileError": "Line 6: error TS2364"}
 
 
 @pytest.mark.parametrize(
     "result",
     [
         GraphQLResult(data={"submissionDetails": None}),
-        GraphQLResult(data={"submissionDetails": {"code": None}}),
         GraphQLResult(errors=("nope",)),
     ],
-    ids=["null", "null-code", "error"],
+    ids=["null", "error"],
 )
-def test_unreadable_code_is_none(result: GraphQLResult):
+def test_unreadable_detail_is_none(result: GraphQLResult):
     """Silence again: the caller counts a failed read and retries later."""
-    assert fetch_code(fake_post(result), "42") is None
+    assert fetch_detail(fake_post(result), "42") is None
+
+
+def test_an_answer_without_code_still_carries_its_failure():
+    """The code is owed again, the compiler message is not lost."""
+    post = fake_post(
+        GraphQLResult(data={"submissionDetails": {"code": None, "compileError": "e"}})
+    )
+
+    detail = fetch_detail(post, "42")
+
+    assert detail is not None
+    assert (detail.code, detail.failure) == (None, {"compileError": "e"})

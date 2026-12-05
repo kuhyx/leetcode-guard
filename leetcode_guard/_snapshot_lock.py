@@ -21,6 +21,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from leetcode_guard._browser import find_tutor
+from leetcode_guard._delayed_view import ledger_credits, view_solved
 from leetcode_guard._ledger_io import solved_slugs
 from leetcode_guard._review_due import UNKNOWN, DueStatus, check_due
 from leetcode_guard._status import PoolFiles, read_pool
@@ -76,6 +77,7 @@ def lock_block(verdict: Verdict, source: ViewSource) -> dict[str, Any]:
                 "title": titles[line.slug],
                 "difficulty": line.difficulty,
                 "url": line.url,
+                "delayed_check": line.delayed,
             }
             for line in lines
         ]
@@ -105,7 +107,15 @@ def gather_lock(
         limit=len(pool.problems),
         # The ledger only: the lock also unions its probe's recent submissions,
         # and the snapshot has no probe.
-        solved_slugs=solved_slugs(ledger),
+        solved_slugs=view_solved(
+            solved_slugs(ledger),
+            pool.delayed,
+            [
+                (slug, credit.at)
+                for slug, credits in ledger_credits(ledger).items()
+                for credit in credits
+            ],
+        ),
         phase=view,
         review=read_review(view, at=at, key_file=key_file),
     )

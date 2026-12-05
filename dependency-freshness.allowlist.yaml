@@ -29,3 +29,24 @@ exceptions:
       material_ui 1.12.0 upstream. 2026-12-04.
     blocked_by: "git:kuhyx/utils design_system-v0.5.1 (and crdt_sync_flutter-v0.9.2) pin material_ui 1.11.1"
     expires: "2027-03-01"
+
+  - ecosystem: gittag
+    package: sync_settings_ui
+    pinned: "0.8.6"
+    latest_known: "0.8.7"
+    reason: >-
+      sync_settings_ui v0.8.7 requires material_ui 1.12.0, but design_system-v0.5.1
+      and crdt_sync_flutter-v0.9.2 (from kuhyx/utils) pin material_ui 1.11.1.
+      Taking 1.12.0 here makes pub resolution fail. This entry clears when
+      material_ui moves past 1.11.1 upstream. 2026-12-04.
+    blocked_by: "transitive:material_ui@1.11.1"
+
+  - ecosystem: gittag
+    package: kuhy-credit
+    pinned: "0.3.2"
+    latest_known: "0.3.3"
+    reason: >-
+      kuhy-credit-v0.3.3 conflicts with freedays-v0.4.4, which pins
+      kuhy-credit 0.3.2 exactly (==0.3.2). This entry clears when freedays
+      releases a version compatible with kuhy-credit >=0.3.3.
+    blocked_by: "transitive:freedays@0.4.4"

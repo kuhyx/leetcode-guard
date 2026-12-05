@@ -89,3 +89,20 @@ def history_line(key_file: Path | None) -> str:
     except Exception as exc:  # pylint: disable=broad-exception-caught
         _logger.warning("history line unavailable: %s", type(exc).__name__)
         return f"unavailable ({type(exc).__name__})"
+
+
+def delayed_line(key_file: Path | None) -> str:
+    """Record delayed-check offers and solves; isolated like the history line.
+
+    Display only: it writes ``delayed_checks_seen.json`` and nothing else, and
+    no credit, charge, lock or phase reads that file.
+    """
+    try:
+        from leetcode_guard._delayed_sync import (  # pylint: disable=import-outside-toplevel
+            delayed_line as line,
+        )
+
+        return line(key_file=key_file)
+    except Exception as exc:  # pylint: disable=broad-exception-caught
+        _logger.warning("delayed line unavailable: %s", type(exc).__name__)
+        return f"unavailable ({type(exc).__name__})"
