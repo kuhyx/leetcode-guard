@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 import json
 import logging
+import threading
 from typing import TYPE_CHECKING, Final
 
 from leetcode_guard._atomic_json import write_json
@@ -36,6 +37,23 @@ if TYPE_CHECKING:
 _logger: Final = logging.getLogger(__name__)
 
 _VERSION: Final = 1
+
+_SAVE_LOCK: Final = threading.RLock()
+"""One writer at a time, and the read-merge-write inside it (:func:`save_ledger`)."""
+
+_SHARED: Final[set[Path]] = set()
+"""Ledger files two threads of this process save copies of (:func:`share`)."""
+
+
+def share(path: Path) -> None:
+    """Mark ``path`` as saved from two copies at once: the lock's worker and Tk.
+
+    From then on :func:`save_ledger` keeps rows the file holds and the saving
+    copy lacks. Any other file is overwritten with exactly what is passed, as
+    before; a fixture or a repair tool may rely on that.
+    """
+    _SHARED.add(path)
+
 
 _VERDICTS: ContentMemo[tuple[bool | None, ...]] = ContentMemo()
 """Per-row verdicts by (file digest, key digest), ``None`` for an unparsable row.
@@ -190,22 +208,68 @@ def _with_verification(
     return replace(entry, detail=dict(entry.detail), verified=verified)
 
 
+def _rows_on_disk_only(path: Path, known: set[str]) -> list[object]:
+    """Rows in the file whose ``entry_id`` the in-memory ledger does not hold.
+
+    The ledger is append-only, so a row on disk that this copy lacks was added
+    by another holder of the same file (the lock's poll worker saves a private
+    copy while the Tk thread saves its own). Writing the file from one copy
+    alone would drop that row for good. Rows without a string ``entry_id`` are
+    not kept: they were never part of an in-memory ledger either.
+    """
+    try:
+        raw = json.loads(path.read_bytes())
+    except OSError, ValueError:
+        _logger.warning("could not read %s to keep the other copy's rows", path)
+        return []
+    rows = raw.get("entries") if isinstance(raw, dict) else None
+    if not isinstance(rows, list):
+        return []
+    return [
+        row
+        for row in rows
+        if isinstance(row, dict)
+        and isinstance(row.get("entry_id"), str)
+        and row["entry_id"] not in known
+    ]
+
+
+def snapshot(ledger: Ledger) -> Ledger:
+    """A private copy a worker thread may append to while the Tk thread reads.
+
+    ``dict.copy`` is one atomic step under the GIL, so no lock is needed even
+    while the other thread appends. Entries are never mutated, only added.
+    """
+    return Ledger(
+        entries=ledger.entries.copy(),
+        tampered=ledger.tampered,
+        integrity_ok=ledger.integrity_ok,
+        unparsable=ledger.unparsable,
+    )
+
+
 def save_ledger(path: Path, ledger: Ledger) -> bool:
     """Persist the ledger atomically.
+
+    Under one process-wide lock. For a file marked by :func:`share`, rows the file holds
+    and ``ledger`` lacks are kept (:func:`_rows_on_disk_only`): the poll worker
+    and the Tk thread each save their own copy, and neither may drop the
+    other's rows.
 
     Returns:
         Whether the write succeeded. Reported rather than raised, because the
         caller is usually a lock window mid-unlock.
     """
-    payload = {
-        "version": _VERSION,
-        "entries": [to_json(entry) for entry in ledger.entries.values()],
-    }
-    try:
-        write_json(path, payload, indent=2)
-    except OSError:
-        _logger.exception("could not write the ledger to %s", path)
-        return False
+    with _SAVE_LOCK:
+        rows: list[object] = [to_json(entry) for entry in ledger.entries.values()]
+        if path in _SHARED and path.exists():
+            rows += _rows_on_disk_only(path, set(ledger.entries))
+        payload = {"version": _VERSION, "entries": rows}
+        try:
+            write_json(path, payload, indent=2)
+        except OSError:
+            _logger.exception("could not write the ledger to %s", path)
+            return False
     # Every ledger change republishes the status app's snapshot. A detached
     # request that cannot wait or raise -- and that imports nothing of the
     # snapshot, so nothing on this path can ever read it.

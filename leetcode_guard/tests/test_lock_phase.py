@@ -65,7 +65,9 @@ def test_theory_to_solve_to_the_next_unit_repaints_the_open_window(
     tmp_path: Path, hmac_key: Path
 ):
     """Module finished, then unit finished: two hand-overs, one poll each."""
-    source = _Script(THEORY, SOLVE, NEXT)
+    # Startup reads once; the poller's first tick (an inline executor runs it at
+    # construction) reads again, off the Tk thread, and is not delivered.
+    source = _Script(THEORY, THEORY, SOLVE, NEXT)
     guard = _guard(tmp_path, hmac_key, source)
     view = next(iter(guard.frames.views.values()))
 
@@ -84,12 +86,13 @@ def test_one_read_per_poll_not_per_repaint(tmp_path: Path, hmac_key: Path):
     """Startup reads once; each poll once more, however often it repaints."""
     source = _Script(THEORY)
     guard = _guard(tmp_path, hmac_key, source)
-    assert source.calls == 1
+    # Startup, plus the first tick the inline executor ran at construction.
+    assert source.calls == 2
 
     guard.on_poll_result(probe_of("old-1"))
     guard.build_model(probe_of("old-1"))
 
-    assert source.calls == 2
+    assert source.calls == 3
 
 
 def test_a_failed_read_keeps_the_last_signed_screen(

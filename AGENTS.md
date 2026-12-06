@@ -172,6 +172,18 @@ and the ledger rows' verdicts are memoised by the digest of the file's bytes and
 cause. `scripts/verify_tk_wait_load.py` is the load check (`max_wait_s`); a new per-poll file read on
 the Tk thread needs a memo of its own.
 
+**The Tk thread does no file I/O in a poll tick** (c890f31a, fourth recurrence 2026-12-06): the memos
+did not hold, because the stall dumps showed the Tk thread blocked in file reads and fsync
+(`read_tutor_bytes`, `read_json`) while `/proc/pressure/io` sat at 40 % — the disk, not the CPU. The
+poll's executor now does it all (`_poll_worker.prepare`: harvest, theory mint, decide, charge or
+progress row, phase-file and due-card read) on a private `snapshot` of the ledger. The Tk thread
+appends the returned rows in memory and paints. `save_ledger` of the lock's ledger file (marked by
+`share`) is under one lock and keeps rows the file holds and the saving copy lacks, so the worker's
+and Tk's saves never drop each other's rows. A new per-tick file read belongs in `_poll_worker`, not
+in `_lock_poll`'s Tk half. Check: `xvfb-run -a python3 scripts/verify_tk_wait_load.py
+--inject-io-delay 1.5` sleeps every Tk-thread `open`/`fsync`/`stat`/`rename` and lists the sites; the
+poll must list none (the user-triggered escape/study writers may).
+
 **`# noqa` / `# type: ignore` are banned by a pygrep hook**, even in docstrings.
 
 **Any module that does `import tkinter as tk` must be added to `TK_MODULES` in

@@ -27,6 +27,13 @@ to 1-2 s. This harness is the red/green check:
 Prints ``max_wait_s=<seconds>`` and the slowest callbacks; exits 1 at
 ``--budget`` (1.0) or more. ``--inject-stall S`` adds a callback sleeping S
 seconds (to see the stall watch fire, with its stack and pressure lines).
+
+``--inject-io-delay S`` stalls the disk as a loaded host does: every ``open``,
+``os.fsync``, ``os.stat`` and ``os.replace``/``rename`` made **on the Tk thread**
+once the main loop runs sleeps S seconds first. The Tk-thread call sites that hit
+it are listed (``tk_io_calls=N``, one ``tk io`` line per site). A lock that does
+no file I/O on the Tk thread in a poll lists none and keeps ``max_wait_s`` small
+(c890f31a, fourth recurrence: the wait was the disk, not the CPU).
 """
 
 from __future__ import annotations
@@ -43,8 +50,10 @@ from pathlib import Path
 import shutil
 import sys
 import tempfile
+import threading
 import time
 import tkinter
+import traceback
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -55,6 +64,66 @@ TICK_MS = 100
 REAL_HOME = Path.home()
 PROFILER: cProfile.Profile | None = None
 """Set by ``--profile``: collects the CPU of every ``drain`` (the poll handler)."""
+
+
+class IoDelay:
+    """Sleep ``seconds`` on every file call made by the Tk thread; log the sites."""
+
+    def __init__(self, seconds: float) -> None:
+        """Not armed until :meth:`arm` (the loop must be running)."""
+        self.seconds = seconds
+        self.armed = False
+        self.sites: dict[str, int] = {}
+        self.foreign: dict[str, int] = {}
+        self._busy = False
+
+    def _hit(self, op: str) -> None:
+        """Delay and record one call, when it is the armed Tk thread's."""
+        if not self.armed or self._busy:
+            return
+        if threading.current_thread() is not threading.main_thread():
+            return
+        self._busy = True  # the bookkeeping below opens files itself
+        try:
+            stack = traceback.extract_stack()
+            frames = [f for f in stack if "/leetcode_guard/" in f.filename]
+            if not frames:
+                # gatelock's own Tk ticks (``StepBack``: the claims directory,
+                # once a second) are not this repo's to change: counted, not
+                # delayed, so the wait measured is the one this repo causes.
+                near = stack[-3]
+                key = f"{op} {Path(near.filename).name}:{near.name}"
+                self.foreign[key] = self.foreign.get(key, 0) + 1
+                return
+            site = frames[-1]
+            where = f"{Path(site.filename).name}:{site.lineno} {site.name}"
+            # The callers up to the Tk callback say which tick work it was.
+            chain = " < ".join(f.name for f in reversed(frames[:-1]))
+            where += f"  [{chain[:110]}]" if chain else ""
+            key = f"{op} {where}"
+            self.sites[key] = self.sites.get(key, 0) + 1
+            time.sleep(self.seconds)
+        finally:
+            self._busy = False
+
+    def install(self) -> None:
+        """Hook ``open``, ``os.replace``/``rename``, ``os.fsync`` and ``os.stat``."""
+
+        def audit(event: str, _args: tuple[Any, ...]) -> None:
+            if event in {"open", "os.rename"}:
+                self._hit(event)
+
+        sys.addaudithook(audit)
+        for name in ("fsync", "stat"):
+            original = getattr(os, name)
+
+            def wrapped(
+                *args: Any, _o: Any = original, _n: str = name, **kw: Any
+            ) -> Any:
+                self._hit(f"os.{_n}")
+                return _o(*args, **kw)
+
+            setattr(os, name, wrapped)
 
 
 def _burn(stop: Any) -> None:
@@ -159,10 +228,15 @@ def _build(workdir: Path, poll_ms: int) -> Any:
 
     _gate.GATE_START_DATE = date(2000, 1, 1)
     _lock.POLL_INTERVAL_MS_DEMO = poll_ms
-    real_mint = _lock_poll.mint_theory
+    # The poll's disk work lives in ``_poll_worker`` since c890f31a's fourth fix;
+    # on older code it was in ``_lock_poll``. Both layouts run under this harness.
+    poll_home = _lock_poll
+    if not hasattr(_lock_poll, "mint_theory"):
+        from leetcode_guard import _poll_worker as poll_home
+    real_mint = poll_home.mint_theory
     # The demo never polls theory (its ledger is thrown away); the production
     # lock does, and that is the work under test.
-    _lock_poll.mint_theory = lambda ledger, deps, *, demo: real_mint(
+    poll_home.mint_theory = lambda ledger, deps, *, demo: real_mint(
         ledger, deps, demo=False
     )
     real_decide = _lock_poll.decide_today
@@ -217,6 +291,7 @@ def _parse(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--nice", type=int, default=0)
     parser.add_argument("--profile", action="store_true", help="print drain CPU")
     parser.add_argument("--inject-stall", type=float, default=0.0)
+    parser.add_argument("--inject-io-delay", type=float, default=0.0)
     return parser.parse_args(argv)
 
 
@@ -260,6 +335,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.nice:
         os.nice(args.nice)  # after the hogs forked: they stay at 0
     guard.root.after(TICK_MS, tick)
+    io_delay = IoDelay(args.inject_io_delay)
+    if args.inject_io_delay > 0:
+        io_delay.install()
+        guard.root.after(1000, lambda: setattr(io_delay, "armed", True))
     if args.inject_stall > 0:
         guard.root.after(3000, lambda: time.sleep(args.inject_stall))
     guard.root.after(int(args.seconds * 1000), guard.root.quit)
@@ -276,6 +355,7 @@ def main(argv: list[str] | None = None) -> int:
         with watching(guard.root, reporter):
             guard.root.mainloop()
     finally:
+        io_delay.armed = False
         stop.set()
         guard.on_close()
         try:
@@ -307,6 +387,12 @@ def main(argv: list[str] | None = None) -> int:
         pstats.Stats(PROFILER, stream=sys.stdout).sort_stats("cumulative").print_stats(
             30
         )
+    if args.inject_io_delay > 0:
+        _say(f"tk_io_calls={sum(io_delay.sites.values())}")
+        for site, count in sorted(io_delay.sites.items(), key=lambda i: -i[1]):
+            _say(f"  tk io {count:4d}x  {site}")
+        for site, count in sorted(io_delay.foreign.items(), key=lambda i: -i[1]):
+            _say(f"  foreign tk io (not delayed) {count:4d}x  {site}")
     _say(f"max_wait_s={meter.worst_s:.3f}")
     return 0 if meter.worst_s < args.budget else 1
 

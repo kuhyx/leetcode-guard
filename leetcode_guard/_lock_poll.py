@@ -16,18 +16,10 @@ from leetcode_guard._daycost import local_today
 from leetcode_guard._delayed_view import ledger_credits, view_solved
 from leetcode_guard._difficulty_resolve import resolve_probe
 from leetcode_guard._escape_flow import is_offerable
-from leetcode_guard._gate import apply_decision
 from leetcode_guard._gate_today import decide_today
-from leetcode_guard._harvest import (
-    SeedStamp,
-    commit_harvest,
-    harvest,
-    needs_seeding,
-    seed_ledger,
-)
-from leetcode_guard._ledger_io import solved_slugs
-from leetcode_guard._lock_progress import record_progress
-from leetcode_guard._lock_theory import mint_theory
+from leetcode_guard._harvest import SeedStamp, needs_seeding, seed_ledger
+from leetcode_guard._ledger_io import append, solved_slugs
+from leetcode_guard._poll_worker import PolledWork, decide_and_write, prepare
 from leetcode_guard._submissions import ProbeStatus, SolveProbe, fetch_recent_ac
 from leetcode_guard._view_update import apply_viewmodel
 from leetcode_guard._viewmodel import build_viewmodel
@@ -38,7 +30,10 @@ if TYPE_CHECKING:
 
     from leetcode_guard._gate import GateDecision
     from leetcode_guard._ledger_io import Ledger
+    from datetime import date
+
     from leetcode_guard._lock_deps import GuardDeps
+    from leetcode_guard._lock_phase import PhaseRead
     from leetcode_guard._lock_state import EscapeKit, OutageState, RunState
     from leetcode_guard._poller import SolvePoller
     from leetcode_guard._view_group import FrameGroup
@@ -67,7 +62,7 @@ class PollMixin:
     frames: FrameGroup
     model: ViewModel
     root: Any
-    repaint: Callable[[SolveProbe], None]
+    repaint: Callable[[SolveProbe, PhaseRead | None], None]
     _blind_seconds: Callable[[], float]
     _blind_for_long_enough: Callable[[], bool]
     incident_form_due: Callable[[], bool]
@@ -78,6 +73,10 @@ class PollMixin:
     _last_probe: SolveProbe
     clear_outage: Callable[[], None]
     close: Callable[[], None]
+    _worker_counts: tuple[int, int | None] | None
+    _decided: tuple[date, frozenset[str], GateDecision] | None = None
+    """The verdict the poll worker reached, with the day and the ledger rows it
+    holds for: :meth:`decision` answers from it so the Tk thread reads no file."""
 
     def _maybe_seed(self) -> None:
         """Initialise a brand-new ledger so the first run still gates."""
@@ -95,11 +94,27 @@ class PollMixin:
         )
 
     def decision(self) -> GateDecision:
-        """Today's verdict against the current ledger."""
+        """Today's verdict against the current ledger.
+
+        The poll worker has just decided it (``_poll_worker``): that answer
+        stands while the day and the ledger's rows are the ones it saw, so the
+        paint path never reads the day's files on the Tk thread (c890f31a).
+        """
+        cached = self._decided
+        day = local_today(now=self.deps.moment())
+        if cached is not None and cached[0] == day and cached[1] == self._row_ids():
+            return cached[2]
+        return self.decide_on(self.ledger)
+
+    def _row_ids(self) -> frozenset[str]:
+        return frozenset(self.ledger.entries)
+
+    def decide_on(self, ledger: Ledger) -> GateDecision:
+        """Today's verdict against ``ledger``, read fresh (any thread)."""
         moment = self.deps.moment()
         day = local_today(now=moment)
         return decide_today(
-            self.ledger,
+            ledger,
             day=day,
             now=moment,
             key_file=self.deps.key_file,
@@ -183,47 +198,39 @@ class PollMixin:
             )
         return probe
 
-    def deliver_poll_result(self, probe: SolveProbe | None) -> None:
+    def poll_work(self) -> PolledWork:
+        """What the poller runs on the executor: the check, then the disk work."""
+        try:
+            probe = self.check()
+        except Exception:  # pylint: disable=broad-exception-caught
+            _logger.exception("the solve check raised; treating it as unverifiable")
+            probe = None
+        return prepare(self, probe)
+
+    def deliver_poll_result(self, result: PolledWork | SolveProbe | None) -> None:
         """What the poller calls: :meth:`on_poll_result` in two Tk callbacks.
 
         The harvest/theory half and the decide/paint half together ran ~100 ms
         of CPU in one callback, which a loaded host stretched past 1 s
         (c890f31a). Between them Tk gets to run its other timers.
         """
-        probe = self._fold_probe(probe)
-        if probe is not None:
-            self.root.after(0, lambda: self._decide_and_paint(probe))
+        polled = result if isinstance(result, PolledWork) else prepare(self, result)
+        if self._fold_probe(polled):
+            self.root.after(0, lambda: self._decide_and_paint(polled))
 
-    def on_poll_result(self, probe: SolveProbe | None) -> None:
+    def on_poll_result(self, result: PolledWork | SolveProbe | None) -> None:
         """Fold one probe into the ledger and repaint, in one go."""
-        probe = self._fold_probe(probe)
-        if probe is not None:
-            self._decide_and_paint(probe)
+        polled = result if isinstance(result, PolledWork) else prepare(self, result)
+        if self._fold_probe(polled):
+            self._decide_and_paint(polled)
 
-    def _fold_probe(self, probe: SolveProbe | None) -> SolveProbe | None:
-        """First half: count the probe, harvest and mint; ``None`` ends the poll.
+    def _fold_probe(self, polled: PolledWork) -> bool:
+        """First half: count the probe, take the worker's rows; ``False`` ends the poll.
 
-        Returns the probe to decide on, or ``None`` when the lock closed.
-
-        A ``None`` probe means :meth:`check` *raised*, and it used to return here. That
-        skipped both ``state.record`` and the repaint, so a probe that raised
-        every tick -- a bad cookie jar, an SSL failure, a resolver exception --
-        left ``consecutive_unverifiable`` at zero for ever. The blind-time route
-        to the hatch could then never fire and the status line froze at whatever
-        it said on startup: a lock with no exit that looked exactly like a
-        healthy one. Treating the crash as the unverifiable probe it is costs
-        nothing, and a crash is the case that most needs a way out.
+        Memory only: the worker already read, harvested, minted and saved. The
+        lock closing in an outage ends the poll before the rows are taken.
         """
-        if probe is None:
-            _logger.warning(
-                "the solve check crashed; counting it as an unverifiable probe "
-                "so blind time still accrues and the hatch can still appear"
-            )
-            probe = SolveProbe(
-                status=ProbeStatus.UNVERIFIABLE,
-                submissions=(),
-                reason="the solve check crashed -- see the log",
-            )
+        probe = polled.probe
         usable = probe.status is ProbeStatus.OK
         if usable or not self.poller.last_was_poke:
             # A failed *extra* probe is not blind time: blind seconds are
@@ -235,37 +242,30 @@ class PollMixin:
         elif self._blind_for_long_enough():
             self._handle_outage()
             if self.run_state.closed:
-                return None
+                return False
+        append(self.ledger, list(polled.rows))
+        if polled.gained:
+            self._end_burst()
+        return True
 
-        if self.deps.write_ledger:
-            moment = self.deps.moment()
-            result = harvest(
-                self.ledger,
-                probe,
-                day=local_today(now=moment),
-                now=moment,
-                key_file=self.deps.key_file,
-            )
-            commit_harvest(self.ledger, result, self.deps.ledger_path)
-            mint_theory(self.ledger, self.deps, demo=self.run_state.demo)
-            if result.gained:
-                self._end_burst()
-        return probe
-
-    def _decide_and_paint(self, probe: SolveProbe) -> None:
-        """Second half: decide the day, then release or repaint."""
+    def _decide_and_paint(self, polled: PolledWork) -> None:
+        """Second half: take the day's verdict, then release or repaint."""
         if self.run_state.closed:
             return
-        decision = self.decision()
+        probe = polled.probe
+        decision = polled.decision
+        if decision is None or polled.ids != self.ledger.entries.keys():
+            # The worker failed, or the Tk thread added a row since it decided
+            # (an outage settling the day): decide again here, as before.
+            decision = decide_and_write(self, self.ledger)
+        self._decided = (decision.day, self._row_ids(), decision)
         if not decision.locked:
-            if decision.charge is not None and self.deps.write_ledger:
-                apply_decision(self.ledger, decision, self.deps.ledger_path)
             self._release(probe)
             return
-
-        record_progress(self.ledger, decision, self.deps, demo=self.run_state.demo)
         self._last_probe = probe
-        self.repaint(probe)
+        # The strip's dots, counted by the worker for this very decision.
+        self._worker_counts = polled.counts if decision is polled.decision else None
+        self.repaint(probe, polled.phase)
 
     def _release(self, probe: SolveProbe) -> None:
         """Show the unlocked screen briefly, then let go.

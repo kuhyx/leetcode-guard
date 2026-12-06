@@ -49,6 +49,9 @@ class StudyMixin:
     _study: StudySession | None = None
     strip: StudyStrip | None = None
     _strip_counts: tuple[int, int | None] | None = None  # until refresh_strip()
+    _worker_counts: tuple[int, int | None] | None = None
+    """The poll worker's count for the repaint in progress, taken once by
+    :meth:`refresh_strip` so the Tk thread reads no file for the dots."""
     frames: FrameGroup
     run_state: RunState
     deps: GuardDeps
@@ -182,7 +185,7 @@ class StudyMixin:
 
     def refresh_strip(self) -> None:
         """Repaint the strip now, not on its next one-second tick."""
-        self._strip_counts = None
+        self._strip_counts, self._worker_counts = self._worker_counts, None
         if self.strip is not None:
             self.strip.tick(self.strip_text())
 

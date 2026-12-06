@@ -30,6 +30,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from leetcode_guard._lock_deps import GuardDeps
+    from leetcode_guard._lock_phase import PhaseRead
     from leetcode_guard._lock_state import RunState
     from leetcode_guard._submissions import SolveProbe
     from leetcode_guard._view_group import FrameGroup
@@ -66,12 +67,14 @@ class RevealMixin:
             else ThreadPoolExecutor(max_workers=1)
         )
 
-    def repaint(self, probe: SolveProbe) -> None:
-        """Re-read the screen, rebuild the model from ``probe``, paint it.
+    def repaint(self, probe: SolveProbe, read: PhaseRead | None = None) -> None:
+        """Take the screen, rebuild the model from ``probe``, paint it.
 
-        The one repaint path: the poll's tail, and the review fall-open.
+        The one repaint path: the poll's tail (``read``: what its worker read
+        off the Tk thread) and the review fall-open (no ``read``: read now).
         """
-        unit_changed = self.run_state.phases.refresh()
+        phases = self.run_state.phases
+        unit_changed = phases.refresh() if read is None else phases.apply(read)
         self.model = self.build_model(probe)
         apply_viewmodel(self.frames.views.values(), self.model)
         self.on_reveal(unit_rows(self.model, changed=unit_changed))

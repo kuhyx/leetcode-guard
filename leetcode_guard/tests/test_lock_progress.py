@@ -169,21 +169,29 @@ def test_the_strip_dots_show_banked_progress(tmp_path: Path, hmac_key: Path):
     assert (text.filled, text.hollow) == (2, 1)
 
 
-def test_the_poller_path_yields_to_tk_between_the_two_halves(
+def test_the_poller_path_does_the_disk_work_before_tk_gets_the_result(
     tmp_path: Path, hmac_key: Path
 ):
-    """``deliver_poll_result`` harvests now and paints in a later Tk callback."""
+    """``poll_work`` (executor) saves the row; ``deliver_poll_result`` only paints.
+
+    The Tk thread holds the new row in memory after the first half and repaints
+    in a later Tk callback (c890f31a: no file is touched on it).
+    """
     guard = shortfall_guard(tmp_path, hmac_key, "new-1", demo_mode=False)
 
-    guard.deliver_poll_result(guard.check())
+    polled = guard.poll_work()
     ledger = load_ledger(tmp_path / "ledger.json", key_file=hmac_key)
-    assert MONDAY_ROW.format(1) not in ledger.entries  # decide/paint not run yet
+    assert MONDAY_ROW.format(1) in ledger.entries  # saved by the worker
+    assert MONDAY_ROW.format(1) not in guard.ledger.entries  # Tk has not seen it
 
+    guard.deliver_poll_result(polled)
+    assert MONDAY_ROW.format(1) in guard.ledger.entries
     delay, second_half = guard.root.after.call_args.args
     assert delay == 0
+    painted: list[object] = []
+    guard.repaint = lambda probe, read=None: painted.append(probe)
     second_half()
-    ledger = load_ledger(tmp_path / "ledger.json", key_file=hmac_key)
-    assert MONDAY_ROW.format(1) in ledger.entries
+    assert len(painted) == 1
 
 
 def test_a_lock_that_closed_between_the_halves_paints_nothing(
@@ -192,12 +200,13 @@ def test_a_lock_that_closed_between_the_halves_paints_nothing(
     """The second half checks ``closed`` first: a closed lock is left alone."""
     guard = shortfall_guard(tmp_path, hmac_key, "new-1", demo_mode=False)
 
-    guard.deliver_poll_result(guard.check())
+    guard.deliver_poll_result(guard.poll_work())
     guard.run_state.closed = True
+    painted: list[object] = []
+    guard.repaint = lambda probe, read=None: painted.append(probe)
     guard.root.after.call_args.args[1]()
 
-    ledger = load_ledger(tmp_path / "ledger.json", key_file=hmac_key)
-    assert MONDAY_ROW.format(1) not in ledger.entries
+    assert painted == []
 
 
 def test_a_lock_that_closes_in_the_first_half_never_schedules_the_second(

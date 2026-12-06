@@ -41,7 +41,7 @@ from leetcode_guard._constants import (
     RANK_LEETCODE_GUARD,
 )
 from leetcode_guard._escape_flow import EscapeHatch, build_tracker
-from leetcode_guard._ledger_io import load_ledger
+from leetcode_guard._ledger_io import load_ledger, share
 from leetcode_guard._lock_carrot import CarrotMixin
 from leetcode_guard._lock_nudge import NudgeMixin
 from leetcode_guard._lock_phase import PhaseReader, unit_rows
@@ -115,6 +115,7 @@ class LeetcodeGuard(
             phases=PhaseReader(deps, demo=demo_mode),
         )
 
+        share(deps.ledger_path)
         self.ledger = load_ledger(deps.ledger_path, key_file=deps.key_file)
         self._maybe_seed()
 
@@ -166,7 +167,7 @@ class LeetcodeGuard(
             self.root,
             PollerSettings(
                 interval_ms=self.run_state.poll_interval,
-                work=self.check,
+                work=self.poll_work,
                 on_result=self.deliver_poll_result,
                 executor=deps.seams.executor,
                 on_watch=self.run_state.phases.file_watch,

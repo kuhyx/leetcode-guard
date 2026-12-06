@@ -20,8 +20,10 @@ each screen from a fixture instead, picked by :data:`DEMO_PHASE_ENV` (set by
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import logging
 import os
+import threading
 from typing import TYPE_CHECKING, Final
 
 from leetcode_guard._browser import find_tutor
@@ -100,6 +102,14 @@ def unit_rows(model: ViewModel, *, changed: bool) -> int:
     return min(len(model.problems), INITIAL_ROWS)
 
 
+@dataclass(frozen=True)
+class PhaseRead:
+    """What one read of the files saw: the screen (``None`` = keep) and the due cards."""
+
+    view: PhaseView | None
+    review: DueRead | None
+
+
 class PhaseReader:
     """Owns :attr:`view` and :attr:`review`.
 
@@ -116,8 +126,31 @@ class PhaseReader:
         self._fell_open = False
         self.file_watch = DueFileWatch(self._file_matters)
         """One step per poller watch tick: ``True`` brings the poll forward."""
+        self._read_lock = threading.Lock()
         self.view: PhaseView | None = None
         self.review: DueRead | None = None
+
+    def read_now(self) -> PhaseRead:
+        """Read the files; stores nothing, so any thread may call it.
+
+        The poll's worker calls it so the Tk thread never waits on the disk
+        (c890f31a); :meth:`apply` then stores the answer on the Tk thread.
+        """
+        with self._read_lock:
+            read = self._read()
+            return PhaseRead(
+                read, self._read_review(self.view if read is None else read)
+            )
+
+    def apply(self, read: PhaseRead) -> bool:
+        """Store ``read``; whether the rows changed (see :meth:`refresh`)."""
+        changed = False
+        if read.view is not None:
+            changed = self.view is None or read.view.unit != self.view.unit
+            self.view = read.view
+        was_review = self._reviewing()
+        self.review = read.review
+        return changed or (was_review and not self._reviewing())
 
     def refresh(self) -> bool:
         """Read the phase and the due cards once; keep the last phase if it fails.
@@ -130,14 +163,7 @@ class PhaseReader:
             Whether the rows changed (a new unit, or review left), so the rows
             it brings can be verified.
         """
-        read = self._read()
-        changed = False
-        if read is not None:
-            changed = self.view is None or read.unit != self.view.unit
-            self.view = read
-        was_review = self._reviewing()
-        self.review = self._read_review()
-        return changed or (was_review and not self._reviewing())
+        return self.apply(self.read_now())
 
     def _reviewing(self) -> bool:
         return self.review is not None and self.review.status is DueStatus.DUE
@@ -164,7 +190,7 @@ class PhaseReader:
             self._fell_open = True
             _logger.warning("the review could not be opened: showing the solve rows")
 
-    def _read_review(self) -> DueRead | None:
+    def _read_review(self, view: PhaseView | None) -> DueRead | None:
         """Cards due in the SOLVE unit now; ``None`` off SOLVE or with no module.
 
         Never into the lock: any raise is "cannot check" (SOLVE rows, one
@@ -172,7 +198,6 @@ class PhaseReader:
         file: its fixture says nothing is due. A due answer needs a tutor to
         open, and a launch that failed once ended the rule for this run.
         """
-        view = self.view
         if view is None or view.phase != "solve" or not view.review_targets:
             return None
         if self._demo:
