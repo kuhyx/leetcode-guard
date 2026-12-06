@@ -1,5 +1,5 @@
 # Inherit the whole repo config; the additions are below.
-extend = "../pyproject.toml"
+extend = "../ruff.toml"
 
 [lint.extend-per-file-ignores]
 # BLE001: poll_theory's fence makes a theory bug cost the theory credit, never the harvest or lock.

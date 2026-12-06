@@ -39,7 +39,7 @@ delete this module. Until then, this is the seam.
 
 # Every function below reaches a gatelock private on purpose -- that is this
 # module's entire job, and the reason shipped code routes through it. Exactly
-# the same access the ruff ``SLF001`` exemption in ``pyproject.toml`` already
+# the same access the ruff ``SLF001`` exemption in ``ruff.toml`` already
 # covers, declared here too because pylint has no per-file-ignores.
 # pylint: disable=protected-access
 
