@@ -1,0 +1,27 @@
+lang: en
+names:
+  kuhy: kuhy owns this repo.
+  LeetCode: LeetCode hosts code tasks and checks each solve.
+  Chrome: Chrome shows the web on the PC.
+  DevTools: DevTools lets you look at the parts of a web page.
+  RTDB: RTDB keeps live data in Firebase.
+  HMAC: HMAC puts a seal on data with a key.
+  IP: An IP marks the place of a PC on a network.
+terms:
+  ledger:
+    means: The ledger holds each signed solve and each charge.
+  cookie:
+    forms: [cookie, cookies]
+    means: A cookie holds the key that a site keeps in your browser.
+  timer:
+    forms: [timer, timers]
+    means: A timer starts a job at set times.
+  router:
+    means: A router links your home network to the web.
+  demo:
+    means: The demo shows the lock, but you can close it.
+  icon:
+    forms: [icon, icons]
+    means: An icon shows a small sign on the screen.
+  tray:
+    means: The tray holds small icons at the edge of the bar.

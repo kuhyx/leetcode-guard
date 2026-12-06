@@ -1,237 +1,322 @@
-# leetcode-guard
+# `leetcode-guard` locks the PC until you solve a LeetCode task
 
-Locks the PC until you solve a LeetCode problem. Fourth sibling to
-`screen-locker`, `diet-guard` and `wake-alarm`, built on the same shared
-[`gatelock`](https://github.com/kuhyx/utils/tree/main/gatelock) lock-window
-backend.
+`leetcode-guard` joins three more tools of its kind: `screen-locker`, `diet-guard`, and `wake-alarm`.
+All four draw the lock `window` with the same shared code, [`gatelock`](https://github.com/kuhyx/utils/tree/main/gatelock).
 
-## How it decides
+## The ledger sets your score
 
-A **derived-balance ledger**, never a stored counter.
+The tool works out your score from the ledger each time.
+It never stores a count.
+Only a solve that LeetCode marks as passed earns points.
 
-| | |
-|---|---|
-| One accepted **Easy** submission | **+1 credit** |
-| One accepted **Medium** submission | **+2 credits** |
-| One accepted **Hard** submission | **+4 credits** |
-| Tuesday, Wednesday or Thursday | **costs 1 credit** |
-| Monday, Friday, Saturday or Sunday | **costs 2 credits** (always twice the base) |
-| A day the gate never charged | **owed** at that price -- debt |
-| Any day while debt is outstanding | **costs 1 more**, and that credit repays 1 |
-| Balance | `sum(credits) - sum(charges)`, recomputed every time |
+- A passed `Easy` task gives you **1 point**.
+- A passed `Medium` task gives you **2 points**.
+- A passed `Hard` task gives you **4 points**.
+- `Tue`, `Wed`, and `Thu` each cost **1 point**.
+- `Mon`, `Fri`, `Sat`, and `Sun` each cost **2 points**.
+- Those four days always cost twice the base.
+- You **owe** the price of each day that the gate did not charge.
+- That sum makes up the debt.
+- While you owe debt, each day costs **1 more point**.
+- That point pays back 1 point of the debt.
+- The score holds `sum(credits) - sum(charges)`, and the tool counts it each time.
 
-Weights apply to **every** past solve too (kuhy, 2026-11-02): the signed ledger
-rows still say `amount: 1`, and the weight is derived from the problem's
-difficulty each time, like the balance and the debt. Difficulty comes from
-`difficulty.json`, signed rows written from the pool cache or one LeetCode
-query per problem (`--backfill-difficulty`, resumable); a problem with no
-trusted row counts as Easy and is logged once per run. A problem LeetCode
-answers with `question: null` (deleted) is asked about once per 24 h
-(`difficulty_unresolved.json`, unsigned, schedules only). `--status` shows the
-split (`priced     Easy x1: .., Medium x2: .., Hard x4: ..`).
+The weights count for **each** past solve too (kuhy set this on 2026-11-02).
+The signed rows in the ledger still say `amount: 1`.
+The tool works out the weight from the task's grade each time.
+It works out the score and the debt the same way.
+`difficulty.json` holds the grade of each task, in signed rows.
+The tool fills them from the pool `cache` or one LeetCode call per task.
+`--backfill-difficulty` runs that fill, and it can pick up where it stopped.
+The tool rates a task as `Easy` when it has no row to trust.
+It logs that task once per run.
+LeetCode gives back `question: null` for a task that it dropped.
+The tool asks LeetCode about such a task once per `24 h`.
+`difficulty_unresolved.json` holds those times.
+It has no sign and holds just the times of the next ask.
+`--status` shows the split: `priced     Easy x1: .., Medium x2: .., Hard x4: ..`.
 
-Credits are uncapped and fungible. Each day keeps its era's price: weekdays 1,
-Sat/Sun 2 to 2026-09-20; Tue-Thu 1, rest 2 to 2026-10-06; **from 2026-10-07
-Tue-Thu 2, Mon/Fri 3, Sat/Sun 4**.
+Your points have no cap.
+Each point can pay the price of any day.
+Each day keeps the price of its time span.
 
-Two properties fall out of keying credits on LeetCode's own **submission id**
-rather than a time window:
+- Up to 2026-09-20, the gate took 1 point for each work day.
+- In that span, it took 2 points for `Sat` and `Sun`.
+- Up to 2026-10-06, the gate took 1 point for `Tue` to `Thu` and 2 for the rest.
+- **From 2026-10-07, the gate takes 2 points for `Tue` to `Thu`.**
+- **It takes 3 points for `Mon` and `Fri`, and 4 for `Sat` and `Sun`.**
 
-* a problem solved *before* the lock appeared still counts;
-* polling every 30 seconds is idempotent.
+The tool ties each point to the **`id` that LeetCode gives the solve**.
+It does not tie points to a span of time.
+That choice brings two good traits.
 
-**Charge on use, owe the rest.** A charge is only ever written for a day the
-gate actually settled -- nothing is back-filled for days the PC was off. But
-from 2026-08-04 every past day with no charge that was neither a declared free
-day nor a sick day is *owed* at its price, and each Mon/Fri/Sat/Sun costs one
-extra credit until the debt is gone (3 becomes 4, 4 becomes 5); Tue-Thu never
-carry it. Debt is derived from the calendar and the ledger every time and never
-stored; deleting the ledger grows it. Free days (`freedays mark`) are declared
-in advance; a **sick day** (`sickdays add`, its own pool, today or later) stands
-the gate down and adds nothing to the debt, unless it keeps `leetcode`.
+- A task that you solved *before* the lock showed up still earns its points.
+- The tool checks each 30 seconds, and a check that runs twice adds no points.
 
-## What counts
+**The gate takes a day's price on use, and you owe the rest.**
+The gate writes a charge just for a day that it closed.
+It writes no late charge for the days when the PC was off.
+But from 2026-08-04, you *owe* the price of each past day with no charge.
+That rule skips the free days and the sick days that you set up.
+With debt, the gate adds a point to `Mon`, `Fri`, `Sat`, and `Sun`.
+So it turns a price of 3 to 4, and a price of 4 to 5.
+The gate never adds that point to `Tue`, `Wed`, or `Thu`.
+The tool works out the debt from the dates and the ledger each time.
+It never stores the debt.
+A wipe of the ledger makes the debt grow.
+You set free days with `freedays mark` before they come.
+`sickdays add` sets a **sick day** for this day or a later date.
+Sick days have their own pool.
+A sick day stands the gate down, and it adds nothing to the debt.
+But a sick day can keep `leetcode`, and then the gate stays up.
 
-**Any** accepted submission, on **any** problem, in **any** language —
-including premium problems -- weighted by its difficulty (above). The list the lock shows is a *suggestion*: every
-non-premium problem, easiest first, then highest acceptance rate. Solve
-something harder or entirely off-list and it still credits.
+## Each passed solve earns points
 
-The suggestion list is derived from LeetCode's public API, needs no login, and
-is cached for seven days so it still renders with the network down.
+**Any** passed solve earns points, on **any** task, in **any** code tongue.
+Tasks for paid users earn points too.
+The grade of each task sets its weight, as the list above shows.
+The list on the lock just gives you hints.
+It lists each free task, and it puts the least hard tasks first.
+Then it sorts them by pass rate, from high to low.
+A hard task or a task off the list still earns points.
 
-## Optional sign-in
+The tool builds the list from the `public` LeetCode `API`.
+You need no sign in for that list.
+The tool keeps the list in a `cache` for 7 days.
+So the lock still shows the list with the `network` down.
+
+## You can add an optional sign in
 
 ```bash
 python3 -m leetcode_guard --login
 ```
 
-Paste the two values when prompted. Get them from a browser logged into
-leetcode.com: DevTools → Application → Cookies → `https://leetcode.com`, rows
-`LEETCODE_SESSION` and `csrftoken`. They are read from stdin rather than the
-command line, so the session token never lands in shell history or in `ps`
-output, and the file is written `0600`.
+The tool asks for two values, and you paste them in.
+You get them from a `browser` that has signed in to `leetcode.com`.
+You find them in DevTools, at `Application → Cookies → https://leetcode.com`.
+You need the rows `LEETCODE_SESSION` and `csrftoken`.
+The tool reads them from `stdin`, not from the `command` line.
+So the shell's list of past lines never shows the `session` key.
+The `ps` tool never prints it.
+The tool writes the file with mode `0600`.
 
-**Nothing is stored until LeetCode confirms the cookies work.** A refused pair
-never reaches the disk, so a typo cannot destroy a session that was still
-working. It writes `~/.config/leetcode_guard/cookies.json`, which is just:
+**The tool writes no file until LeetCode says that the cookies work.**
+The tool never writes a pair that LeetCode turns down to the disk.
+So a wrong key that you type cannot break a `session` that still works.
+It writes `~/.config/leetcode_guard/cookies.json`, and that file holds just this:
 
 ```json
 {"LEETCODE_SESSION": "...", "csrftoken": "..."}
 ```
 
-Sessions expire roughly every two weeks with no refresh flow, so expect to
-re-run this. You do not have to notice: the lock says on screen when it could
-not check, rather than claiming a filter ran.
+LeetCode ends each `session` in about two weeks.
+The tool has no way to make it fresh.
+So you must run this step again.
+You need not keep track of that.
+The lock tells you on screen when it could not check.
+It does not claim that it struck out the solved tasks.
 
-Signing in does exactly one thing — it improves how completely already-solved
-problems are hidden from the suggestion list. It is never consulted for solve
-detection, so an expired session can only make suggestions worse; it can never
-stop the gate unlocking.
+A sign in does **exactly** one thing.
+It lets the tool hide more solved tasks from the list.
+The tool never checks the sign in to spot a solve.
+So a dead `session` can only make the list worse.
+A dead `session` can never keep the lock up.
 
-The lock does not depend on it. Before every run it asks LeetCode directly
-about the problems it is about to show and drops any that come back solved,
-backfilling from the next candidates. When that check cannot be made — expired
-session, rate limit, no network — it falls back to the local ledger of solves
-recorded on this device and says so, rather than treating "cannot check" as
-"not solved".
+The lock does not need the sign in.
+Before each run, the lock asks LeetCode straight out about its next tasks.
+It drops each task that comes back as solved.
+It fills the gaps with the next tasks in line.
+A dead `session`, a rate cap, or a lost `network` can block that check.
+In that case, it reads the `local` list of solves from this `device` instead.
+It tells you so on the screen.
+It does not treat "cannot check" as "not solved".
 
-`scripts/setup_cookies.py` still works and does the same stdin/`0600` handling,
-but it writes first and asks you to verify afterwards. Prefer `--login`.
+`scripts/setup_cookies.py` still does the job, with the same `stdin` and `0600` steps.
+But it writes the file first.
+Then it asks you to check the keys.
+So you should pick `--login`.
 
-## When LeetCode cannot be reached
+## The gate sorts a lost link into three kinds
 
-The gate distinguishes three cases, because they deserve opposite answers.
+The gate tells three kinds of fault from each other.
+Some kinds need the lock to lift, and some need it to stay shut.
 
-| Situation | What happens |
-|---|---|
-| **LeetCode is down, your connection is fine** | Unlocks automatically, explains why, logs at ERROR. Not your fault, not yours to fix. |
-| **Your machine has no internet** | Stays locked. After ~5 minutes a **mandatory network-incident form** appears; writing down what happened releases the day. It costs no escape budget, so a bad-wifi week cannot spend the allowance meant for "I could not face it today". The wait doubles per repeat incident, capped at 30 minutes. |
-| **Everything else works but leetcode.com specifically does not** | Treated as the case above. Closes the one-line `/etc/hosts` bypass. |
+- **LeetCode has a fault, but your link to the web still works.**
+  - The gate lifts the lock on its own, and it tells you why.
+  - It writes an `ERROR` line to the log.
+  - You did not cause the fault, and you need not fix it.
+- **Your PC has no link to the web.**
+  - The lock keeps you out.
+  - After about 5 minutes, it shows a **form** that you must fill in.
+  - That form asks what went wrong with the `network`.
+  - Your note in the form frees the day.
+  - The form does not spend a use of the way out.
+  - So a week of bad web links cannot drain the way out.
+  - The way out serves the days when you could not face the work.
+  - Each new case makes the wait twice as long, up to 30 minutes.
+- **All else works, but the PC cannot reach `leetcode.com`.**
+  - The gate treats this case like the one just above.
+  - That shuts the one-line `/etc/hosts` way past the lock.
 
-That last row catches the cheap local blocks — an `/etc/hosts` line, a Pi-hole
-rule, anything that makes the name resolve to loopback or a private address.
+That last case stops the cheap `local` blocks.
+A line in `/etc/hosts` or a rule in `Pi-hole` makes such a block.
+It stops each trick that points the name at `loopback` or a `private` IP.
 
-**Honest limit:** a block applied at your *router*, or a captive portal
-answering from a public address, is indistinguishable here from a real LeetCode
-outage and will unlock the day. Every verdict is logged loudly. This raises the
-cost of that bypass; it does not make it impossible.
+**This check has a hole.**
+The gate cannot tell a block at your router from a real LeetCode fault.
+Some shared web links show a sign in page first.
+Such a page may have a `public` IP.
+Then the gate cannot tell it from a fault.
+Both of these make the gate free the day.
+The gate logs each call in loud terms.
+This makes that trick cost more, but it does not block it.
 
-## Escape hatch
+## The way out has strict caps
 
-Separate from network incidents, with real budgets (1 per 7 days, 3 per 30, 10
-per 90). Costs a 120-character written justification, shows your last ten back
-to you, and the wait doubles with recent use. It appears after ten minutes of
-an ordinary lock, or after three minutes if the gate has gone blind.
+The way out has no link to the `network` form.
+It has real caps: 1 use per 7 days, 3 per 30, and 10 per 90.
+Each use needs a note of 120 marks of text on why you need it.
+It shows your last ten notes back to you.
+Each use of late makes the wait twice as long.
+The gate shows it after ten minutes of a plain lock.
+If the gate has gone blind, it shows it after three minutes.
 
-Using it still writes a full-cost charge, so the balance goes negative and the
-overdraft carries. A forgiven day is not a free one -- but it is a *settled*
-one, so it is not owed as debt either, and it repays none of the debt already
-outstanding.
+A use still writes a charge at full cost.
+So the charge can push your score into the red, and the red stays.
+Your use of the way out does not make the day free.
+But the gate gives that day the *closed* mark.
+So you do not owe that day as debt.
+That day also pays back none of the debt that you already owe.
 
-## Layered with the other lockers
+## The tool lets the other locks go first
 
-Ranks (`DOCS-lock-order.md`): `wake_alarm` (300) → `screen_locker` (200) →
-`book_guard` (175) → `tutor_gate` (150) → `diet_guard` (130) → `focus_guard`
-(128) → **`leetcode_guard` (125)**, last of all.
+`DOCS-lock-order.md` sets the rank of each lock.
 
-If the workout lock is up, this one **waits with no window at all** and arms
-when that one finishes. It never exits because another lock is running —
-starting the workout lock is not a way to skip the grind.
+- `wake_alarm` has rank 300, and `screen_locker` has rank 200.
+- `book_guard` has 175, `tutor_gate` has 150, and `diet_guard` has 130.
+- `focus_guard` has 128, and **`leetcode_guard` takes the last rank, 125**.
 
-## Solving buys gaming time and a later shutdown
+While the gym lock is up, this lock shows **no `window` at all**.
+It lets the gym lock end first.
+Then it arms and takes its turn.
+It never exits just because some other lock runs.
+A start of the gym lock gives you no way to skip the grind.
 
-`screen-locker` moves the nightly shutdown **+1h** later and
-`steam-backlog-enforcer` adds **+1h** of gaming budget on a day with an
-accepted submission. Both read `ledger.json` and fail closed; leetcode-guard
-writes neither reward. Details, the endpoint and the staleness caveat:
-[`DOCS-solved-today-consumers.md`](./DOCS-solved-today-consumers.md).
+## A solve buys game time and a late shut down
 
-## Install
+On a day with a passed solve, two tools give you a prize.
+`screen-locker` moves the night shut down **`+1h`** later.
+`steam-backlog-enforcer` adds **`+1h`** of game time.
+Both tools read `ledger.json`, and both fail closed.
+`leetcode-guard` writes no prize for them.
+[`DOCS-solved-today-consumers.md`](./DOCS-solved-today-consumers.md) has the full facts.
+It also names the end point.
+It tells you that the data can be old.
 
-```bash
-./install.sh                 # system python, user timers (lock + one-minute
-                             # harvest), loopback status API (-web.service)
-bash scripts/setup_mcp.sh    # optional: the read-only MCP server
-```
-
-Arms at **login** (`WantedBy=graphical-session.target`, plus an explicit
-`systemctl --user start` from the i3 config because i3 does not always reach
-that target), and at **09:00** / **13:00** for a machine that stayed on. Every
-extra run is free: a day already settled exits in milliseconds and draws
-nothing. The production run waits for an X server before its first network
-call, for as long as that takes -- a boot-time catch-up fires before X exists.
-
-**The gate does not come into force until 2026-08-04** (`GATE_START_DATE` in
-`_constants.py`). Until then every scheduled run exits immediately without even
-a network call — systemd has no "not before date X" for `OnCalendar`, so the
-start date lives in the gate decision where `--status` and MCP can see it.
-`--production` respects it; the demo ignores it so the lock can always be
-shown.
-
-## Status view
-
-A tray icon in the i3 bar, mirroring screen-locker's workout-status:
-
-* **left-click opens the status app** (`app/`, via
-  `app/tool/leetcode_guard_app.sh`); if that launcher is missing the click
-  logs a warning and shows the `--summary` line as a desktop notification;
-* the icon is a red/amber/green **speech bubble** — deliberately a different
-  silhouette from screen-locker's shields, because two shields side by side
-  in the same tray are indistinguishable at 24px;
-* the tooltip is a one-line summary, refreshed every 60s;
-* right-click gives Refresh and "Quit tray icon".
-
-The status app (Flutter; phone and a desktop Chrome `--app` window) replaced
-the tkinter window. It reads the display-only snapshot the exporter publishes
-every minute: from Firebase RTDB on the phone (`leetcode-guard/snapshot-e2e/`
-`status`, `status_hash`, `heartbeat`, end-to-end encrypted) and from `~/.local/share/leetcode_guard/snapshot.json`
-on the desktop. `DOCS-status-snapshot.md` has the schema. The gate never reads
-either.
-
-The projection table is also available from the shell:
-`leetcode-guard --status --by 31.07.2027 --price 1 --goal Easy=837`.
+## One script sets up the tool
 
 ```bash
-leetcode-guard-status --summary    # one line (tray tooltip); also the default
-leetcode-guard-status --state      # ok | warn | lock (tray icon colour)
+./install.sh                 # it runs with the host python, and it sets up user timers
+                             # one timer runs the lock, and one runs the `harvest` job each minute
+                             # it adds a state API on `loopback` (`-web.service`)
+bash scripts/setup_mcp.sh    # optional: it adds the read-only MCP server
 ```
 
-## Commands
+`WantedBy=graphical-session.target` arms the gate when you sign in.
+The config of `i3` also runs `systemctl --user start` in plain terms.
+It needs that call, because `i3` does not always reach that state.
+A run at **09:00** and **13:00** also arms the gate, for a PC that stays on.
+You pay nothing for each run past the first.
+On a day that the gate already closed, a new run draws no points.
+That run takes mere `ms` and then exits.
+The `--production` run needs an `X` `server` before its first `network` call.
+It holds the call for as long as that takes.
+At boot, a catch up run can beat `X` to the start.
+
+**The gate does not take hold until 2026-08-04.**
+The `GATE_START_DATE` line in `_constants.py` sets that date.
+Until then, each timed run skips the `network` call and exits at once.
+`systemd` has no `not before date X` rule for `OnCalendar`.
+So the gate's choice holds the start date.
+There, `--status` and `MCP` can see it.
+`--production` checks that date.
+The demo skips it, so it can always show the lock.
+
+## A tray icon shows the state
+
+A tray icon in the `i3` bar shows the state.
+It has the same role as the `workout-status` icon of `screen-locker`.
+
+- **Your left click starts the state app** in `app/`, through `app/tool/leetcode_guard_app.sh`.
+- If the disk lacks that script, the click logs a warn line.
+- Then it shows the `--summary` line as a `desktop` note.
+- The icon shows a red, `amber`, or green **speech cloud**.
+- We chose that shape so that it does not match the shields of `screen-locker`.
+- In one tray at `24px`, you cannot tell two shields from each other.
+- The hint text gives a one-line sum.
+- The tool makes it new each `60s`.
+- A right click gives `Refresh` and `Quit tray icon`.
+
+The state app took the place of the `tkinter` `window`.
+We built it in `Flutter`.
+The phone runs it, and a Chrome `--app` `window` runs it on the `desktop`.
+The app reads a still view of the state, for show only.
+The `exporter` puts out that view each `minute`.
+On the phone, the app reads it from `Firebase` RTDB at `leetcode-guard/snapshot-e2e/`.
+There it reads `status`, `status_hash`, and `heartbeat`, all sealed end to end.
+On the `desktop`, it reads `~/.local/share/leetcode_guard/snapshot.json`.
+`DOCS-status-snapshot.md` has the shape of the data.
+The gate reads none of them.
+
+The shell shows the same plan `table` too.
+This line prints it: `leetcode-guard --status --by 31.07.2027 --price 1 --goal Easy=837`.
 
 ```bash
-python3 -m leetcode_guard              # demo lock (safe: local grab, close button)
-python3 -m leetcode_guard --production # the real thing
-python3 -m leetcode_guard --production --evening  # evening-chain rung (_evening.py): 0 paid, 10 ended, 3 no X
-python3 -m leetcode_guard --check      # today's full decision trace; writes nothing
-python3 -m leetcode_guard --status     # ledger position from disk; no network
-python3 -m leetcode_guard --status --by 31.12.2026  # + solved counts and a projection
-python3 -m leetcode_guard --status --by 31.07.2027 --price 1 --goal Easy=837  # what price lands the goal
-python3 -m leetcode_guard --probe      # live API data
-python3 -m leetcode_guard --login      # store cookies, only if they verify
-python3 -m leetcode_guard --sync       # push/merge the ledger via crdt_sync
-python3 -m leetcode_guard --backfill-difficulty [--max-fetch 25]  # price solved problems
-python3 -m leetcode_guard --flagged [--json]  # long solves of taught theory, for review (get_flagged over MCP)
+leetcode-guard-status --summary    # it prints one line for the tray hint, and it runs by default
+leetcode-guard-status --state      # it prints the shade of the tray icon: `ok`, `warn`, or `lock`
 ```
 
-`--check` is the one to reach for. It does everything an armed gate would, right
-up to persisting anything, so you can answer "would this lock me out?" without
-finding out the hard way.
-
-Errors and lock-window freezes over 1 s go silently to the board's app-errors
-spool (`leetcode_guard/_errors.py`; kuhyx/utils `DOCS-app-errors.md`).
-
-## Integrity
-
-HMAC-signed ledger; credits must verify, charges need not. Details:
-`DOCS-integrity.md`.
-
-## Development
+## These commands drive the tool
 
 ```bash
-python3 -m pytest              # 1765 tests, 100% branch coverage enforced
-pre-commit run --all-files     # ruff ALL / mypy strict / pylint all / bandit
+python3 -m leetcode_guard              # it shows a demo lock, safe with a local grab and a close button
+python3 -m leetcode_guard --production # it runs the real lock
+python3 -m leetcode_guard --production --evening  # it runs a step of the night chain (`_evening.py`)
+                                                  # it gives back 0 when paid, 10 at the night's end, 3 with no `X`
+python3 -m leetcode_guard --check      # it shows the whole choice for this day, and it writes nothing
+python3 -m leetcode_guard --status     # it reads your place in the ledger from disk, with no network
+python3 -m leetcode_guard --status --by 31.12.2026  # it adds the solve counts and a plan
+python3 -m leetcode_guard --status --by 31.07.2027 --price 1 --goal Easy=837  # it shows which price lands the goal
+python3 -m leetcode_guard --probe      # it shows live API data
+python3 -m leetcode_guard --login      # it stores the cookies, but only if they pass a check
+python3 -m leetcode_guard --sync       # it does a push and a join of the ledger through `crdt_sync`
+python3 -m leetcode_guard --backfill-difficulty [--max-fetch 25]  # it sets the price of each solved task
+python3 -m leetcode_guard --flagged [--json]  # it lists long solves of taught `theory`, so you can check them
+                                              # `MCP` gives the same list through `get_flagged`
 ```
 
-`# noqa` and `# type: ignore` are banned repo-wide, files are capped at 250
-lines, and every swallowed exception must log why.
+You should try `--check` first.
+It does all that an armed gate does, but it saves nothing.
+So it shows you, with no risk, if the gate would lock you out.
+
+The tool sends `errors` to the `app-errors` queue of the board with no noise.
+It also sends each freeze of the lock `window` that lasts more than `1 s`.
+`leetcode_guard/_errors.py` holds that code.
+The `kuhyx/utils` repo has the full facts in `DOCS-app-errors.md`.
+
+## A key puts a seal on the ledger
+
+An HMAC key puts a seal on the ledger.
+Each point must pass the seal check, but a charge need not.
+`DOCS-integrity.md` has the full facts.
+
+## These steps test the code
+
+```bash
+python3 -m pytest              # it runs 1765 tests and needs 100% branch coverage
+pre-commit run --all-files     # it runs `ruff ALL`, strict `mypy`, all of `pylint`, and `bandit`
+```
+
+The repo bans `# noqa` and `# type: ignore` in all files.
+Each file has a cap of 250 lines.
+Each `except` that drops an `error` must write the cause to the log.
