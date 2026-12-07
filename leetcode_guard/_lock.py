@@ -112,7 +112,7 @@ class LeetcodeGuard(
                 POLL_INTERVAL_MS_DEMO if demo_mode else POLL_INTERVAL_MS_PRODUCTION
             ),
             config=config,
-            phases=PhaseReader(deps, demo=demo_mode),
+            phases=PhaseReader(deps, demo=demo_mode and not deps.seams.preview),
         )
 
         share(deps.ledger_path)

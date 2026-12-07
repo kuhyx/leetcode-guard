@@ -118,7 +118,7 @@ class PollMixin:
             day=day,
             now=moment,
             key_file=self.deps.key_file,
-            demo=self.run_state.demo,
+            demo=self.run_state.demo and not self.deps.seams.preview,
         )
 
     def build_model(self, probe: SolveProbe) -> ViewModel:

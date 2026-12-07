@@ -17,6 +17,7 @@ from leetcode_guard._ledger_io import Ledger
 from leetcode_guard._lock import LeetcodeGuard
 from leetcode_guard._lock_deps import GuardDeps, GuardSeams
 from leetcode_guard._lock_evening import EveningGuard
+from leetcode_guard._lock_tomorrow import TomorrowGuard
 from leetcode_guard._pool_resolve import PoolResolution
 from leetcode_guard._problem import parse_problem
 from leetcode_guard._submissions import ProbeStatus, SolveProbe
@@ -84,6 +85,7 @@ class GuardOptions(TypedDict, total=False):
     now: datetime
     seeded: bool
     evening: bool
+    preview: bool
     phase: Callable[[], PhaseView] | None
 
 
@@ -113,6 +115,8 @@ def create_guard(
             a Sunday seed would settle a weekend day at double cost, making
             every balance in every test two off for no reason anyone reading it
             would guess. Defaults to False.
+        preview: Build the ``--tomorrow`` :class:`TomorrowGuard` with the
+            ``preview`` seam set. Defaults to False.
 
     Returns:
         The guard and a dict recording every network call.
@@ -138,7 +142,12 @@ def create_guard(
     def post(_query: str, _variables: dict[str, Any]) -> Any:
         calls["posts"] += 1
 
-    guard_type = EveningGuard if options.get("evening", False) else LeetcodeGuard
+    preview = options.get("preview", False)
+    guard_type: type[LeetcodeGuard] = LeetcodeGuard
+    if options.get("evening", False):
+        guard_type = EveningGuard
+    elif preview:
+        guard_type = TomorrowGuard
     guard = guard_type(
         demo_mode=options.get("demo_mode", True),
         deps=GuardDeps(
@@ -162,6 +171,7 @@ def create_guard(
                 executor=InlineExecutor(),
                 now=lambda: now,
                 phase=options.get("phase"),
+                preview=preview,
             ),
         ),
     )

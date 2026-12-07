@@ -133,6 +133,9 @@ unfixable = []
 # --flagged prints the flagged solves and the summary; same auto-fix trap,
 # same commit as the print.
 "leetcode_guard/_flagged_cli.py" = ["T201"]
+# --tomorrow prints tomorrow's position before and after its window; same
+# auto-fix trap, same commit as the print.
+"leetcode_guard/_tomorrow.py" = ["T201"]
 # --postmortem-dry-run relays the tutor's report lines: they are its output.
 "leetcode_guard/_postmortem_cli.py" = ["T201"]
 # --repair-review-clear: its one printed line is its output.

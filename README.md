@@ -138,38 +138,11 @@ So you should pick `--login`.
 
 ## The gate sorts a lost link into three kinds
 
-The gate tells three kinds of fault from each other.
-Some kinds need the lock to lift, and some need it to stay shut.
-
-- **LeetCode has a fault, but your link to the web still works.**
-  - The gate lifts the lock on its own, and it tells you why.
-  - It writes an `ERROR` line to the log.
-  - You did not cause the fault, and you need not fix it.
-- **Your PC has no link to the web.**
-  - The lock keeps you out.
-  - After about 5 minutes, it shows a **form** that you must fill in.
-  - That form asks what went wrong with the `network`.
-  - Your note in the form frees the day.
-  - The form does not spend a use of the way out.
-  - So a week of bad web links cannot drain the way out.
-  - The way out serves the days when you could not face the work.
-  - Each new case makes the wait twice as long, up to 30 minutes.
-- **All else works, but the PC cannot reach `leetcode.com`.**
-  - The gate treats this case like the one just above.
-  - That shuts the one-line `/etc/hosts` way past the lock.
-
-That last case stops the cheap `local` blocks.
-A line in `/etc/hosts` or a rule in `Pi-hole` makes such a block.
-It stops each trick that points the name at `loopback` or a `private` IP.
-
-**This check has a hole.**
-The gate cannot tell a block at your router from a real LeetCode fault.
-Some shared web links show a sign in page first.
-Such a page may have a `public` IP.
-Then the gate cannot tell it from a fault.
-Both of these make the gate free the day.
-The gate logs each call in loud terms.
-This makes that trick cost more, but it does not block it.
+A fault at LeetCode lifts the lock on its own.
+The lock stays shut if your PC has no web link.
+It also stays shut if the PC cannot reach `leetcode.com`.
+After about 5 minutes, a form lets you free the day.
+[`DOCS-lost-link.md`](./DOCS-lost-link.md) has the full facts, and the hole in this check.
 
 ## The way out has strict caps
 
@@ -287,6 +260,7 @@ python3 -m leetcode_guard --check      # it shows the whole choice for this day,
 python3 -m leetcode_guard --status     # it reads your place in the ledger from disk, with no network
 python3 -m leetcode_guard --status --by 31.12.2026  # it adds the solve counts and a plan
 python3 -m leetcode_guard --status --by 31.07.2027 --price 1 --goal Easy=837  # it shows which price lands the goal
+python3 -m leetcode_guard --tomorrow   # it shows the lock of the next day, so you can pay it now
 python3 -m leetcode_guard --probe      # it shows live API data
 python3 -m leetcode_guard --login      # it stores the cookies, but only if they pass a check
 python3 -m leetcode_guard --sync       # it does a push and a join of the ledger through `crdt_sync`
@@ -298,6 +272,12 @@ python3 -m leetcode_guard --flagged [--json]  # it lists long solves of taught `
 You should try `--check` first.
 It does all that an armed gate does, but it saves nothing.
 So it shows you, with no risk, if the gate would lock you out.
+
+`--tomorrow` reads the real ledger, with the clock one day on.
+It shows the price, the unit and the list that the gate will want.
+It writes nothing, and it has a close button.
+If your score already pays for that day, it shows no `window`.
+The `harvest` job still runs, and it counts each solve that you make.
 
 The tool sends `errors` to the `app-errors` queue of the board with no noise.
 It also sends each freeze of the lock `window` that lasts more than `1 s`.

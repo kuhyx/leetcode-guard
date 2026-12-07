@@ -2,7 +2,8 @@
 
 Subcommand-free by design, matching the sibling lockers: bare invocation opens
 a demo lock, ``--production`` opens the real one, and the remaining flags are
-diagnostics that never open a window.
+diagnostics that never open a window -- save ``--tomorrow``, which opens a
+closable, write-free preview of tomorrow's lock over the real ledger.
 
 Those diagnostics write nothing, with three deliberate exceptions:
 ``--cache-statements`` mirrors problem text, ``--login`` stores a verified

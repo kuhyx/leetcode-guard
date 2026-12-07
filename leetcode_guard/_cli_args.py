@@ -24,6 +24,7 @@ from leetcode_guard._flagged_cli import cmd_flagged
 from leetcode_guard._postmortem_cli import cmd_postmortem_dry_run
 from leetcode_guard._review_clear_cli import cmd_repair_review_clear
 from leetcode_guard._snapshot_push import cmd_push_snapshot
+from leetcode_guard._tomorrow import cmd_tomorrow
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -171,6 +172,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="Mint the missed 2026-11-24 review-clear credit once, on signed evidence.",
     )
     parser.add_argument(
+        "--tomorrow",
+        action="store_true",
+        help=(
+            "Open tomorrow's lock window now, over the real ledger: its price, "
+            "unit, list and due cards. Closable; writes nothing."
+        ),
+    )
+    parser.add_argument(
         "--verbose",
         action="store_true",
         help="Log at DEBUG.",
@@ -201,6 +210,7 @@ def chosen_command(args: argparse.Namespace) -> Callable[[], int] | None:
         (args.push_snapshot, cmd_push_snapshot),
         (args.flagged, lambda: cmd_flagged(as_json=args.json)),
         (args.repair_review_clear, cmd_repair_review_clear),
+        (args.tomorrow, cmd_tomorrow),
         (
             bool(args.postmortem_dry_run),
             lambda: cmd_postmortem_dry_run(args.postmortem_dry_run),

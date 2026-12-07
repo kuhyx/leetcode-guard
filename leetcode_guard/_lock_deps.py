@@ -67,6 +67,14 @@ class GuardSeams:
     Set by the CLI to the rules side's read-only getter; ``None`` paints today's
     list. It may raise: the lock keeps the last screen it read."""
 
+    preview: bool = False
+    """A ``--tomorrow`` preview (``_tomorrow``): a demo window over the REAL ledger.
+
+    The demo hides the debt and the due cards because its ledger is a fixture;
+    over the real one both are read live. Every demo safety stays (close
+    button, local grab, no study marker), and the CLI sets ``write_ledger``
+    off, so the preview can show tomorrow but never pay or settle it."""
+
 
 @dataclass
 class GuardDeps:
