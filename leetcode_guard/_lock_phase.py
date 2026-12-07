@@ -21,6 +21,7 @@ each screen from a fixture instead, picked by :data:`DEMO_PHASE_ENV` (set by
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 import logging
 import os
 import threading
@@ -212,8 +213,14 @@ class PhaseReader:
             return UNKNOWN
 
     def _due_now(self, targets: tuple[tuple[str, str], ...]) -> DueRead:
-        """The tutor's file read at the lock's clock; no launcher: not due."""
-        at_ms = int(self._deps.moment().timestamp() * 1000)
+        """The tutor's file read at the lock's clock; no launcher: not due.
+
+        A preview reads at the real clock: a card due only tomorrow cannot be
+        reviewed now, and its row would hide the problems that can be solved.
+        """
+        seams = self._deps.seams
+        at = datetime.now().astimezone() if seams.preview else self._deps.moment()
+        at_ms = int(at.timestamp() * 1000)
         answer = self._watch.read(targets, at_ms)
         if answer.status is DueStatus.DUE and find_tutor() is None:
             if not self._no_tutor_warned:

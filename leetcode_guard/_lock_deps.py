@@ -71,7 +71,8 @@ class GuardSeams:
     """A ``--tomorrow`` preview (``_tomorrow``): a demo window over the REAL ledger.
 
     The demo hides the debt and the due cards because its ledger is a fixture;
-    over the real one both are read live. Every demo safety stays (close
+    over the real one both are read live, the due cards at the real clock (only
+    a card due now can be reviewed now). Every demo safety stays (close
     button, local grab, no study marker), and the CLI sets ``write_ledger``
     off, so the preview can show tomorrow but never pay or settle it."""
 

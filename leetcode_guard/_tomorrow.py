@@ -10,6 +10,8 @@ opens the same window over the REAL ledger, with the clock one day ahead:
 * **Demo safety.** A close button, a local grab, VT switching left alone, no
   study marker, and the demo escape and incident files, so the preview can
   neither trap you nor spend a real escape.
+* **Fast.** The list comes from the pool cache with no live check (as for
+  ``--status``); only the recent-solves probe runs before the window.
 * **No instance lock.** Holding it stands the one-minute harvester down, and
   a solve made while the preview is open would then go uncredited.
   ``TomorrowGuard`` re-reads the ledger the harvester writes.
@@ -92,8 +94,10 @@ def cmd_tomorrow() -> int:
     client = build_client()
     probe = fetch_recent_ac(client.post, client.username)
     ledger = load_ledger(LEDGER_FILE)
+    # Cache-only, as for --status: verifying the list live is ~14 throttled
+    # requests (~7 s) before the window, for a list that is only hints.
     pool = resolve_pool(
-        client.post,
+        None,
         POOL_CACHE_FILE,
         now=datetime.now().astimezone().timestamp(),
         solved=SolvedKnowledge(

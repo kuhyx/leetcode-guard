@@ -8,7 +8,7 @@ is written; and the preview re-reads the ledger the one-minute harvester writes.
 from __future__ import annotations
 
 from dataclasses import replace
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -21,15 +21,16 @@ from leetcode_guard._gate import decide
 from leetcode_guard._gate_state import GateState
 from leetcode_guard._ledger_io import Ledger, load_ledger, save_ledger
 from leetcode_guard._lock_tomorrow import TOMORROW, TomorrowGuard, tomorrow_note
+from leetcode_guard._review_due import DueStatus
 from leetcode_guard._settings import Client
 from leetcode_guard.tests._guard_factories import create_guard
 from leetcode_guard.tests._ledger_fixtures import NOW, add_charge
 from leetcode_guard.tests._net_fixtures import (
     fake_post,
-    pool_result,
-    problem_row,
     recent_ac_result,
 )
+from leetcode_guard.tests._phase_fixtures import unit_pool
+from leetcode_guard.tests._review_first_fixtures import SOLVE_R, write_module_due
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -104,8 +105,20 @@ def test_a_free_tomorrow_opens_no_window(monkeypatch, capsys) -> None:
 
 @pytest.mark.usefixtures("data_dir")
 def test_a_locked_tomorrow_opens_a_read_only_preview(monkeypatch, capsys) -> None:
-    """The window runs over the real ledger, demo-safe, writing nothing."""
-    post = fake_post(recent_ac_result([]), pool_result([problem_row("two-sum")]))
+    """The window runs over the real ledger, demo-safe, writing nothing.
+
+    The list is the pool cache's, with no live check (~7 s of throttled
+    requests before the window): only the recent-solves probe asks LeetCode.
+    """
+    post = fake_post(recent_ac_result([]))
+    pool = unit_pool()
+    asked: list[object] = []
+
+    def resolve(network: object, *_args: object, **_kwargs: object) -> object:
+        asked.append(network)
+        return pool
+
+    monkeypatch.setattr(_tomorrow, "resolve_pool", resolve)
     monkeypatch.setattr(
         _tomorrow,
         "build_client",
@@ -135,7 +148,8 @@ def test_a_locked_tomorrow_opens_a_read_only_preview(monkeypatch, capsys) -> Non
     assert deps.escape_path == _constants.DEMO_ESCAPE_HISTORY_FILE
     assert deps.seams.incident_path == _constants.DEMO_NETWORK_INCIDENTS_FILE
     assert local_today(now=deps.moment()) == local_today() + timedelta(days=1)
-    assert deps.pool.problems[0].title_slug == "two-sum"
+    assert deps.pool is pool
+    assert asked == [None]
     assert not _constants.LEDGER_FILE.exists()
     assert capsys.readouterr().out.count("more to free it") == 2
 
@@ -196,3 +210,34 @@ def test_each_poll_rereads_the_ledger_and_writes_none(
 
     assert guard.ledger.has(f"charge:{TUESDAY.isoformat()}")
     assert path.read_bytes() == before
+
+
+def test_the_preview_shows_only_the_cards_due_now(
+    tmp_path: Path, hmac_key: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A card due later today is due at tomorrow's clock, yet cannot be reviewed now.
+
+    Its review row would hide the problems that can be solved now (2026-12-07:
+    ``↻ 4`` opened a tutor with nothing due). The real lock reads its own clock.
+    """
+    monkeypatch.setattr("leetcode_guard._lock_phase.find_tutor", lambda: "/x/tutor")
+    wall = datetime.now().astimezone()
+    write_module_due(hmac_key, [int((wall + timedelta(hours=1)).timestamp() * 1000)])
+    for sub in ("p", "r"):
+        (tmp_path / sub).mkdir()
+    common: dict[str, Any] = {
+        "seeded": True,
+        "key_file": hmac_key,
+        "pool": unit_pool(),
+        "phase": lambda: SOLVE_R,
+        "now": wall + timedelta(days=1),
+    }
+    preview, _ = create_guard(
+        tmp_path / "p", preview=True, write_ledger=False, **common
+    )
+    real, _ = create_guard(tmp_path / "r", demo_mode=False, **common)
+
+    assert preview.run_state.phases.review is not None
+    assert preview.run_state.phases.review.status is DueStatus.CLEAR
+    assert real.run_state.phases.review is not None
+    assert real.run_state.phases.review.status is DueStatus.DUE
