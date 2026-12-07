@@ -20,6 +20,9 @@ Where each field comes from:
   ``cards.json``/``log.jsonl`` (``_theory.module_cards``) over the unit's
   modules; ``None`` when unreadable. ``lessons_ready``: the learn target's
   module has a live card.
+* ``cards_unreviewed``, ``cards_flagged``, ``step``, ``fix_card``: THEORY only,
+  the tutor's UNSIGNED ``module_held.json`` (``_tutor_held``); unreadable
+  leaves the counts ``None`` and the button on ``learn``.
 
 **Display-only**, because of those unsigned files: nothing that decides,
 charges or credits may import this module (``test_display_only_imports.py``).
@@ -34,10 +37,11 @@ says where the view came from, so they can show unknown instead.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import logging
 from typing import TYPE_CHECKING, Final, Literal
 
+from leetcode_guard import _theory
 from leetcode_guard._daycost import local_today
 from leetcode_guard._ledger_io import load_ledger
 from leetcode_guard._phase import NONE_STATE
@@ -47,6 +51,7 @@ from leetcode_guard._phase_view import PhaseView
 from leetcode_guard._theory import module_cards
 from leetcode_guard._theory_credit import MINUTES_PER_CREDIT
 from leetcode_guard._theory_pool import paying_minutes
+from leetcode_guard._tutor_held import NOTHING_HELD, held_counts, read_held, step_for
 from leetcode_guard._tutor_signed import module_done, signed_rows
 
 if TYPE_CHECKING:
@@ -55,6 +60,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from leetcode_guard._phase import PhaseState
+    from leetcode_guard._tutor_held import Held
 
 _logger: Final = logging.getLogger(__name__)
 
@@ -128,6 +134,8 @@ def _live(ledger_path: Path, day: date, key_file: Path | None) -> UnitRead:
     done = {} if rows is None else module_done(rows)
     cards = module_cards(state.subject, state.modules) if state.modules else None
     view = _assemble(state, minutes=minutes or 0, done=done, cards=cards)
+    if state.phase == "theory" and state.modules:
+        view = _with_held(view, state, read_held(_theory.TUTOR_DATA_DIR, state.subject))
     return UnitRead(view=view, source="live", minutes=minutes)
 
 
@@ -196,4 +204,25 @@ def _assemble(
             if state.phase == "solve"
             else ()
         ),
+    )
+
+
+def _with_held(
+    view: PhaseView, state: PhaseState, held: Mapping[str, Held] | None
+) -> PhaseView:
+    """THEORY plus the tutor's held cards (``_tutor_held``); unreadable = as before.
+
+    The counts cover the unit's modules; the step and the card to fix are the
+    learn target's, the module the button opens.
+    """
+    if held is None or view.learn_target is None:
+        return view
+    unreviewed, flagged = held_counts(held, state.modules)
+    step, fix_card = step_for(held.get(view.learn_target[1], NOTHING_HELD))
+    return replace(
+        view,
+        cards_unreviewed=unreviewed,
+        cards_flagged=flagged,
+        step=step,
+        fix_card=fix_card,
     )

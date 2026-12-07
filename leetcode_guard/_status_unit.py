@@ -83,6 +83,8 @@ def unit_dict(status: UnitStatus) -> dict[str, Any]:
         "theory_credits_today": status.credits_today,
         "cards_taught": view.cards_taught,
         "cards_total": view.cards_total,
+        "cards_unreviewed": view.cards_unreviewed,
+        "cards_flagged": view.cards_flagged,
         "lessons_ready": view.lessons_ready,
         "learn_target": None if view.learn_target is None else list(view.learn_target),
         "learn_route": learn_route(view),

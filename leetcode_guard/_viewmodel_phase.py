@@ -44,13 +44,15 @@ class TheoryCard:
     ready_mark: str
     """:data:`~leetcode_guard._glyphs.NOT_READY` while no lessons exist, else ``""``."""
     counts: str
-    """``taught / total`` cards, or the unknown mark for each unreadable count."""
+    """``taught / total`` cards (the unknown mark for each unreadable count), then
+    the held never-reviewed and flagged counts when the tutor reports any."""
     fraction: float | None
     """How full the bar is drawn; ``None`` draws it empty (unknown or no cards)."""
     rate: str
     """The minutes that buy one credit; the running minutes are not shown."""
     button: str
-    """:data:`~leetcode_guard._glyphs.LEARN`, or the plan glyph while not ready."""
+    """:data:`~leetcode_guard._glyphs.LEARN`, the plan glyph while not ready,
+    or the review / flagged glyph for that step (:func:`learn_route`)."""
     route: str | None
     """The tutor route the button opens; ``None`` when there is no target."""
 
@@ -112,13 +114,54 @@ def _fraction(taught: int | None, total: int | None) -> float | None:
 def learn_route(view: PhaseView) -> str | None:
     """The tutor route the learn button opens (SPEC C4).
 
-    Lessons ready: the next untaught card of the module. Not ready: the
-    subject's plan screen, where the lessons get made.
+    Not ready: the subject's plan screen, where the lessons get made. Ready,
+    by ``view.step`` (the tutor's held cards, ``_tutor_held``): the next
+    untaught card; else the module's review, where a never-reviewed card is
+    due; else the first flagged card's editor, since the review queue skips a
+    flagged card until it is edited. All taught looked "done" on the card
+    while the tutor's review gate still held the module (2026-12-07).
     """
     if view.learn_target is None:
         return None
     subject, module = view.learn_target
-    return f"/learn/{subject}/{module}" if view.lessons_ready else f"/plan/{subject}"
+    if not view.lessons_ready:
+        return f"/plan/{subject}"
+    if view.step == "review":
+        return review_route(view.learn_target)
+    if view.step == "edit" and view.fix_card:
+        return edit_route(subject, view.fix_card)
+    return f"/learn/{subject}/{module}"
+
+
+def edit_route(subject: str, card_id: str) -> str:
+    """The tutor route that opens one card for editing (a flagged card)."""
+    return f"/edit/{subject}/{card_id}"
+
+
+def _button(view: PhaseView) -> str:
+    if not view.lessons_ready:
+        return g.PLAN
+    if view.step == "review":
+        return g.REVIEW
+    if view.step == "edit" and view.fix_card:
+        return g.FLAGGED
+    return g.LEARN
+
+
+def _counts(view: PhaseView) -> str:
+    """``taught / total``, then the held cards that are not untaught (``↻ 1  ⚑ 1``).
+
+    A held count of 0 or ``None`` (the tutor's file unreadable) adds nothing:
+    the bar reads as it did before the file existed.
+    """
+    text = f"{_count(view.cards_taught)} / {_count(view.cards_total)}"
+    for glyph, held in (
+        (g.REVIEW, view.cards_unreviewed),
+        (g.FLAGGED, view.cards_flagged),
+    ):
+        if held:
+            text += f"  {glyph} {held}"
+    return text
 
 
 def _card(view: PhaseView) -> TheoryCard:
@@ -126,10 +169,10 @@ def _card(view: PhaseView) -> TheoryCard:
     return TheoryCard(
         title=f"{g.THEORY_PENDING}  {view.unit}",
         ready_mark="" if view.lessons_ready else g.NOT_READY,
-        counts=f"{_count(view.cards_taught)} / {_count(view.cards_total)}",
+        counts=_counts(view),
         fraction=_fraction(view.cards_taught, view.cards_total),
         rate=f"{minutes}{g.MINUTES} {g.RATE} 1{g.CREDIT}",
-        button=g.LEARN if view.lessons_ready else g.PLAN,
+        button=_button(view),
         route=learn_route(view),
     )
 

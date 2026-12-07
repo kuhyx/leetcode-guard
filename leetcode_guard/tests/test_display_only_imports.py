@@ -23,6 +23,9 @@ from leetcode_guard.tests.test_push_trigger import PACKAGE, _closure, _imports
 
 DISPLAY_ONLY = {
     "_theory",
+    # The tutor's unsigned module_held.json: which cards hold a module, for the
+    # theory card's counts and button. Signed C2 alone says a module is done.
+    "_tutor_held",
     # attempts.json: heartbeats and submissions measured for display. A decider
     # that read it would turn "open the editorial" into a bypass.
     "_attempt_paths",

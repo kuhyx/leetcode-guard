@@ -35,10 +35,13 @@ SCREENS = (
     THEORY,
     phase(lessons_ready=False),
     phase(cards_taught=None, cards_total=None),
+    phase(cards_taught=12, cards_unreviewed=1, cards_flagged=1, step="review"),
+    phase(cards_taught=12, cards_flagged=1, step="edit", fix_card="c-1"),
     SOLVE,
     NEXT,
 )
-"""THEORY, THEORY with no lessons yet, THEORY unreadable, SOLVE, the next unit."""
+"""THEORY, no lessons yet, unreadable, held for review, held by a flagged card,
+SOLVE, the next unit."""
 
 
 def _model(key: Path, view: PhaseView):

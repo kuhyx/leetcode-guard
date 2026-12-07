@@ -8,6 +8,11 @@ names:
   HMAC: HMAC puts a seal on data with a key.
   IP: An IP marks the place of a PC on a network.
 terms:
+  tutor:
+    means: The tutor app turns each topic into cards and drills them.
+  unit:
+    forms: [unit, units]
+    means: A unit is one block of the course, like stack-queue.
   ledger:
     means: The ledger holds each signed solve and each charge.
   cookie:
