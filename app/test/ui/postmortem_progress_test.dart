@@ -71,7 +71,8 @@ Future<void Function(Duration)> pumpTab(
     ),
   );
   await tester.pump();
-  return (d) => now = now.add(d);
+  void advance(Duration d) => now = now.add(d);
+  return advance;
 }
 
 void main() {
@@ -245,7 +246,7 @@ void main() {
   }
 }
 
-/// [asOf] of a UTC instant, as the card renders it (device local time).
+/// `asOf` of a UTC instant, as the card renders it (device local time).
 String asOfLocal(DateTime at) {
   final t = at.toLocal();
   String two(int n) => n.toString().padLeft(2, '0');

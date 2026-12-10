@@ -26,6 +26,7 @@ import 'package:leetcode_guard/src/data/snapshot_cache.dart';
 import 'package:leetcode_guard/src/data/wrapper_snapshot_source.dart';
 import 'package:leetcode_guard/src/data/wrapper_url_opener.dart';
 import 'package:leetcode_guard/src/state/controller.dart';
+import 'package:leetcode_guard/src/sync/login_mirror_setup.dart';
 import 'package:leetcode_guard/src/ui/app.dart';
 import 'package:leetcode_guard/src/ui/problem_opener.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,6 +35,9 @@ import 'package:sync_settings_ui/sync_settings_ui.dart';
 /// Entry point.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Sync the login mirror (survives uninstall via /sdcard/kuhy-sync/login.json).
+  // Asks for all-files access once when the mirror is unavailable.
+  await setUpLoginMirror();
   // Every error and every wait over 1 s goes to the PC's app-errors ingest,
   // which files a board ticket (kuhyx/utils DOCS-app-errors.md). The release
   // build passes the versionCode and name as dart-defines (release-apk.yml).

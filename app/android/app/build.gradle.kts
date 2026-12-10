@@ -16,7 +16,7 @@ val keystoreProperties = Properties().apply {
 
 android {
     namespace = "com.kuhy.leetcode_guard"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = maxOf(flutter.compileSdkVersion, 37) // permission_handler_android needs 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

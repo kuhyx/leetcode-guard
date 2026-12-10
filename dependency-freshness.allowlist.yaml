@@ -16,19 +16,6 @@ exceptions:
       3.15. 2026-11-27.
     blocked_by: "arch:python"
     expires: "2027-02-24"
-  - ecosystem: pub
-    package: material_ui
-    pinned: "1.11.1"
-    latest_known: "1.12.0"
-    reason: >-
-      design_system (kuhyx/utils, git tag design_system-v0.5.1, the newest tag)
-      and crdt_sync_flutter pin material_ui 1.11.1. Taking 1.12.0 here makes
-      pub resolution fail, since leetcode_guard then needs two versions. The
-      newest sync_settings_ui (v0.8.7) does need 1.12.0, but design_system
-      holds the pin. Bump once design_system and crdt_sync_flutter move to
-      material_ui 1.12.0 upstream. 2026-12-04.
-    blocked_by: "git:kuhyx/utils design_system-v0.5.1 (and crdt_sync_flutter-v0.9.2) pin material_ui 1.11.1"
-    expires: "2027-03-01"
 
   - ecosystem: gittag
     package: sync_settings_ui
@@ -40,3 +27,14 @@ exceptions:
       Taking 1.12.0 here makes pub resolution fail. This entry clears when
       material_ui moves past 1.11.1 upstream. 2026-12-04.
     blocked_by: "transitive:material_ui@1.11.1"
+
+  - ecosystem: pub
+    package: material_ui
+    pinned: "1.13.0"
+    latest_known: "1.13.0"
+    reason: >-
+      crdt_sync_flutter 0.10.0 requires material_ui 1.13.0, but design_system-v0.5.1
+      pins 1.11.1. The app adds a dependency override to 1.13.0 to make pub
+      resolution succeed. This is a workaround until design_system is re-released.
+    blocked_by: "git:kuhyx/utils design_system-v0.5.1 pins material_ui 1.11.1"
+    expires: "2027-03-01"

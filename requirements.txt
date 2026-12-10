@@ -17,7 +17,7 @@ leetcode-coach @ git+https://github.com/kuhyx/utils@leetcode-coach-v0.1.8#subdir
 mcp==2.3.0
 mypy==2.4.1
 pre-commit==4.7.0
-pylint==4.1.5
+pylint==4.2.0
 pytest==9.2.0
 pytest-cov==7.1.0
 pytest-randomly==5.1.0

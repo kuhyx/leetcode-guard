@@ -3,6 +3,9 @@
          permission: without this line the APK can never fetch a snapshot
          and shows the stale banner forever. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Surviving an uninstall: mirror the sync login to /sdcard/kuhy-sync/login.json.
+         Requires MANAGE_EXTERNAL_STORAGE (all-files access). -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <application
         android:label="LeetGuard"
         android:name="${applicationName}"
