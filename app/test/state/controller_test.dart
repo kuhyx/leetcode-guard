@@ -186,4 +186,27 @@ void main() {
     expect(c.now(), kGeneratedAt.add(const Duration(minutes: 3)));
     c.dispose();
   });
+
+  testWidgets('start re-polls at pollEvery: the PC app every 2 s', (
+    tester,
+  ) async {
+    final source = FakeSource([fixtureText('snapshot_full')]);
+    final c = StatusController(
+      source: source,
+      cache: MemoryCache(),
+      pollEvery: kDesktopPollEvery,
+      clock: clockAfter(1),
+    )..start();
+    await tester.pump();
+    final first = source.calls;
+    await tester.pump(kDesktopPollEvery);
+    expect(source.calls, first + 1);
+    await tester.pump(kDesktopPollEvery);
+    expect(source.calls, first + 2);
+    c.stop();
+    expect(
+      StatusController(source: source, cache: MemoryCache()).pollEvery,
+      kPollEvery,
+    );
+  });
 }

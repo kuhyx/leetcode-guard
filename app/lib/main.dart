@@ -102,6 +102,7 @@ Future<void> main() async {
     source: source,
     cache: PrefsSnapshotCache(),
     reporter: reporter,
+    pollEvery: kIsWeb ? kDesktopPollEvery : kPollEvery,
   );
   runApp(
     LeetGuardApp(

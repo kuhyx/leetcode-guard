@@ -1,0 +1,14 @@
+[Unit]
+Description=Re-export the status snapshot the moment the tutor's review queue or phase changes
+
+# The status app's review row (↻ n) comes from the tutor's signed
+# review_due.json; the harvest timer alone re-exported it once a minute, so
+# a review just done still showed as due (2026-12-10). The tutor writes these
+# files by rename; systemd watches the directory, so a rename triggers too.
+[Path]
+PathChanged=%h/.local/share/tutor/review_due.json
+PathChanged=%h/.local/share/tutor/module_state.json
+Unit=leetcode-guard-snapshot.service
+
+[Install]
+WantedBy=default.target

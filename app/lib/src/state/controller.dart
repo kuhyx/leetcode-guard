@@ -14,6 +14,12 @@ import 'package:leetcode_guard/src/model/snapshot.dart';
 /// How often the app re-reads (the PC beats once a minute).
 const kPollEvery = Duration(minutes: 1);
 
+/// How often the PC app re-reads its wrapper: a loopback file read, and the
+/// PC re-exports the snapshot the moment the tutor's review queue changes
+/// (`leetcode-guard-snapshot.path`), so a done review leaves the lock block
+/// within seconds, not minutes (2026-12-10).
+const kDesktopPollEvery = Duration(seconds: 2);
+
 /// Fetches, caches and ages the snapshot. A failure never clears the last
 /// good copy: it sets [error], and staleness does the rest.
 class StatusController extends ChangeNotifier {
@@ -22,8 +28,12 @@ class StatusController extends ChangeNotifier {
     required this.source,
     required this.cache,
     this.reporter,
+    this.pollEvery = kPollEvery,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
+
+  /// How often [start] re-polls.
+  final Duration pollEvery;
 
   /// Where snapshots come from.
   final SnapshotSource source;
@@ -72,11 +82,11 @@ class StatusController extends ChangeNotifier {
     await refresh();
   }
 
-  /// Starts [load] and re-polls every [kPollEvery]; each tick also
+  /// Starts [load] and re-polls every [pollEvery]; each tick also
   /// re-evaluates staleness, so the banner appears without a new fetch.
   void start() {
     unawaited(load());
-    _timer ??= Timer.periodic(kPollEvery, (_) => unawaited(refresh()));
+    _timer ??= Timer.periodic(pollEvery, (_) => unawaited(refresh()));
   }
 
   /// Stops polling.

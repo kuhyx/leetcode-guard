@@ -133,6 +133,8 @@ install_units() {
     install -m 644 "$REPO_DIR/leetcode-guard-web.service" "$UNIT_DIR/"
     install -m 644 "$REPO_DIR/leetcode-guard-harvest.service" "$UNIT_DIR/"
     install -m 644 "$REPO_DIR/leetcode-guard-harvest.timer" "$UNIT_DIR/"
+    install -m 644 "$REPO_DIR/leetcode-guard-snapshot.service" "$UNIT_DIR/"
+    install -m 644 "$REPO_DIR/leetcode-guard-snapshot.path" "$UNIT_DIR/"
     systemctl --user daemon-reload
     systemctl --user enable --now leetcode-guard.timer
     # Enabled, not started: the service arms on the next login (and on every
@@ -145,6 +147,9 @@ install_units() {
     # Credits solves made while no lock window is up (the lock's own poll loop
     # only runs inside a window). Timer only: the service is a oneshot.
     systemctl --user enable --now leetcode-guard-harvest.timer
+    # Re-exports the status snapshot as soon as the tutor's review queue or
+    # phase changes, so the status app's review row never lags a review.
+    systemctl --user enable --now leetcode-guard-snapshot.path
     log "service enabled at login; timer enabled; next timer run:"
     systemctl --user list-timers leetcode-guard.timer leetcode-guard-harvest.timer --no-pager || true
     systemctl --user --no-pager --lines=0 status leetcode-guard-web.service || true
