@@ -1,8 +1,11 @@
-/// `POST /open`: the wrapper opens a suggestion in kuhy's own browser.
+/// `POST /open`: the wrapper opens a lock row outside the app window.
 ///
 /// The app window cannot resolve anything but loopback (`browserArgs`), so
-/// it asks the wrapper, which runs `xdg-open` and lands the page in the
-/// normal, filtered browser. Only `isProblemUrl` URLs pass: this endpoint is
+/// it asks the wrapper. A problem page goes to `xdg-open`, landing in the
+/// normal, filtered browser; a tutor link (`kuhytutor://review/s/m`, a
+/// review or lesson row) goes to the tutor's launcher as
+/// `tutor --route /review/s/m`, as the PC lock opens it. Only
+/// `isProblemUrl` URLs and `tutorRouteOf` links pass: this endpoint is
 /// reachable by any local process, so it must not be a generic launcher.
 library;
 
@@ -10,9 +13,16 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:leetcode_guard/src/problem_url.dart';
+import 'package:leetcode_guard/src/tutor_route.dart';
 
 /// Opens [url] outside the app window.
 typedef UrlLauncher = Future<void> Function(String url);
+
+/// Opens the tutor on a vetted [route] (`/review/s/m`).
+typedef TutorLauncher = Future<void> Function(String route);
+
+/// The tutor's launcher command, as `leetcode_guard._browser.TUTOR`.
+const kTutorCommand = 'tutor';
 
 /// Starts a detached process; [Process.start] in production.
 typedef DetachedStarter = Future<Process> Function(
@@ -30,12 +40,60 @@ const kMaxOpenBody = 4096;
 Future<void> xdgOpen(String url, {DetachedStarter start = Process.start}) =>
     start('xdg-open', [url], mode: ProcessStartMode.detached);
 
+/// The tutor launcher's path: the first `tutor` file on [path], else
+/// `~/.local/bin/tutor` under [home] (where its installer puts it, and not
+/// on the PATH an i3 or desktop-entry launch hands the wrapper). Null when
+/// neither exists.
+String? findTutor({
+  required String? path,
+  required String? home,
+  bool Function(String file) isFile = _isFile,
+}) {
+  final candidates = [
+    for (final dir in (path ?? '').split(':'))
+      if (dir.isNotEmpty) '$dir/$kTutorCommand',
+    if (home != null && home.isNotEmpty) '$home/.local/bin/$kTutorCommand',
+  ];
+  for (final file in candidates) {
+    if (isFile(file)) return file;
+  }
+  return null;
+}
+
+bool _isFile(String file) => File(file).existsSync();
+
+/// Runs `tutor --route <route>` detached, the route as one argument (no
+/// shell), found by [findTutor] over [env] (this process's environment by
+/// default). Throws a [ProcessException] when there is no tutor launcher,
+/// so the request answers 500 and the row shows it failed.
+Future<void> tutorOpen(
+  String route, {
+  DetachedStarter start = Process.start,
+  Map<String, String>? env,
+  bool Function(String file) isFile = _isFile,
+}) async {
+  final vars = env ?? Platform.environment;
+  final tutor = findTutor(
+    path: vars['PATH'],
+    home: vars['HOME'],
+    isFile: isFile,
+  );
+  if (tutor == null) {
+    throw ProcessException(kTutorCommand, ['--route', route], 'not found');
+  }
+  await start(tutor, ['--route', route], mode: ProcessStartMode.detached);
+}
+
 /// Answers one `/open` request; the caller closes the response.
 ///
 /// Requires POST and `application/json`, so a page in some other browser
 /// tab cannot trigger it with a plain form post (a cross-origin JSON POST
 /// needs a CORS preflight this server never grants).
-Future<void> handleOpen(HttpRequest request, UrlLauncher launch) async {
+Future<void> handleOpen(
+  HttpRequest request,
+  UrlLauncher launch,
+  TutorLauncher openTutor,
+) async {
   final response = request.response;
   if (request.method != 'POST') {
     response.statusCode = HttpStatus.methodNotAllowed;
@@ -53,12 +111,16 @@ Future<void> handleOpen(HttpRequest request, UrlLauncher launch) async {
       return;
     }
   }
-  final url = _urlIn(bytes);
-  if (url == null || !isProblemUrl(url)) {
+  final url = _urlIn(bytes) ?? '';
+  final route = tutorRouteOf(url);
+  if (isProblemUrl(url)) {
+    await launch(url);
+  } else if (route != null) {
+    await openTutor(route);
+  } else {
     response.statusCode = HttpStatus.badRequest;
     return;
   }
-  await launch(url);
   response.statusCode = HttpStatus.noContent;
 }
 

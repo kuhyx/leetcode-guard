@@ -25,11 +25,13 @@ void main() {
   Future<void> serve(
     List<Object?> answers, {
     Future<void> Function(String url)? open,
+    Future<void> Function(String route)? openTutor,
   }) async {
     server = WrapperServer(
       webRoot: root.path,
       source: FakeSource(answers),
       open: open ?? (url) async => opened.add(url),
+      openTutor: openTutor ?? (route) async => opened.add('tutor $route'),
     );
     port = await server.start(port: 0);
   }
@@ -135,13 +137,34 @@ void main() {
       expect(opened, [url]);
     });
 
-    test('rejects anything but a problem page, opening nothing', () async {
+    test('hands a review or lesson link to the tutor, as a route', () async {
+      await serve([null]);
+      for (final link in [
+        'kuhytutor://review/leetcode-easy/stack-queue',
+        'kuhytutor://learn/s/m',
+      ]) {
+        expect(await post('/open', jsonEncode({'url': link})), 204);
+      }
+      expect(opened, [
+        'tutor /review/leetcode-easy/stack-queue',
+        'tutor /learn/s/m',
+      ]);
+    });
+
+    test('rejects anything but a problem page or tutor link', () async {
       await serve([null]);
       final bodies = [
         jsonEncode({'url': 'https://example.com/'}),
         jsonEncode({'url': 'https://leetcode.com.evil.com/problems/a/'}),
         jsonEncode({'url': '$url\n'}),
         jsonEncode({'url': 'file:///etc/passwd'}),
+        jsonEncode({'url': 'kuhytutor://settings'}),
+        jsonEncode({'url': 'kuhytutor://evil.example/review/s/m'}),
+        jsonEncode({'url': 'kuhytutor://review/s/m?x=1'}),
+        jsonEncode({'url': 'kuhytutor://review/../s'}),
+        jsonEncode({'url': 'kuhytutor:/review/s/m'}),
+        jsonEncode({'url': 'kuhytutor://review/s/m\n'}),
+        jsonEncode({'url': 'kuhytutor://review/s --help'}),
         jsonEncode({'url': 42}),
         jsonEncode({'href': url}),
         jsonEncode([url]),
@@ -169,8 +192,15 @@ void main() {
     });
 
     test('an opener that fails is a 500, and serving goes on', () async {
-      await serve([null], open: (_) async => throw const OSError('no xdg'));
+      await serve(
+        [null],
+        open: (_) async => throw const OSError('no xdg'),
+        openTutor: (_) async =>
+            throw const ProcessException('tutor', [], 'not found'),
+      );
       expect(await post('/open', jsonEncode({'url': url})), 500);
+      const link = 'kuhytutor://review/s/m';
+      expect(await post('/open', jsonEncode({'url': link})), 500);
       expect((await get('/')).$1, 200);
     });
   });

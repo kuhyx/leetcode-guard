@@ -58,3 +58,20 @@ live-verified when it opened.
   GitHub sign-in leave leetcode.com, so sign in with a LeetCode password.
 - A link nothing takes turns the row's open mark into a red `link_off`, never a
   silent no-op.
+
+## The PC sends each tap to the `wrapper` (2026-12-10)
+
+- A `Chrome` box holds the PC app, and that box can reach just `127.0.0.1`.
+- So each tap asks the `wrapper` to act, through `POST /open`.
+- `app/lib/desktop/open_route.dart` holds the code.
+- The `wrapper` hands a `problem` row to `xdg-open`, which shows it in your `browser`.
+- The `wrapper` hands a tutor row (`learn` or `review`) to `tutor --route`.
+- For a `review` row, the `wrapper` runs `tutor --route /review/<subject>/<module>`.
+- The PC lock starts the tutor the same way.
+- The `wrapper` checks `PATH` for `tutor` first, and then checks `~/.local/bin`.
+- The `i3` bar starts the app with no `~/.local/bin` on its `PATH`.
+- Up to 2026-12-10, the `wrapper` took `problem` links and no more.
+- So a tap on a `review` row showed a red `link_off`.
+- The route must pass the same check as `tutorUri` (`app/lib/src/tutor_route.dart`).
+- Each local app can call `/open`, so the `wrapper` starts no other tutor screen.
+- It also drops each link with a `?` part.

@@ -4,7 +4,8 @@
 /// `/snapshot.json` and `/heartbeat.json` come from a [SnapshotSource] that
 /// reads a file on this machine (the exporter's copy, or a `--fixture`), so
 /// the browser holds no credential and nothing here reads Firebase.
-/// `POST /open` hands a problem page to the system browser (`open_route`).
+/// `POST /open` hands a problem page to the system browser, and a review or
+/// lesson row to the tutor's launcher (`open_route`).
 /// `/coach/*` goes to the coach relay on loopback (`coach_proxy`).
 /// Bound to loopback only.
 library;
@@ -25,17 +26,19 @@ import 'package:path/path.dart' as p;
 const kWrapperPort = 8776;
 
 /// Serves [webRoot], [kSnapshotPath] and [kHeartbeatPath] from [source],
-/// and [kOpenPath] through [open].
+/// and [kOpenPath] through [open] and [openTutor].
 class WrapperServer {
-  /// Creates a server; [open] defaults to [xdgOpen], [relay] to the coach
-  /// relay on [kRelayPort].
+  /// Creates a server; [open] defaults to [xdgOpen], [openTutor] to
+  /// [tutorOpen], [relay] to the coach relay on [kRelayPort].
   new({
     required this.webRoot,
     required this.source,
     UrlLauncher? open,
+    TutorLauncher? openTutor,
     Uri? relay,
     this.relayTimeout = kRelayTimeout,
   }) : open = open ?? xdgOpen,
+       openTutor = openTutor ?? tutorOpen,
        relay = relay ?? Uri.parse('http://127.0.0.1:$kRelayPort');
 
   /// The Flutter web build.
@@ -46,6 +49,9 @@ class WrapperServer {
 
   /// Opens a vetted problem URL in the system browser.
   final UrlLauncher open;
+
+  /// Opens the tutor on a vetted review or lesson route.
+  final TutorLauncher openTutor;
 
   /// The coach relay's loopback origin.
   final Uri relay;
@@ -70,7 +76,7 @@ class WrapperServer {
     try {
       final path = request.uri.path;
       if (path == kOpenPath) {
-        await handleOpen(request, open);
+        await handleOpen(request, open, openTutor);
       } else if (path.startsWith('/coach/')) {
         await proxyCoach(
           request,

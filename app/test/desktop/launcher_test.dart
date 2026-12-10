@@ -230,6 +230,85 @@ void main() {
     expect(calls, ['xdg-open 1 $url ${ProcessStartMode.detached}']);
   });
 
+  test('tutorOpen runs the launcher detached, the route as one arg', () async {
+    final calls = <String>[];
+    await tutorOpen(
+      '/review/s/m',
+      env: {'PATH': '/usr/bin', 'HOME': '/home/u'},
+      isFile: {'/home/u/.local/bin/tutor'}.contains,
+      start: (exe, args, {mode = ProcessStartMode.normal}) async {
+        calls.add('$exe ${args.join('|')} $mode');
+        return _FakeProcess();
+      },
+    );
+    expect(calls, [
+      '/home/u/.local/bin/tutor --route|/review/s/m ${ProcessStartMode.detached}',
+    ]);
+  });
+
+  test('tutorOpen with no launcher throws, starting nothing', () async {
+    final calls = <String>[];
+    await expectLater(
+      tutorOpen(
+        '/review/s/m',
+        env: {'PATH': '/usr/bin', 'HOME': '/home/u'},
+        isFile: (_) => false,
+        start: (exe, args, {mode = ProcessStartMode.normal}) async {
+          calls.add(exe);
+          return _FakeProcess();
+        },
+      ),
+      throwsA(isA<ProcessException>()),
+    );
+    expect(calls, isEmpty);
+  });
+
+  test('tutorOpen reads this process environment by default', () async {
+    // No file exists, so it throws whatever PATH and HOME hold.
+    await expectLater(
+      tutorOpen('/review/s/m', isFile: (_) => false),
+      throwsA(isA<ProcessException>()),
+    );
+  });
+
+  group('findTutor', () {
+    String? find(String? path, String? home, Set<String> files) =>
+        findTutor(path: path, home: home, isFile: files.contains);
+
+    test('takes the first tutor on PATH', () {
+      expect(
+        find('/a::/b:/c', '/h', {
+          '/b/tutor',
+          '/c/tutor',
+          '/h/.local/bin/tutor',
+        }),
+        '/b/tutor',
+      );
+    });
+
+    test('falls back to ~/.local/bin, which i3 leaves off PATH', () {
+      expect(
+        find('/usr/bin', '/h', {'/h/.local/bin/tutor'}),
+        '/h/.local/bin/tutor',
+      );
+      expect(find(null, '/h', {'/h/.local/bin/tutor'}), '/h/.local/bin/tutor');
+    });
+
+    test('is null when there is none, or no PATH and no HOME', () {
+      expect(find('/usr/bin', '/h', {}), isNull);
+      expect(find(null, null, {'/.local/bin/tutor'}), isNull);
+      expect(find('', '', {'/.local/bin/tutor'}), isNull);
+    });
+
+    test('the default probe asks the file system', () {
+      final dir = Directory.systemTemp.createTempSync('lg-tutor');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      expect(findTutor(path: dir.path, home: null), isNull);
+      File('${dir.path}/tutor').writeAsStringSync('');
+      expect(findTutor(path: dir.path, home: null), '${dir.path}/tutor');
+    });
+  });
+
   test('no browser: says where to point one', () async {
     final log = await run([], browser: '');
     expect(log.last, contains('LEETCODE_GUARD_BROWSER'));
