@@ -44,6 +44,7 @@ def test_pulls_installs_restarts_and_passes(sandbox: Env, tmp_path: Path) -> Non
         "systemctl --user restart leetcode-guard-web.service"
         " leetcode-coach-relay.service" in calls
     )
+    assert "systemctl --user enable --now leetcode-guard-snapshot.path" in calls
     assert "health OK" in proc.stderr
 
 
@@ -122,6 +123,7 @@ def test_diverged_clone_refuses(sandbox: Env, tmp_path: Path) -> None:
         ({"FAKE_CURL_FAIL": "8771"}, "web"),
         ({"FAKE_CURL_FAIL": "8777"}, "relay"),
         ({"FAKE_DEAD": "leetcode-guard-harvest.timer"}, "harvest.timer"),
+        ({"FAKE_DEAD": "leetcode-guard-snapshot.path"}, "snapshot.path"),
         ({"FAKE_STALE": "1"}, "not restarted"),
         ({"FAKE_IMPORT_FILE": "/elsewhere/leetcode_guard/__init__.py"}, "imports"),
     ],

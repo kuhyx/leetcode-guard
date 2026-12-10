@@ -112,81 +112,14 @@ unchanged, its own `generated_at` is the desktop's "as of" and stale signal
 (no heartbeat locally). Display-only: no deciding module may read it
 (`test_push_trigger.py::test_no_deciding_module_names_the_local_snapshot_file`).
 
-```json
-{
-  "schema": 1,
-  "generated_at": "2026-10-23T15:04:18+02:00",
-  "status": {
-    "day": "2026-10-23", "weekday": "Friday", "state": "already-charged",
-    "locked": false, "reason": "today is already paid for",
-    "explanation": ["Today was already settled by an earlier run, ..."],
-    "cost": 4, "surcharge": 1, "credits": 133, "charged": 133,
-    "available": 0, "needed": 0, "charged_today": true,
-    "earned_all_time": 133, "spent_all_time": 133,
-    "debt": {"owed": 28, "repaid": 27, "outstanding": 1, "missed_days": 21,
-             "summary": "1 credits outstanding (21 missed days owed 28, 27 repaid)"},
-    "pricing_note": "Tue/Wed/Thu cost 2, Mon/Fri cost 3, Sat/Sun cost 4, plus 1 ...",
-    "solves": {"today": 0, "last_7_days": 22, "total_credited": 133,
-               "recent": [{"day": "2026-10-22", "title_slug": "missing-number",
-                           "lang": "typescript"}]},
-    "days": {"charged": ["2026-10-23", "2026-10-22"], "start_date": "2026-08-04",
-             "in_force": true},
-    "budgets": {"escape": {"label": "Escape hatch", "used_7": 0, "used_30": 0,
-                           "used_90": 0, "limit_7": 1, "limit_30": 3,
-                           "limit_90": 10, "exhausted": false,
-                           "next_wait_seconds": 120,
-                           "summary": "Escape hatch: 0/1 per 7d, 0/3 per 30d, 0/10 per 90d"},
-                "incidents": {"label": "Network incidents", "...": "same shape"}},
-    "integrity": {"ok": true, "tampered": 0, "discounted": 0, "unparsable": 0,
-                  "clock_trusted": true, "total_entries": 206,
-                  "bootstrapped": true, "ledger_path": "/home/.../ledger.json"},
-    "environment": {"clock_trusted": true, "auth_present": true,
-                    "auth_note": "...", "pool_source": "cache", "pool_notes": [],
-                    "cookies_configured": true, "sync_configured": true,
-                    "timer": {"enabled": true, "next_fire": "Sat 2026-10-24 09:00:00 CEST",
-                              "detail": "enabled"},
-                    "pool_cache": {"name": "Problem pool", "exists": true,
-                                   "entries": 4087, "age_days": 2.17,
-                                   "summary": "Problem pool: 4087 entries, 2.2 days old"},
-                    "statement_cache": {"...": "same shape as pool_cache"}},
-    "lock": {"...": "the lock's own rows: DOCS-status-snapshot-lock.md"},
-    "suggestions": [{"title": "...", "difficulty": "Medium",
-                     "ac_rate": 52.1, "url": "https://leetcode.com/problems/..."}]
-  },
-  "progress": {"solved": {"Easy": 142, "Medium": 0, "Hard": 0},
-               "total": {"Easy": 972, "Medium": 2131, "Hard": 984},
-               "solved_all": 142, "total_all": 4087,
-               "fetched_at": "2026-10-23T15:01:37+02:00"},
-  "projection_price": 2,
-  "projections": {"2026-10-24": {"target": "2026-10-24", "first_day": "2026-10-24",
-                  "gated_days": 1, "free_days": 0, "sick_days": 0,
-                  "base_cost": 4, "debt": 1, "available": 0, "required": 5,
-                  "rules_demand": 5, "debt_left_by_rules": 0,
-                  "projected": {"Easy": 147, "Medium": 0, "Hard": 0}}},
-  "profile": {"difficulty": {"easy": [142, 972], "medium": [0, 2131],
-              "hard": [0, 984]}, "streak_current": 6, "streak_longest": 19,
-              "calendar": {"2026-10-22": 31}, "acceptance_rate": 25.2,
-              "fetched_at": "2026-10-23T15:01:37+02:00"},
-  "coach": {"problems": [{"slug": "missing-number", "cluster": "bit-cancellation",
-            "req_before_code": true, "max_rung": "H1", "revealed": false,
-            "req_check": "pass|incomplete|unverified", "day": "2026-10-23"}],
-            "retests_due": [{"slug": "missing-number", "cluster": "bit-cancellation",
-                             "stage": 1, "due": "2026-10-26", "solved": "2026-10-23",
-                             "command": "leetcode --retest missing-number"}],
-            "clusters": {"bit-cancellation": {
-                "total": 4, "started": 1, "solved": 1, "order": 0,
-                "next": "single-number-iii",
-                "problems": [{"slug": "missing-number", "number": 268,
-                              "title": "Missing Number",
-                              "url": "https://leetcode.com/problems/missing-number/"}]}},
-            "how_to": {"commands": [{"command": "leetcode --cluster <name>",
-                                     "meaning": "Serve the next problem of a ..."}],
-                       "steps": [{"name": "Constraint",
-                                  "text": "Turn the hard constraint into a rule ..."}],
-                       "next_note": "The command skips problems LeetCode already ...",
-                       "first_command": "leetcode --cluster bit-cancellation"}}
-}
-```
+A `tutor` write also starts a push.
+`leetcode-guard-snapshot.path` checks `review_due.json` and `module_state.json`.
+A change to one of them runs `--push-snapshot` in about a second.
+The desktop app reads `snapshot.json` each two seconds.
+The phone reads the data once a minute.
+`scripts/deploy.sh` checks the path unit too.
+
+`DOCS-status-snapshot-example.json` shows the JSON shape.
 
 Any section may be `null` = unknown (fetch failed / coach derivation raised);
 the app renders "unknown" for a null section, never zeros. Inner nulls too:

@@ -235,6 +235,7 @@ We built it in `Flutter`.
 The phone runs it, and a Chrome `--app` `window` runs it on the `desktop`.
 The app reads a still view of the state, for show only.
 The `exporter` puts out that view each `minute`.
+It also puts it out in a second when the `tutor` saves a change.
 On the phone, the app reads it from `Firebase` RTDB at `leetcode-guard/snapshot-e2e/`.
 There it reads `status`, `status_hash`, and `heartbeat`, all sealed end to end.
 On the `desktop`, it reads `~/.local/share/leetcode_guard/snapshot.json`.

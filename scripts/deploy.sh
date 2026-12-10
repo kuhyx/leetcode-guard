@@ -13,8 +13,9 @@
 #      Its two pip phases run side by side and are skipped while their stamps
 #      match, which keeps a deploy under the 60 s action cap (2026-11-21: 68 s).
 #      `deploy.sh --force` reinstalls both;
-#   3. restart the two long-running units so they load the new code, and
-#      keep a running lock out of swap (set-property, never a restart);
+#   3. restart the two long-running units so they load the new code, keep
+#      the snapshot path watch enabled and running, and keep a running lock
+#      out of swap (set-property, never a restart);
 #   4. health-check, exiting non-zero and naming the first check that fails.
 #
 # Never starts or restarts leetcode-guard.service: that pops a lock window on
@@ -36,6 +37,9 @@ readonly WEB_URL="http://127.0.0.1:8771/api/health"
 readonly RELAY_URL="http://127.0.0.1:8777/coach/heartbeat"
 readonly SERVICES=(leetcode-guard-web.service leetcode-coach-relay.service)
 readonly TIMERS=(leetcode-guard.timer leetcode-guard-harvest.timer)
+# Re-exports the status snapshot the moment the tutor's review queue changes.
+# If it stops, the status app silently lags a minute behind again (2026-12-10).
+readonly PATHS=(leetcode-guard-snapshot.path)
 
 log() { printf 'deploy: %s\n' "$1" >&2; }
 fail() { printf 'deploy: FAILED -- %s\n' "$1" >&2; exit 1; }
@@ -56,6 +60,7 @@ update_clone() {
 restart_units() {
     systemctl --user restart "${SERVICES[@]}"
     systemctl --user enable "${TIMERS[@]}"
+    systemctl --user enable --now "${PATHS[@]}"
 }
 
 # Retries until the URL answers 2xx with a body matching $2, or the timeout.
@@ -73,7 +78,7 @@ probe_url() {
 
 check_units() {
     local started_after="$1" unit stamp
-    for unit in "${SERVICES[@]}" "${TIMERS[@]}"; do
+    for unit in "${SERVICES[@]}" "${TIMERS[@]}" "${PATHS[@]}"; do
         systemctl --user is-active --quiet "$unit" || fail "health: $unit is not active"
     done
     for unit in "${SERVICES[@]}"; do
@@ -83,11 +88,11 @@ check_units() {
             || fail "health: $unit not restarted by this deploy (running old code)"
     done
     for unit in "${TIMERS[@]}"; do
-        systemctl --user show "$unit" -p NextElapseUSecRealtime -p NextElapseUSecMonotonic \
-            | grep -qE '^NextElapseUSec[A-Za-z]+=.+' \
+        grep -qE '^NextElapseUSec[A-Za-z]+=.+' <<<"$(systemctl --user show "$unit" \
+            -p NextElapseUSecRealtime -p NextElapseUSecMonotonic)" \
             || fail "health: $unit has no next run"
     done
-    log "ok: services active and fresh, timers scheduled"
+    log "ok: services active and fresh, timers scheduled, snapshot watch active"
 }
 
 # The unit pins MemorySwapMax=0 (a swapped idle lock stalls its Tk loop for
