@@ -1,8 +1,11 @@
 // Branches the flow tests never reach: an unknown difficulty, the last two
 // refusal glyphs, the counter just under the limit, a run's error line.
 import 'package:design_system/design_system.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leetcode_guard/src/coach/requests.dart';
+import 'package:leetcode_guard/src/ui/card_pages.dart';
+import 'package:leetcode_guard/src/ui/coach_dialogs.dart';
 import 'package:leetcode_guard/src/ui/coach_glyphs.dart';
 import 'package:leetcode_guard/src/ui/coach_run_result.dart';
 import 'package:leetcode_guard/src/ui/coach_step_inputs.dart';
@@ -47,5 +50,42 @@ void main() {
     final icon = tester.widget<Icon>(find.byIcon(Icons.error_outline));
     expect(icon.semanticLabel, 'boom');
     expect(find.byIcon(Icons.check), findsOneWidget);
+  });
+
+  testWidgets('a section with no icon gets its number as a chip', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const CardPages(cards: [Text('a'), Text('b')], header: [], footer: []),
+    );
+    expect(find.widgetWithText(ChoiceChip, '1'), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, '2'), findsOneWidget);
+  });
+
+  testWidgets('Escape answers the confirmation "no"', (tester) async {
+    bool? answer;
+    await _pump(
+      tester,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => answer = await confirmAction(
+            context,
+            action: Icons.visibility,
+            semanticLabel: 'Reveal',
+            confirmKey: const Key('yes'),
+            cancelKey: const Key('no'),
+          ),
+          child: const Icon(Icons.add),
+        ),
+      ),
+    );
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('yes')), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('yes')), findsNothing);
+    expect(answer, isFalse);
   });
 }

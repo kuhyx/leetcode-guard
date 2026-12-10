@@ -47,6 +47,9 @@ class FakeRelay {
   /// Answer the next request `rate_limited` (retry:true) without running it.
   bool rateLimitNext = false;
 
+  /// Answer the next request `claude_unavailable` until this unix ms.
+  int? claudeOutUntil;
+
   /// The card builder's error on a step-5 pass.
   String? cardsError;
 
@@ -122,6 +125,13 @@ class FakeRelay {
         'Too many requests: wait a moment',
         retry: true,
         extra: {'retry_after_ms': 3000},
+      );
+    } else if (claudeOutUntil case final until?) {
+      claudeOutUntil = null;
+      result = err(
+        'claude_unavailable',
+        'Claude is out',
+        extra: {'reason': 'usage', 'resets_at': until},
       );
     } else {
       ran.add((kind, body));
