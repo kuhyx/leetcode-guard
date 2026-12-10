@@ -99,7 +99,3 @@ class _CardPagesState extends State<CardPages> {
     );
   }
 }
-
-/// The chip label of [page], the [position]th section.
-String pageTitle(Object page, int position) =>
-    page is Titled ? page.cardTitle : 'Section ${position + 1}';
