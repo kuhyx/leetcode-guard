@@ -152,7 +152,7 @@ repos:
       - id: study-grab
         name: Study mode really releases the X grab (Xvfb)
         entry: >-
-          xvfb-run -a -s "-screen 0 1600x1200x24"
+          xvfb-run -n 110 -a -s "-screen 0 1600x1200x24"
           bash scripts/ci_mirror.sh python -m scripts.verify_study_grab
         language: system
         pass_filenames: false
@@ -164,7 +164,7 @@ repos:
       - id: rework-grab
         name: A SOLVE row's rework button releases the X grab (Xvfb)
         entry: >-
-          xvfb-run -a -s "-screen 0 1600x1200x24"
+          xvfb-run -n 120 -a -s "-screen 0 1600x1200x24"
           bash scripts/ci_mirror.sh python -m scripts.verify_study_grab --rework
         language: system
         pass_filenames: false
@@ -177,7 +177,7 @@ repos:
       - id: restart-study
         name: A restart keeps study mode, grab released (Xvfb)
         entry: >-
-          xvfb-run -a -s "-screen 0 1600x1200x24"
+          xvfb-run -n 130 -a -s "-screen 0 1600x1200x24"
           bash scripts/ci_mirror.sh python -m scripts.verify_restart_study
         language: system
         pass_filenames: false
@@ -191,7 +191,7 @@ repos:
       - id: verify_review_first
         name: Review-first row on a real lock (Xvfb)
         entry: >-
-          xvfb-run -a -s "-screen 0 1600x1200x24"
+          xvfb-run -n 140 -a -s "-screen 0 1600x1200x24"
           bash scripts/ci_mirror.sh python -m scripts.verify_review_first
         language: system
         pass_filenames: false
@@ -203,7 +203,7 @@ repos:
       - id: tooltip-stack
         name: Tooltips stay above a raised lock surface (Xvfb)
         entry: >-
-          xvfb-run -a -s "-screen 0 1600x1200x24"
+          xvfb-run -n 150 -a -s "-screen 0 1600x1200x24"
           bash scripts/ci_mirror.sh python -m scripts.verify_tooltip_stack
         language: system
         pass_filenames: false
