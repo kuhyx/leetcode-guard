@@ -8,10 +8,10 @@ bandit==1.9.4
 codespell==2.4.3
 coverage==7.18.0
 crdt-sync @ git+https://github.com/kuhyx/utils@crdt-sync-v0.11.1#subdirectory=crdt-sync
-earned-time @ git+https://github.com/kuhyx/utils@earned-time-v0.24.0#subdirectory=earned_time
+earned-time @ git+https://github.com/kuhyx/utils@earned-time-v0.25.0#subdirectory=earned_time
 focus-project @ git+https://github.com/kuhyx/utils@focus-project-v0.10.1#subdirectory=focus_project
 freedays @ git+https://github.com/kuhyx/utils@freedays-v0.4.5#subdirectory=freedays
-gatelock @ git+https://github.com/kuhyx/utils@gatelock-v0.16.3#subdirectory=gatelock
+gatelock @ git+https://github.com/kuhyx/utils@gatelock-v0.17.0#subdirectory=gatelock
 kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.3.4#subdirectory=kuhy_credit
 leetcode-coach @ git+https://github.com/kuhyx/utils@leetcode-coach-v0.1.8#subdirectory=leetcode_coach
 mcp==2.3.0
@@ -21,10 +21,10 @@ pylint==4.2.0
 pytest==9.2.0
 pytest-cov==7.1.0
 pytest-randomly==5.1.0
-pytest-xdist==3.8.0
+pytest-xdist==3.9.0
 # scripts/verify_restart_study.py asks X who holds the keyboard grab.
 python-xlib==0.33
 requests==2.34.2
-ruff==0.17.6
+ruff==0.17.7
 sickdays @ git+https://github.com/kuhyx/utils@sickdays-v0.5.11#subdirectory=sickdays
 types-requests==2.33.0.20261030
