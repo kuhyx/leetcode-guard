@@ -3,6 +3,17 @@
 # they carry no `expires`.
 
 exceptions:
+  - ecosystem: pub
+    package: http
+    pinned: "1.7.0"
+    latest_known: "1.7.0"
+    reason: >-
+      Override to the latest stable in app/. crdt_sync_flutter pins http
+      1.6.0 exactly, so the app cannot take 1.7.0 as a plain dependency.
+      2026-12-13.
+    blocked_by: "crdt_sync_flutter (kuhyx/utils) pins http 1.6.0"
+    expires: "2027-03-13"
+
   - ecosystem: toolchain
     package: python
     pinned: "3.14"

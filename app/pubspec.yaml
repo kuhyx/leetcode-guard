@@ -39,7 +39,7 @@ dependencies:
       url: https://github.com/kuhyx/utils
       ref: google_account_token-v0.1.0
       path: google_account_token
-  http: 1.6.0
+  http: 1.7.0
   # Shared kuhy credit logo: tap opens a "Created by kuhy" panel.
   kuhy_credit:
     git:
@@ -110,3 +110,5 @@ dependency_overrides:
   # (still the newest tag) pins 1.11.1 exactly, so pub cannot solve the two.
   # Override to the newer one until design_system is re-released on it.
   material_ui: 1.13.0
+  # crdt_sync_flutter pins http 1.6.0; 1.7.0 is the latest stable.
+  http: 1.7.0
