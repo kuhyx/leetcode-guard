@@ -29,7 +29,7 @@ dependencies = [
     # The "Created by kuhy" logo on the lock window.
     "kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.3.4#subdirectory=kuhy_credit",
     "sickdays @ git+https://github.com/kuhyx/utils@sickdays-v0.5.11#subdirectory=sickdays",
-    "focus-project @ git+https://github.com/kuhyx/utils@focus-project-v0.10.1#subdirectory=focus_project",
+    "focus-project @ git+https://github.com/kuhyx/utils@focus-project-v0.10.2#subdirectory=focus_project",
     "leetcode-coach @ git+https://github.com/kuhyx/utils@leetcode-coach-v0.1.8#subdirectory=leetcode_coach",
     "requests==2.34.2",
 ]
