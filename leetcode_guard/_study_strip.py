@@ -1,22 +1,19 @@
 """The small window that stays up while the lock is stood down.
 
-Study mode hides every lock surface, so without this the screen would simply
-clear and the re-lock would arrive out of nowhere. The strip keeps the gate
-present: how many credits are earned today (filled dots), how many are still
-owed (hollow dots), and the way back.
+Study mode hides every lock surface, so without this the screen would clear and
+the re-lock would arrive out of nowhere. The strip shows credits earned today
+(filled dots), credits still owed (hollow dots), and the way back.
 
 **No time at all** (kuhy, 2026-11-22: time in exactly one place, and it is not
-here). There is no clock and no countdown -- study mode has no deadline, it
-ends on a verified solve or on the button below, and a timer would invent a
-pressure the gate does not apply. The window has no fixed height: it takes it
-from its contents, so a verdict line that is absent leaves no gap and a grid of
-many dots wraps without being clipped (:mod:`leetcode_guard._strip_dots`).
+here). No clock, no countdown: study mode has no deadline, it ends on a verified
+solve or the button below. The window takes its height from its contents, so an
+absent verdict line leaves no gap and many dots wrap (``_strip_dots``).
 
-Staying on top is this window's own job. gatelock's ``RecoveryLoop`` is stopped
-for the duration -- it is what would otherwise re-take the grab -- so nothing
-else is re-lifting anything. The one-second tick therefore calls ``lift()``
-(and repaints the dots if a count moved). Deliberately *not* a second recovery
-loop: re-asserting the grab is precisely what must not happen here.
+Staying on top is this window's own job: gatelock's ``RecoveryLoop`` is stopped
+(it would re-take the grab), so nothing else lifts anything. The strip lifts
+itself when X reports it covered (``<Visibility>``), never on a timer (an X
+stall froze Tk: c890f31a, ``scripts/verify_strip_xstall.py``). Deliberately
+*not* a second recovery loop: re-asserting the grab must not happen here.
 """
 
 from __future__ import annotations
@@ -69,40 +66,49 @@ class StudyStrip:
         self._title = title
         self._headline_label = headline_label
         self._dots = dots
-        self._headline_shown = False
+        self._headline_shown = ""
+        self._title_shown: tuple[str, str] | None = None
+        self._covered = False
+        window.bind("<Visibility>", self._on_visibility, add="+")
         self._tick_ms = tick_ms
         self._job: str | None = None
         self._destroyed = False
 
+    def _on_visibility(self, event: tk.Event[tk.Misc]) -> None:
+        """X says something now covers the strip."""
+        self._covered = event.state != "VisibilityUnobscured"
+
     def tick(self, text: StripText) -> None:
-        """Refresh the labels and re-assert stacking."""
+        """Refresh what changed; lift if covered. A steady tick sends X nothing."""
         if self._destroyed:
             return
         try:
             if (title := self._title) is not None:
-                title.label.configure(
-                    text=text.title,
-                    fg=title.warn if text.fast_path_down else title.normal,
-                )
+                look = (text.title, title.warn if text.fast_path_down else title.normal)
+                if look != self._title_shown:
+                    self._title_shown = look
+                    title.label.configure(text=look[0], fg=look[1])
             self._show_headline(text.headline)
             self._dots.paint(text.filled, text.hollow)
-            self.window.lift()
+            if self._covered:
+                self._covered = False
+                self.window.lift()
         except tk.TclError:
-            # A browser going fullscreen over us is cosmetic; a raised
-            # exception inside a Tk callback is not. Stop ticking and say so.
+            # A browser over us is cosmetic; a raise in a Tk callback is not.
             _logger.warning("the study strip could not refresh", exc_info=True)
             self._destroyed = True
 
     def _show_headline(self, headline: str) -> None:
         """Write the verdict line, or take it off the window so it leaves no gap."""
+        if headline == self._headline_shown:
+            return
         if headline:
             self._headline_label.configure(text=headline)
             if not self._headline_shown:
                 self._headline_label.pack(before=self._dots.canvas)
-                self._headline_shown = True
-        elif self._headline_shown:
+        else:
             self._headline_label.pack_forget()
-            self._headline_shown = False
+        self._headline_shown = headline
 
     def schedule(self, supply: Callable[[], StripText]) -> None:
         """Start the one-second tick that updates and re-lifts."""

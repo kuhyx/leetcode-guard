@@ -116,11 +116,37 @@ def test_the_tick_refreshes_the_dots_and_re_lifts(tk_mock):
     strip = build()
     canvas = tk_mock.Canvas.return_value
     canvas.create_oval.reset_mock()
+    strip.window.lift.reset_mock()
 
     strip.tick(StripText(needed=2, earned=1))
 
     assert canvas.create_oval.call_count == 3
-    strip.window.lift.assert_called()
+    strip.window.lift.assert_not_called()  # nothing covers it: no X round trip
+    strip._on_visibility(SimpleNamespace(state="VisibilityPartiallyObscured"))
+    strip.tick(StripText(needed=2, earned=1))
+    strip.window.lift.assert_called_once()
+    strip.tick(StripText(needed=2, earned=1))
+    strip.window.lift.assert_called_once()  # lifted once per cover, not per tick
+
+
+def test_a_steady_tick_leaves_the_title_alone(tk_mock):
+    """Reconfiguring an unchanged title still redraws it: an X request a second."""
+    strip = build()
+    label = strip._title.label
+    label.configure.reset_mock()
+
+    strip.tick(StripText(needed=1))
+    strip.tick(StripText(needed=1))
+    label.configure.assert_not_called()
+    strip.tick(StripText(needed=1, fast_path_down=True))
+    label.configure.assert_called_once()
+
+
+def test_a_cleared_cover_is_noted(tk_mock):
+    """Only a fully visible strip stops asking to be lifted."""
+    strip = build()
+    strip._on_visibility(SimpleNamespace(state="VisibilityUnobscured"))
+    assert strip._covered is False
 
 
 def test_scheduling_drives_the_tick_from_a_supplier():
@@ -170,6 +196,7 @@ def test_a_tick_that_raises_stops_the_strip_rather_than_the_lock(caplog):
     """A raised exception inside a Tk callback while the lock is stood down is
     not something to find out about later."""
     strip = build()
+    strip._covered = True
     strip.window.lift.side_effect = tk.TclError("window is gone")
 
     with caplog.at_level(logging.WARNING):

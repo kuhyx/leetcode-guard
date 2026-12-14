@@ -58,6 +58,10 @@ unfixable = []
 # imported, so its imports are lazy (PLC0415); it wraps Tk's ``after`` and
 # multiprocessing seams, which are untyped (ANN401, ARG005).
 "scripts/verify_tk_wait_load.py" = ["ANN401", "ARG005", "PLC0415", "PLW0603"]
+# The strip X-stall check (c890f31a): its max_wait_s line IS its output (T201);
+# it starts Xvfb/i3 by name (S607); the child imports Tk only once DISPLAY is
+# set to its own server (PLC0415).
+"scripts/verify_strip_xstall.py" = ["PLC0415", "S607", "T201"]
 # The tooltip stacking check: its PASS/FAIL lines ARE its output (T201).
 "scripts/verify_tooltip_stack.py" = ["T201"]
 # The evening-chain e2e: its PASS/FAIL lines ARE its output (T201); it starts
