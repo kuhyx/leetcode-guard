@@ -33,11 +33,30 @@ exceptions:
     pinned: "0.3.4"
     latest_known: "0.3.6"
     reason: >-
-      freedays-v0.4.5 and sickdays-v0.5.11 (kuhyx/utils, both the newest
-      releases) pin kuhy-credit-v0.3.4 exactly, so pip cannot resolve 0.3.6
-      next to them (ResolutionImpossible in ci-venv). This entry clears when
-      freedays and sickdays are re-released on a newer kuhy-credit. 2026-12-14.
+      freedays-v0.4.5 and sickdays-v0.5.11 pin kuhy-credit-v0.3.4 exactly, so
+      pip cannot resolve 0.3.6 next to them (ResolutionImpossible in ci-venv).
+      Those two are held by gatelock (entries below). 2026-12-14.
     blocked_by: "transitive:freedays@0.4.5"
+
+  - ecosystem: gittag
+    package: freedays
+    pinned: "0.4.5"
+    latest_known: "0.4.6"
+    reason: >-
+      gatelock-v0.17.4 (the newest) pins freedays-v0.4.5 exactly, so pip
+      cannot resolve 0.4.6 next to it. Clears when gatelock is re-released on
+      freedays 0.4.6. 2026-12-14.
+    blocked_by: "transitive:gatelock@0.17.4"
+
+  - ecosystem: gittag
+    package: sickdays
+    pinned: "0.5.11"
+    latest_known: "0.5.12"
+    reason: >-
+      gatelock-v0.17.4 (the newest) pins sickdays-v0.5.11 exactly, so pip
+      cannot resolve 0.5.12 next to it. Clears when gatelock is re-released on
+      sickdays 0.5.12. 2026-12-14.
+    blocked_by: "transitive:gatelock@0.17.4"
 
   - ecosystem: gittag
     package: sync_settings_ui
