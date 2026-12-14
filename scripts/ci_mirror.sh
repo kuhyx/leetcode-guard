@@ -66,7 +66,12 @@ require_file() {
 # the editable install below. Without uv, plain venv + pip, as before.
 build_venv() {
     if command -v uv >/dev/null 2>&1; then
-        uv venv --quiet --seed --python python3 "$VENV_DIR" \
+        # The interpreter `python3 -m venv` would use: a bare `--python python3`
+        # lets uv prefer its managed 3.15 (CI is 3.14; pylint --jobs=2 lost R0801).
+        local base
+        base="$(python3 -c 'import sys; print(sys.executable)')" \
+            || fail "python3 for the clean venv"
+        uv venv --quiet --seed --python "$base" "$VENV_DIR" \
             || fail "uv venv for the clean venv"
         uv pip install --quiet --python "$VENV_DIR/bin/python" -r "$REQ_PATH" \
             || fail "uv pip install -r $REQUIREMENTS_FILE (a dep may be undeclared)"
