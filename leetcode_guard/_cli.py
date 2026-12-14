@@ -20,7 +20,7 @@ import sys
 
 from gatelock import wait_for_x_server
 
-from leetcode_guard import _errors
+from leetcode_guard import _errors, _vt_guard
 from leetcode_guard._cli_args import build_parser, chosen_command
 from leetcode_guard._constants import (
     DEMO_ESCAPE_HISTORY_FILE,
@@ -174,6 +174,7 @@ def _run_lock(*, demo_mode: bool, evening: bool) -> int:
 
     # After the decision and every deferral: only a run that arms looks.
     resume = gated and read_marker(day)
+    _vt_guard.install()  # the VT re-assert off the Tk thread (c890f31a)
     guard = (EveningGuard if evening else LeetcodeGuard)(
         demo_mode=demo_mode,
         deps=GuardDeps(

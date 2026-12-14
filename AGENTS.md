@@ -133,6 +133,10 @@ due-card reads) runs in `_poll_worker.prepare` on a ledger `snapshot`; Tk append
 read goes in `_poll_worker`. `_stall_watchdog` journals the stack + `/proc/pressure` when >0.5 s
 late. Check: `xvfb-run -a python3 scripts/verify_tk_wait_load.py --inject-io-delay 1.5` must list
 no poll sites.
+The VT re-assert (gatelock's recovery loop, every 30th tick) runs off the Tk thread too: a keymap load
+makes kuhy's Xorg re-read the EDID (~1.9 s, the whole server waits), so `_vt_guard` reloads it only when
+`setxkbmap -query` shows `srvrkeys:none` gone or an input device changed. Check:
+`xvfb-run -a python3 scripts/verify_vt_reassert_stall.py` (unguarded ~1.9 s late, guarded ~0).
 
 **`# noqa` / `# type: ignore` are banned by a pygrep hook**, even in docstrings.
 

@@ -56,6 +56,11 @@ def _hermetic_gatelock(
     monkeypatch.setenv("GATELOCK_RUNTIME_DIR", str(tmp_path / "gatelock-runtime"))
     # gatelock sleeps 1.5 s at every startup; hundreds of tests pay it.
     monkeypatch.setattr("gatelock._queue.STARTUP_GRACE_SECONDS", 0.0)
+    # ``_vt_guard.install`` rebinds two gatelock names; undone after each test.
+    monkeypatch.setattr("gatelock._recovery.disable_vt_switching", MagicMock())
+    monkeypatch.setattr("gatelock._window.restore_vt_switching", MagicMock())
+    monkeypatch.setattr("leetcode_guard._vt_guard._State.restored", False)
+    monkeypatch.setattr("leetcode_guard._vt_guard._State.devices", None)
     with (
         patch("gatelock._surfaces.tk.Toplevel", side_effect=_make_toplevel),
         patch("gatelock._outputs.RandrBackend.create", return_value=None),

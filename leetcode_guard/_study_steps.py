@@ -20,6 +20,7 @@ from leetcode_guard._gatelock_internals import (
     surface_windows,
 )
 from leetcode_guard._study_types import StudyState, SuspendOutcome, Withdrawn
+from leetcode_guard._vt_guard import wait_for_reassert
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -148,6 +149,7 @@ class SuspendStepsMixin:
         # would skip the re-disable on the way out and walk away from a lock
         # that thinks it is asserted.
         self._vt_restored = True
+        wait_for_reassert()  # a worker in flight must not undo the restore
         restore_vt_switching()
         # Keep gatelock's own bookkeeping truthful in BOTH directions -- see
         # `mark_vt`. Clearing it here without setting it again on resume is how

@@ -62,6 +62,10 @@ unfixable = []
 # it starts Xvfb/i3 by name (S607); the child imports Tk only once DISPLAY is
 # set to its own server (PLC0415).
 "scripts/verify_strip_xstall.py" = ["PLC0415", "S607", "T201"]
+# The VT re-assert stall check: PASS/FAIL lines ARE its output (T201); it
+# drives gatelock's one private seam, ``RecoveryLoop._reassert_vt``, because
+# the tick that calls it needs a full lock window (SLF001).
+"scripts/verify_vt_reassert_stall.py" = ["SLF001", "T201"]
 # The tooltip stacking check: its PASS/FAIL lines ARE its output (T201).
 "scripts/verify_tooltip_stack.py" = ["T201"]
 # The evening-chain e2e: its PASS/FAIL lines ARE its output (T201); it starts
