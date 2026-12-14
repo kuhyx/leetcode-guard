@@ -29,6 +29,17 @@ exceptions:
     expires: "2027-02-24"
 
   - ecosystem: gittag
+    package: kuhy-credit
+    pinned: "0.3.4"
+    latest_known: "0.3.6"
+    reason: >-
+      freedays-v0.4.5 and sickdays-v0.5.11 (kuhyx/utils, both the newest
+      releases) pin kuhy-credit-v0.3.4 exactly, so pip cannot resolve 0.3.6
+      next to them (ResolutionImpossible in ci-venv). This entry clears when
+      freedays and sickdays are re-released on a newer kuhy-credit. 2026-12-14.
+    blocked_by: "transitive:freedays@0.4.5"
+
+  - ecosystem: gittag
     package: sync_settings_ui
     pinned: "0.8.6"
     latest_known: "0.8.7"
