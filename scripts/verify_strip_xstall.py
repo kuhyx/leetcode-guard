@@ -9,8 +9,10 @@ reconfigure its title (a redraw) every second, so one X stall of 1-2 s stalled
 the loop for the whole of it. A bare Tk root does not stall.
 
 This starts Xvfb + i3, builds the real strip, freezes Xvfb (SIGSTOP) for
-``--freeze`` seconds three times and prints ``max_wait_ms`` (gatelock's stall
+``--freeze`` seconds three times and prints ``max_wait_s`` (gatelock's stall
 watch measure: how late a 100 ms ``after`` tick fires). Exits 1 at ``--budget``.
+i3 runs the user's own config minus ``exec``/``bar`` (no session autostart): an
+empty config does not reproduce the stall (old strip: 0.008 s there, 1.2 s here).
 
     scripts/verify_strip_xstall.py [--freeze 1.9] [--budget 1.0]
 """
@@ -20,6 +22,7 @@ from __future__ import annotations
 import argparse
 import os
 from pathlib import Path
+import re
 import signal
 import subprocess
 import sys
@@ -76,6 +79,22 @@ def _child(x_pid: int, freeze: float) -> float:
     return state["worst"]
 
 
+def _wm_config() -> str:
+    """The user's i3 config without autostart (``exec``) or ``bar`` blocks."""
+    source = Path.home() / ".config/i3/config"
+    if not source.is_file():
+        return "font pango:monospace 8\n"
+    kept: list[str] = []
+    depth = 0
+    for line in source.read_text().splitlines():
+        bare = line.strip()
+        if depth or re.match(r"bar\b", bare):
+            depth += bare.count("{") - bare.count("}")
+        elif not re.match(r"exec(_always)?\b", bare):
+            kept.append(line)
+    return "\n".join(kept) + "\n"
+
+
 def main() -> int:
     """Start the X stack, run the child, report."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
@@ -89,7 +108,7 @@ def main() -> int:
     display = f":{90 + os.getpid() % 9}"
     with tempfile.TemporaryDirectory() as scratch:
         config = Path(scratch, "i3.conf")
-        config.write_text("# empty: no autostart of the user's session\n")
+        config.write_text(_wm_config())
         xvfb = subprocess.Popen(
             ["Xvfb", display, "-screen", "0", "1600x1200x24"],
             stderr=subprocess.DEVNULL,
