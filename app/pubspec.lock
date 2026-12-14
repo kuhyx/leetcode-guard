@@ -93,20 +93,20 @@ packages:
     dependency: "direct main"
     description:
       path: crdt_sync_dart
-      ref: "crdt_sync_dart-v0.14.2"
-      resolved-ref: "171a7f8ae34cec78df17a680e42878ca0b97c137"
+      ref: "crdt_sync_dart-v0.14.3"
+      resolved-ref: "68ad0c1fd8f2e2b55b41c23ee243470df657c890"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.14.2"
+    version: "0.14.3"
   crdt_sync_flutter:
     dependency: "direct main"
     description:
       path: crdt_sync_flutter
-      ref: "crdt_sync_flutter-v0.10.0"
-      resolved-ref: e3ef35a05088d33f5e0a0a09fa1c23674faf4f2c
+      ref: "crdt_sync_flutter-v0.10.1"
+      resolved-ref: "225d99a6a168b0ceaa03c35165400d420a1cd12f"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.10.0"
+    version: "0.10.1"
   cross_file:
     dependency: transitive
     description:
@@ -868,11 +868,11 @@ packages:
     dependency: "direct main"
     description:
       path: sync_settings_ui
-      ref: "sync_settings_ui-v0.8.6"
-      resolved-ref: "41af57870207f80a5bf571f15544a08fddcbe7bf"
+      ref: "sync_settings_ui-v0.8.8"
+      resolved-ref: af646b9425a8166bc14d1b0810514e15e43101d2
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.8.6"
+    version: "0.8.8"
   term_glyph:
     dependency: transitive
     description:
@@ -965,10 +965,10 @@ packages:
     dependency: transitive
     description:
       name: uuid
-      sha256: "9b129329f58692f6e6578329498a8fe9fbe98f090beb764ffbb8ee2eadd01dcd"
+      sha256: "83dbef912bd344d484f1fabbde8e38e83c81b1a78d77f15d22017325e12ba013"
       url: "https://pub.dev"
     source: hosted
-    version: "4.6.0"
+    version: "4.7.0"
   vector_graphics:
     dependency: transitive
     description:
