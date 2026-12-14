@@ -60,6 +60,25 @@ require_file() {
     fi
 }
 
+# A clean venv built only from the requirements file. uv resolves and caches
+# the git+ deps (8 of them, rebuilt from source by pip every time: 52 s cold,
+# the no-limit gate's 60 s cut, 2026-12-14); `--seed` keeps pip in the venv for
+# the editable install below. Without uv, plain venv + pip, as before.
+build_venv() {
+    if command -v uv >/dev/null 2>&1; then
+        uv venv --quiet --seed --python python3 "$VENV_DIR" \
+            || fail "uv venv for the clean venv"
+        uv pip install --quiet --python "$VENV_DIR/bin/python" -r "$REQ_PATH" \
+            || fail "uv pip install -r $REQUIREMENTS_FILE (a dep may be undeclared)"
+        return
+    fi
+    python3 -m venv "$VENV_DIR"
+    "$VENV_DIR/bin/python" -m pip install --quiet --upgrade pip \
+        || fail "pip self-upgrade in the clean venv"
+    "$VENV_DIR/bin/python" -m pip install --quiet -r "$REQ_PATH" \
+        || fail "pip install -r $REQUIREMENTS_FILE (a dep may be undeclared)"
+}
+
 # Rebuild the venv only when requirements.txt changed since the last build.
 ensure_venv() {
     require_file
@@ -77,11 +96,7 @@ ensure_venv() {
 
     log "requirements.txt changed — rebuilding clean venv (mirrors CI install)"
     rm -rf "$VENV_DIR"
-    python3 -m venv "$VENV_DIR"
-    "$VENV_DIR/bin/python" -m pip install --quiet --upgrade pip \
-        || fail "pip self-upgrade in the clean venv"
-    "$VENV_DIR/bin/python" -m pip install --quiet -r "$REQ_PATH" \
-        || fail "pip install -r $REQUIREMENTS_FILE (a dep may be undeclared)"
+    build_venv
     # Written last: an interrupted build leaves no hash, so the next run
     # rebuilds instead of trusting a half-installed venv.
     printf '%s' "$current" > "$HASH_FILE"
