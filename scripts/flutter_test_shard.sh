@@ -31,15 +31,19 @@ fail() {
 # non-ignored file under app/ (assets, web/, tool/ and fixtures count, not just
 # lib/ and test/), this script, the shard's file list and the Flutter SDK.
 # A key that misses an input would replay a green over a red tree.
+# Paths are hashed relative to the root, so another checkout of the same app/
+# tree (the no-limit runner's worktree) reuses the green: keyed on the absolute
+# path it compiled cold under load and was cut at 60 s (c31f8caf, 2026-12-14).
 tree_key() {
     local file
     {
         printf '%s\n' "$@"
         sha256sum <"${BASH_SOURCE[0]}"
         sdk_identity
-        git -C "$ROOT" ls-files -co --exclude-standard -z -- app | LC_ALL=C sort -z \
+        cd "$ROOT"
+        git ls-files -co --exclude-standard -z -- app | LC_ALL=C sort -z \
             | while IFS= read -r -d '' file; do
-                [[ -f "$ROOT/$file" ]] && sha256sum -- "$ROOT/$file"
+                [[ -f "$file" ]] && sha256sum -- "$file"
             done
     } | sha256sum | cut -d' ' -f1
 }

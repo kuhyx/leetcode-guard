@@ -218,3 +218,16 @@ def test_a_flutter_upgrade_reruns_the_shard(tmp_path: Path) -> None:
     version.write_text('{"frameworkVersion": "2"}', encoding="utf-8")
     assert box.run("0/2").returncode == 0
     assert len(box.test_calls()) == 2
+
+
+def test_another_checkout_of_the_same_tree_reuses_the_green(tmp_path: Path) -> None:
+    """The key holds no absolute path: the no-limit runner's worktree hits the stamp."""
+    box = _sandbox(tmp_path)
+    assert box.run("0/2").returncode == 0
+    other = tmp_path / "other-checkout"
+    shutil.copytree(box.repo, other)
+    moved = Sandbox(other, box.env, box.log)
+    second = moved.run("0/2")
+    assert second.returncode == 0
+    assert "cached green" in second.stderr
+    assert len(box.test_calls()) == 1
