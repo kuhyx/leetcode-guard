@@ -25,6 +25,6 @@ pytest-xdist==3.9.0
 # scripts/verify_restart_study.py asks X who holds the keyboard grab.
 python-xlib==0.33
 requests==2.34.2
-ruff==0.17.7
+ruff==0.17.8
 sickdays @ git+https://github.com/kuhyx/utils@sickdays-v0.5.12#subdirectory=sickdays
 types-requests==2.33.0.20261030
