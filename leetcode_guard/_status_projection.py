@@ -9,8 +9,9 @@ either surface makes and which both label as such.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
+import functools
 import logging
 from typing import TYPE_CHECKING, Final
 
@@ -37,6 +38,7 @@ from leetcode_guard._settings import build_client
 from leetcode_guard._sick import leetcode_stands_down
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from datetime import date
 
     from leetcode_guard._progress import Progress
@@ -164,20 +166,29 @@ def build_report(
     target = parse_target(inputs.target_text)
     if target is None:
         return ProjectionReport(progress, None, UNREADABLE_TARGET)
-    position = position_of(snapshot)
+    # One answer per day for this report: each lookup reads a pool file, and
+    # a far target (--by 31.12.2999) asks for ~355k days, several times over.
+    base = position_of(snapshot)
+    position = replace(base, is_sick=functools.cache(base.is_sick))
     if target < position.today:
         return ProjectionReport(progress, None, PAST_TARGET)
     price = inputs.price()
     if price is None:
         return ProjectionReport(progress, None, BAD_PRICE)
+    is_free = functools.cache(_is_free_day)
     projection = project(
         target,
         position,
-        is_free=_is_free_day,
+        is_free=is_free,
         progress=progress,
         cost_of=what_if(price),
     )
-    return _with_goal(progress, projection, price, inputs)
+
+    def is_off(day: date) -> bool:
+        """:func:`_is_off_day` on this report's memoised lookups."""
+        return is_free(day) or position.is_sick(day)
+
+    return _with_goal(progress, projection, price, inputs, is_off=is_off)
 
 
 def _with_goal(
@@ -185,6 +196,8 @@ def _with_goal(
     projection: Projection,
     price: int,
     inputs: ProjectionInputs,
+    *,
+    is_off: Callable[[date], bool],
 ) -> ProjectionReport:
     """Attach the what-if for the goal, or the reason there is none."""
     goal = inputs.goal()
@@ -198,7 +211,7 @@ def _with_goal(
         return ProjectionReport(
             progress, projection, base_cost=price, goal_problem=GOAL_NEEDS_COUNTS
         )
-    scenario = build_scenario(price, goal, progress, projection, is_free=_is_off_day)
+    scenario = build_scenario(price, goal, progress, projection, is_free=is_off)
     return ProjectionReport(
         progress, projection, base_cost=price, scenario=scenario, goal=goal
     )
