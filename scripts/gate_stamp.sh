@@ -167,9 +167,15 @@ cmd_step() {
         || step_refuse "'$hook' is not a manual-stage hook (see: $SCRIPT_NAME full --list)"
     [[ -z "$(git status --porcelain --untracked-files=no)" ]] \
         || step_refuse "working tree differs from HEAD — commit first, then run steps."
-    local tree
+    local tree key
     tree="$(tree_of HEAD)"
-    pre-commit run --hook-stage manual "$hook" --all-files
+    key="$(input_key "$hook")"
+    if [[ -n "$key" ]] && grep -Fxqs -- "$hook $key" "$(green_path)"; then
+        echo "gate-stamp: '$hook' skipped: its inputs (key ${key:0:12}) already passed"
+    else
+        pre-commit run --hook-stage manual "$hook" --all-files
+        [[ -z "$key" ]] || record_green "$hook" "$key"
+    fi
     [[ -z "$(git status --porcelain --untracked-files=no)" && "$(tree_of HEAD)" == "$tree" ]] \
         || step_refuse "'$hook' passed but the tree changed while it ran; not recorded."
     # `steps` runs several of these at once: without the lock two records
@@ -188,6 +194,53 @@ cmd_step() {
         echo "gate-stamp: '$hook' recorded for tree ${tree:0:12}; still missing:"
         while IFS= read -r id; do echo "  $id"; done <<<"$missing"
     fi
+}
+
+# ---- input-keyed skip ------------------------------------------------------
+# A repo may list, per manual hook, the files that hook reads, in
+# .gate-inputs at its root, one hook per line:
+#     <hook-id>: <pathspec> [<pathspec>...]
+# A pathspec is a git pathspec in this repo, or an absolute path (or ~/...)
+# inside another git repo (e.g. an editable dependency). The hook's key hashes
+# those files at HEAD (plus any uncommitted change in the other repos),
+# .pre-commit-config.yaml and .gate-inputs itself. A key that passed once is
+# not run again. A hook not listed has no key and always runs: the old rule.
+inputs_path() { printf '%s/.gate-inputs\n' "$(git rev-parse --show-toplevel)"; }
+green_path() { printf '%s/gate-green\n' "$(git rev-parse --git-common-dir)"; }
+
+input_key() {
+    local hook="$1" file line spec
+    file="$(inputs_path)"
+    [[ -f "$file" ]] || return 0
+    line="$(grep -E -- "^${hook}:" "$file" | head -n 1 || true)"
+    [[ -n "$line" ]] || return 0
+    local -a here=(.pre-commit-config.yaml .gate-inputs) specs
+    read -r -a specs <<<"${line#*:}"
+    {
+        for spec in "${specs[@]}"; do
+            spec="${spec/#\~/$HOME}"
+            if [[ "$spec" == /* ]]; then
+                printf 'ext %s\n' "$spec"
+                git -C "$spec" ls-tree -r HEAD -- . 2>&1
+                git -C "$spec" diff HEAD -- . 2>&1
+                git -C "$spec" ls-files --others --exclude-standard -- . 2>&1
+            else
+                here+=("$spec")
+            fi
+        done
+        git ls-tree -r HEAD -- "${here[@]}"
+    } | sha256sum | cut -d' ' -f1
+}
+
+# One line per hook: a new key replaces the old one.
+record_green() {
+    local hook="$1" key="$2" path lock_fd
+    path="$(green_path)"
+    exec {lock_fd}>"$path.lock"
+    flock "$lock_fd"
+    { grep -sv -- "^$hook " "$path" || true; printf '%s %s\n' "$hook" "$key"; } >"$path.tmp"
+    mv -f "$path.tmp" "$path"
+    exec {lock_fd}>&-
 }
 
 # Keep only the current tree's records: older trees can never be stamped

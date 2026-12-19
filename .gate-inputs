@@ -1,0 +1,11 @@
+# Files each manual-stage hook reads (scripts/gate_stamp.sh "input-keyed skip").
+# A hook whose inputs already passed is not run again. Unlisted hooks always run:
+# ci-precommit and ci-pytest read nearly every file; solved-semantics and
+# recent-submissions test LeetCode itself, which changes without a commit.
+ci-venv: requirements.txt pyproject.toml scripts/ci_mirror.sh
+ci-render: leetcode_guard scripts pyproject.toml requirements.txt ruff.toml ~/src/utils/gatelock
+study-grab: leetcode_guard scripts pyproject.toml requirements.txt ruff.toml ~/src/utils/gatelock
+rework-grab: leetcode_guard scripts pyproject.toml requirements.txt ruff.toml ~/src/utils/gatelock
+restart-study: leetcode_guard scripts pyproject.toml requirements.txt ruff.toml ~/src/utils/gatelock
+verify_review_first: leetcode_guard scripts pyproject.toml requirements.txt ruff.toml ~/src/utils/gatelock
+tooltip-stack: leetcode_guard scripts pyproject.toml requirements.txt ruff.toml ~/src/utils/gatelock
