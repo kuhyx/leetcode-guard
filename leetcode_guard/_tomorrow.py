@@ -33,6 +33,7 @@ from leetcode_guard._constants import (
     POOL_CACHE_FILE,
 )
 from leetcode_guard._daycost import local_today, weekday_name
+from leetcode_guard._evening import EXIT_NO_X
 from leetcode_guard._gate_state import GateState
 from leetcode_guard._gate_today import decide_today
 from leetcode_guard._ledger_io import load_ledger, solved_slugs
@@ -42,6 +43,7 @@ from leetcode_guard._pool_resolve import SolvedKnowledge, resolve_pool
 from leetcode_guard._settings import build_client
 from leetcode_guard._submissions import fetch_recent_ac
 from leetcode_guard._unit_view import unit_view
+from leetcode_guard._x_probe import no_display
 
 if TYPE_CHECKING:
     from datetime import date
@@ -83,13 +85,16 @@ def cmd_tomorrow() -> int:
     """Print tomorrow's position; open its lock window when it would lock.
 
     Returns:
-        Always 0: a preview has no verdict to report.
+        0 (a preview has no verdict to report), or 3 when no X server
+        takes its window.
     """
     decision = decide_tomorrow()
     print(summary(decision))
     if not decision.locked:
         print("no lock tomorrow, so there is no window to show")
         return EXIT_OK
+    if no_display("tomorrow's preview"):
+        return EXIT_NO_X
 
     client = build_client()
     probe = fetch_recent_ac(client.post, client.username)

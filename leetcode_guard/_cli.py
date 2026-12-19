@@ -34,7 +34,12 @@ from leetcode_guard._constants import (
     PROGRESS_CACHE_FILE,
 )
 from leetcode_guard._daycost import local_today
-from leetcode_guard._evening import busy_exit, evening_paid, evening_preflight
+from leetcode_guard._evening import (
+    EXIT_NO_X,
+    busy_exit,
+    evening_paid,
+    evening_preflight,
+)
 from leetcode_guard._gate import apply_decision
 from leetcode_guard._gate_today import decide_today
 from leetcode_guard._harvest import SeedStamp, needs_seeding, seed_ledger
@@ -53,7 +58,7 @@ from leetcode_guard._settings import build_client
 from leetcode_guard._study_restart import read_marker, resume_study
 from leetcode_guard._submissions import ProbeStatus, fetch_recent_ac
 from leetcode_guard._unit_view import unit_view
-from leetcode_guard._x_probe import QuietXProbe
+from leetcode_guard._x_probe import QuietXProbe, no_display
 
 
 def cmd_lock(*, demo_mode: bool, evening: bool = False) -> int:
@@ -70,6 +75,8 @@ def cmd_lock(*, demo_mode: bool, evening: bool = False) -> int:
         # clock, before the first fetch, and *before* the instance lock (a
         # holder stalls the harvest all night lockdown; 2026-10-17).
         wait_for_x_server(probe=QuietXProbe())
+    elif demo_mode and no_display("demo lock"):
+        return EXIT_NO_X
     instance = acquire_instance(INSTANCE_LOCK_FILE)
     if instance is None:
         # The afternoon retry firing while the morning run is still queued

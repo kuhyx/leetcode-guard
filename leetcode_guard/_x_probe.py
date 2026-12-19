@@ -23,6 +23,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 import logging
 import os
+import sys
 import tempfile
 import tkinter as tk
 from typing import IO, TYPE_CHECKING, Final
@@ -80,3 +81,20 @@ def _read(sink: IO[bytes]) -> str:
     lines = sink.read().decode(errors="replace").splitlines()
     said = " | ".join(dict.fromkeys(line.strip() for line in lines if line.strip()))
     return said[:_MAX_KEPT_CHARS]
+
+
+def no_display(what: str) -> bool:
+    """Whether no X server takes a window now; says so on stderr if none does.
+
+    For the window paths that do not wait for X (the demo, ``--tomorrow``):
+    with no server, ``GateRoot()`` raised an uncaught ``TclError`` and filed
+    it as a crash (99bc07ea, a demo screenshot on a ``:81`` with no Xvfb).
+    One probe, no wait: the production wait stays the unbounded one above.
+    """
+    # ``reported``: the line below is the whole story; the probe's own warning
+    # says "waiting", and these paths do not wait.
+    if QuietXProbe(reported=True)():
+        return False
+    display = os.environ.get("DISPLAY", "<unset>")
+    sys.stderr.write(f"{what}: no X server on {display}; no window opened\n")
+    return True
