@@ -7,8 +7,12 @@ is hidden from what is SUGGESTED only, and phase, credits and debt cannot move.
 * Held twins leave the ranked list BEFORE the live check, so its top-N backfills
   from the rows below.
 * Re-queued checks come back AFTER it: they are solved already, so ``rank_pool``
-  and the live check would drop them. Each goes right behind the last row of its
-  unit (not at the top); without a curriculum, at the end.
+  and the live check would drop them. **Only once no free Easy is left** to
+  suggest (kuhy, 2026-12-19): a repeat of a problem already solved waits behind
+  every new Easy. Until then a re-queued check is not on the list at all, so it
+  is not marked, not windowed in and not counted as offered by any surface.
+  Then each goes right behind the last row of its unit; without a curriculum, at
+  the end. Twins are new problems, not repeats, and are not held by this.
 * A ``fenced`` failure of the plan costs the delayed checks, never the list.
 """
 
@@ -53,9 +57,17 @@ def with_requeued(
     plan: DelayedPlan,
     key: Callable[[Problem], tuple[int, ...]] | None,
 ) -> tuple[list[Problem], tuple[tuple[str, float], ...]]:
-    """``ranked`` with the re-queued checks put back, and the offers it now shows."""
+    """``ranked`` with the re-queued checks put back, and the offers it now shows.
+
+    While ``ranked`` still holds a free Easy, nothing is put back: repeats wait
+    until every new Easy is done (:func:`easy_left`).
+    """
     present = {problem.title_slug for problem in ranked}
-    back = {slug for slug in plan.requeued if slug not in present}
+    back = (
+        set()
+        if easy_left(ranked)
+        else {slug for slug in plan.requeued if slug not in present}
+    )
     result = list(ranked)
     if back:
         for problem in pool:
@@ -64,6 +76,13 @@ def with_requeued(
                 back.discard(problem.title_slug)
     shown = {problem.title_slug for problem in result}
     return result, tuple(pair for pair in plan.delayed if pair[0] in shown)
+
+
+def easy_left(ranked: Iterable[Problem]) -> bool:
+    """Whether a free Easy is still on the list (``rank_pool`` drops solved ones)."""
+    return any(
+        problem.difficulty == "Easy" and not problem.paid_only for problem in ranked
+    )
 
 
 def _after_unit(

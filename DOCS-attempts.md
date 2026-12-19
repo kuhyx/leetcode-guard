@@ -148,6 +148,11 @@ never read it (`test_display_only_imports.py` bans the modules). A held twin is 
   gate card needs a `review` event with `rev >= card.rev`; suspended cards do not count; a card
   missing from `cards.json` keeps the gate closed and logs a WARNING. The gate opens at the latest
   of the per-card earliest qualifying review times.
+- The lock puts each old task last (kuhy, 2026-12-19).
+  No code checks that a `requeue` got a new fix.
+  So `easy_left` keeps each `requeue` off while the list has a free `Easy` row.
+  A `twin` is a new task, so `easy_left` skips it.
+  A new solve still ends the check.
 - **Offer**: once open, each slug is offered from the gate instant, even though it was solved
   before: it is re-added after the ranking (`rank_pool` drops solved problems), behind the rows
   that rank before it (difficulty, then the focus key), with `delayed_check: true` in the

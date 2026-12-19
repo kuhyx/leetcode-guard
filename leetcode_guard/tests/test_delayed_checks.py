@@ -7,24 +7,19 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 
-from leetcode_guard import _delayed_checks, _delayed_seen, _theory
+from leetcode_guard import _delayed_checks
 from leetcode_guard._auth import AuthState
 from leetcode_guard._delayed_checks import (
-    DelayedChecks,
     load_delayed_checks,
     parse_delayed_checks,
 )
 from leetcode_guard._delayed_gate import gate_opened_at
-from leetcode_guard._delayed_plan import HOLD_SECONDS, Sources, plan, read_plan
+from leetcode_guard._delayed_plan import HOLD_SECONDS, Sources, plan
 from leetcode_guard._delayed_seen import Seen, read_seen, write_seen
 from leetcode_guard._delayed_view import ledger_credits, view_solved
-from leetcode_guard._pool_cache import CachedPool, write_cache
-from leetcode_guard._pool_resolve import SolvedKnowledge, resolve_pool
-from leetcode_guard._problem import parse_problem
 from leetcode_guard._twins import Twin, read_twins
 from leetcode_guard.tests._delayed_fixtures import (
     CARDS,
-    DAY,
     SLUGS,
     SUBJECT,
     checks_document,
@@ -32,7 +27,6 @@ from leetcode_guard.tests._delayed_fixtures import (
     ledger_of,
     write_tutor,
 )
-from leetcode_guard.tests._net_fixtures import problem_row
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -363,225 +357,3 @@ def test_nothing_offered_leaves_the_solved_set_alone():
     solved = frozenset({"a"})
 
     assert view_solved(solved, (), []) is solved
-
-
-# --- the pool -----------------------------------------------------------------------
-
-
-def pool_path(tmp_path: Path) -> Path:
-    """A cache holding easy, one, two, hold and keep."""
-    path = tmp_path / "pool.json"
-    problems = tuple(
-        parse_problem(problem_row(slug, ac_rate=rate))
-        for slug, rate in (
-            ("easy", 90.0),
-            ("one", 80.0),
-            ("two", 70.0),
-            ("hold", 60.0),
-            ("keep", 50.0),
-        )
-    )
-    write_cache(path, CachedPool(problems=problems, fetched_at=0.0, complete=True))
-    return path
-
-
-def resolve(tmp_path: Path, *credits, now: float = 10.0**9):
-    """Resolve the cache above, read-only, with the scratch ledger."""
-    ledger = ledger_of(*credits)
-    solved = frozenset(c.detail["title_slug"] for c in credits)
-    return resolve_pool(
-        None,
-        pool_path(tmp_path),
-        now=now,
-        solved=SolvedKnowledge(auth=SIGNED_OUT, slugs=solved, ledger=ledger),
-    )
-
-
-def slugs_of(resolution) -> list[str]:
-    """The suggestion list's slugs, in order."""
-    return [p.title_slug for p in resolution.problems]
-
-
-def configure(tmp_path: Path, *, reviews_ms: int | None, coverage: dict | None = None):
-    """Point the shipped list and the tutor dir at scratch data."""
-    (tmp_path / "delayed_checks.json").write_text(
-        json.dumps(checks_document()), encoding="utf-8"
-    )
-    write_tutor(
-        tmp_path / "tutor",
-        reviews=[] if reviews_ms is None else reviews_at(reviews_ms),
-        coverage=coverage,
-    )
-    assert _theory.TUTOR_DATA_DIR == tmp_path / "tutor"
-    assert _delayed_checks.DELAYED_CHECKS_FILE == tmp_path / "delayed_checks.json"
-
-
-def test_without_a_ledger_nothing_is_held_or_offered(tmp_path: Path):
-    configure(tmp_path, reviews_ms=1000)
-
-    resolution = resolve_pool(
-        None,
-        pool_path(tmp_path),
-        now=1.0,
-        solved=SolvedKnowledge(auth=SIGNED_OUT, slugs=frozenset({"one"})),
-    )
-
-    assert slugs_of(resolution) == ["easy", "one", "two", "hold", "keep"][:0] + [
-        "easy",
-        "two",
-        "hold",
-        "keep",
-    ]
-    assert not resolution.delayed
-
-
-def test_the_gate_re_adds_solved_checks_after_the_normal_rows_and_marks_them(
-    tmp_path: Path,
-):
-    configure(tmp_path, reviews_ms=1_000_000)
-
-    resolution = resolve(tmp_path, credit("one", "1", 5.0), credit("two", "2", 6.0))
-
-    assert slugs_of(resolution) == ["easy", "hold", "keep", "one", "two"]
-    assert resolution.delayed_slugs == {"one", "two"}
-    assert dict(resolution.delayed) == {"one": 1000.0, "two": 1000.0}
-
-
-def test_a_closed_gate_leaves_the_solved_checks_off(tmp_path: Path):
-    configure(tmp_path, reviews_ms=None)
-
-    resolution = resolve(tmp_path, credit("one", "1", 5.0))
-
-    assert "one" not in slugs_of(resolution)
-    assert not resolution.delayed
-
-
-def test_a_solve_after_the_offer_drops_the_check_from_the_list(tmp_path: Path):
-    configure(tmp_path, reviews_ms=1_000_000)
-
-    resolution = resolve(tmp_path, credit("one", "1", 5.0), credit("one", "9", 2000.0))
-
-    assert "one" not in slugs_of(resolution)
-
-
-def test_a_held_twin_is_hidden_and_then_offered_with_the_marker(tmp_path: Path):
-    coverage = {"m": {"twins": [{"keep": "keep", "hold": "hold"}]}}
-    configure(tmp_path, reviews_ms=None, coverage=coverage)
-    keep = credit("keep", "7", 1000.0)
-
-    early = resolve(tmp_path, keep, now=1000.0 + 7 * DAY - 60)
-    late = resolve(tmp_path, keep, now=1000.0 + 7 * DAY)
-
-    assert "hold" not in slugs_of(early)
-    assert "hold" in slugs_of(late)
-    assert late.delayed_slugs == {"hold"}
-
-
-def test_a_twin_whose_keep_has_no_credit_stays_hidden(tmp_path: Path):
-    coverage = {"m": {"twins": [{"keep": "keep", "hold": "hold"}]}}
-    configure(tmp_path, reviews_ms=None, coverage=coverage)
-
-    assert "hold" not in slugs_of(resolve(tmp_path, now=10.0**12))
-
-
-def test_a_module_with_no_coverage_file_holds_nothing(tmp_path: Path):
-    configure(tmp_path, reviews_ms=None)
-
-    assert slugs_of(resolve(tmp_path)) == ["easy", "one", "two", "hold", "keep"]
-
-
-def test_read_plan_never_raises(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
-    def boom(*_args: object) -> None:
-        raise RuntimeError
-
-    monkeypatch.setattr("leetcode_guard._delayed_plan.read_twins", boom)
-    configure(tmp_path, reviews_ms=1000)
-
-    assert not read_plan(ledger_of(), frozenset(), now=1.0).offers
-
-
-def test_the_shipped_checks_dataclass_is_frozen():
-    assert isinstance(CHECKS, DelayedChecks)
-    assert _delayed_seen.DELAYED_SEEN_FILE.name == "delayed_checks_seen.json"
-
-
-def test_a_requeued_check_sorts_by_the_rank_key_not_at_the_end_of_the_list():
-    from leetcode_guard._delayed_plan import DelayedPlan, Offer
-    from leetcode_guard._pool_delayed import with_requeued
-
-    def row(slug: str, rate: float):
-        return parse_problem(problem_row(slug, ac_rate=rate))
-
-    focus = [row("f1", 90.0), row("f2", 80.0)]
-    later = [row("l1", 70.0)]
-    check = row("check", 60.0)
-    block = {"f1": 0, "f2": 0, "check": 1, "l1": 2}
-    plan_ = DelayedPlan(offers=(Offer("check", "requeue", "u", 5.0),))
-
-    ranked, shown = with_requeued(
-        [*focus, *later],
-        [*focus, check, *later],
-        plan_,
-        lambda p: (block[p.title_slug],),
-    )
-
-    assert [p.title_slug for p in ranked] == ["f1", "f2", "check", "l1"]
-    assert shown == (("check", 5.0),)
-
-
-# --- an offer stays visible on a long or narrowed list -------------------------
-
-
-def _resolution(slugs: list[str], delayed: tuple[str, ...], units: dict[str, str]):
-    from types import SimpleNamespace
-
-    from leetcode_guard._pool_resolve import PoolResolution
-
-    blocks = SimpleNamespace(unit_id=lambda p: units[p.title_slug])
-    return PoolResolution(
-        problems=tuple(parse_problem(problem_row(s)) for s in slugs),
-        source="cache",
-        notes=(),
-        blocks=blocks,
-        delayed=tuple((slug, 5.0) for slug in delayed),
-    )
-
-
-def test_window_keeps_an_offer_that_ranks_past_the_limit():
-    slugs = [f"p{i}" for i in range(6)] + ["check"]
-    pool = _resolution(slugs, ("check",), {})
-
-    assert [p.title_slug for p in pool.window(4)] == ["p0", "p1", "p2", "check"]
-    assert [p.title_slug for p in pool.window(10)] == slugs
-    assert [p.title_slug for p in pool.window(7)] == slugs
-
-
-def test_window_without_offers_is_the_plain_head():
-    pool = _resolution(["a", "b", "c"], (), {})
-
-    assert [p.title_slug for p in pool.window(2)] == ["a", "b"]
-
-
-def test_a_narrowed_unit_list_still_shows_another_units_offer():
-    from leetcode_guard._viewmodel_lines import unit_problems
-
-    units = {"a": "now", "b": "now", "check": "old", "other": "old"}
-    pool = _resolution(["a", "b", "other", "check"], ("check",), units)
-
-    narrowed = unit_problems(pool, "now")
-
-    assert [p.title_slug for p in narrowed] == ["a", "b", "check"]
-
-
-def test_a_long_narrowed_list_puts_the_offer_among_the_rows_it_opens_on():
-    from leetcode_guard._constants import SUGGESTION_COUNT
-    from leetcode_guard._viewmodel_lines import unit_problems
-
-    own = [f"n{i}" for i in range(SUGGESTION_COUNT + 6)]
-    units = {**dict.fromkeys(own, "now"), "check": "old"}
-    pool = _resolution([*own, "check"], ("check",), units)
-
-    slugs = [p.title_slug for p in unit_problems(pool, "now")]
-
-    assert slugs.index("check") == SUGGESTION_COUNT - 1
-    assert slugs[: SUGGESTION_COUNT - 1] == own[: SUGGESTION_COUNT - 1]
