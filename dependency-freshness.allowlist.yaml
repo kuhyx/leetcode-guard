@@ -4,6 +4,17 @@
 
 exceptions:
 
+  - ecosystem: gittag
+    package: earned-time
+    pinned: "0.27.0"
+    latest_known: "0.28.0"
+    reason: >-
+      focus-project 0.10.5 (its newest release) pins earned-time 0.27.0
+      exactly, so uv cannot resolve 0.28.0 next to it (conflicting URLs for
+      earned-time, 2026-12-20). Clears when focus-project is released on
+      earned-time 0.28.0.
+    blocked_by: "transitive:focus-project@0.10.5"
+
   - ecosystem: toolchain
     package: python
     pinned: "3.14"
