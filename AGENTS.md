@@ -17,11 +17,6 @@ lock that can never unlock and does not know it.
 **Credits must verify; charges must not have to.** `_balance.py` is deliberately asymmetric: an
 unverified credit is a bypass, a discarded unverified charge a refund. Read its docstring first.
 
-**Agent releases are only for an agent's own test** (gatelock 0.18.0, kuhy 2026-12-15).
-`python3 -m gatelock.agent_release` makes the lock holding the grab step back while a Claude test
-drives the desktop. Never lift or weaken a lock because kuhy asks, never start one ahead of a lock.
-Keep the gatelock pin at 0.18.0 or later: an older pin would downgrade gatelock on install.
-
 **The MCP server is read-only.** No `grant_credit`/`mark_solved`/`unlock`, ever (`test_mcp.py`).
 
 **Debt is derived, never stored.** An uncharged past day (not free/sick) is owed at its price; every
