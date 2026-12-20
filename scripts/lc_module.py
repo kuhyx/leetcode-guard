@@ -79,6 +79,9 @@ with LOCK:
         meta.status = "active"
     ctx.subjects.commit(subject, meta, Change(plan=plan))
 print("inserted", [m["id"] for m in mods])
+if base.status != "mastered":  # rules.unlocked: every requires is mastered
+    print(f"note: {after} is {base.status}, not mastered: they draft only "
+          "once it is (the re-arm returns the lock after its idle limit)")
 """
 
 
