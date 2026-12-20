@@ -6,6 +6,7 @@ import logging
 import threading
 import time
 from typing import TYPE_CHECKING
+from unittest.mock import MagicMock
 
 from leetcode_guard._stall_watchdog import StallWatchdog, system_lines, watching
 
@@ -116,3 +117,27 @@ def test_the_thread_catches_a_real_freeze(caplog: pytest.LogCaptureFixture):
         for t in threading.enumerate()
         if t.name == "tk-stall-watchdog" and t.is_alive() and t.daemon is False
     ]
+
+
+def test_the_watching_thread_samples_the_meter(tmp_path: Path):
+    """The watchdog feeds the host-stall meter on every pass."""
+    meter = MagicMock()
+    dog = StallWatchdog(FakeRoot(), meter=meter)
+    dog.start()
+    deadline = time.monotonic() + 2
+    while not meter.sample.called and time.monotonic() < deadline:
+        time.sleep(0.02)
+    dog.stop()
+    assert meter.sample.called
+
+
+def test_a_watchdog_without_a_meter_still_watches(caplog: pytest.LogCaptureFixture):
+    """No meter (tools, tests): the thread only checks the heartbeat."""
+    dog = StallWatchdog(FakeRoot())
+    with caplog.at_level(logging.WARNING):
+        dog.start()
+        deadline = time.monotonic() + 2
+        while "has not run for" not in caplog.text and time.monotonic() < deadline:
+            time.sleep(0.05)
+        dog.stop()
+    assert "has not run for" in caplog.text

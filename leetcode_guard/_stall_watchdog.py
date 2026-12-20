@@ -7,7 +7,9 @@ and finally a poll handler doing ~100 ms of CPU on the Tk thread). This watches
 from a second thread: when the Tk thread has not run its heartbeat for
 :data:`THRESHOLD_S`, it writes one journal WARNING with the Tk thread's current
 stack, ``/proc/pressure/*`` and the load average. A recurrence then names its
-own cause. Nothing here touches Tk from the watching thread.
+own cause. Nothing here touches Tk from the watching thread. The same thread
+samples the lock's memory-stall total, so a freeze the host's memory caused is
+kept off the board (``_host_stall``).
 """
 
 from __future__ import annotations
@@ -21,13 +23,15 @@ import threading
 import time
 from typing import TYPE_CHECKING, Final
 
-from gatelock.error_report import watch_stalls
+from leetcode_guard._host_stall import lock_and_host, watch_stalls
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
     import tkinter as tk
 
     from gatelock.error_report import Reporter
+
+    from leetcode_guard._host_stall import StallMeter
 
 _logger: Final = logging.getLogger(__name__)
 
@@ -69,12 +73,14 @@ class StallWatchdog:
         clock: Callable[[], float] = time.monotonic,
         report: Callable[[str], None] | None = None,
         proc: Path = Path("/proc"),
+        meter: StallMeter | None = None,
     ) -> None:
         """Watch ``root``; call :meth:`start` from the Tk thread."""
         self._root = root
         self._clock = clock
         self._report = report if report is not None else self._log
         self._proc = proc
+        self._meter = meter
         self._beat = clock()
         self._reported_for = -1.0
         self._stop = threading.Event()
@@ -106,6 +112,8 @@ class StallWatchdog:
 
     def _watch(self) -> None:
         while not self._stop.wait(THRESHOLD_S / 5):
+            if self._meter is not None:
+                self._meter.sample()
             self.check()
 
     def check(self) -> bool:
@@ -128,13 +136,15 @@ class StallWatchdog:
 def watching(root: tk.Misc, reporter: Reporter | None) -> Iterator[None]:
     """Both stall watches for the lifetime of the Tk loop.
 
-    gatelock's reports the freeze to the board once it is over (only with a
-    ``reporter``, which the CLI installs); the watchdog writes its stack and
-    the system pressure to the journal while it lasts.
+    The tick reports the freeze to the board once it is over, unless the
+    host's memory caused it (only with a ``reporter``, which the CLI installs).
+    The watchdog writes its stack and the system pressure to the journal while
+    it lasts, and samples the memory-stall total the tick judges by.
     """
+    meter = lock_and_host()
     if reporter is not None:
-        watch_stalls(root, reporter)
-    dog = StallWatchdog(root)
+        watch_stalls(root, reporter, meter)
+    dog = StallWatchdog(root, meter=meter)
     dog.start()
     try:
         yield

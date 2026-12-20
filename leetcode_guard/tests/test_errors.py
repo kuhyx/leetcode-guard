@@ -37,7 +37,8 @@ def test_lock_window_watches_stalls_once_installed(
     monkeypatch.setattr(_errors.SLOT, "reporter", MagicMock())
     guard, _ = create_guard(tmp_path)
     guard.run()
-    watch.assert_called_once_with(guard.root, _errors.SLOT.reporter)
+    watch.assert_called_once()
+    assert watch.call_args.args[:2] == (guard.root, _errors.SLOT.reporter)
 
 
 def test_stall_clock_starts_with_the_event_loop_not_the_constructor(
