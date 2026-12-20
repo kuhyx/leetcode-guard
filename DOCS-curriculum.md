@@ -42,10 +42,13 @@ Add this to the unit's row in `curriculum.json`:
 "tutor": {"subject": "algo", "modules": ["bits"]}
 ```
 
-The shipped file maps all 14 units (2026-11-21):
+The shipped file maps all 14 units (2026-11-21; `stack-queue` gained three modules 2026-12-20):
 
 - the 12 algorithm units each map the same-named module of subject
   `leetcode-easy-algorithms-in-typescript`;
+- `stack-queue` maps three more: `stack-from-queues`,
+  `queue-from-two-stacks` and `valid-parentheses`.
+  They teach LeetCode 225, 232 and 20 (kuhy, 2026-12-20);
 - `js-pandas` maps all four modules (`js-closures-timers`, `js-promises-arrays`,
   `pandas-select-filter-group`, `pandas-clean-reshape`) of
   `javascript-and-pandas-for-leetcode-easy`;

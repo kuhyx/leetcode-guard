@@ -73,7 +73,15 @@ def test_every_unit_maps_a_tutor_subject():
     assert sorted(mapped) == sorted([*ALGO_UNITS, "sql", "js-pandas"])
     for unit_id in ALGO_UNITS:
         assert mapped[unit_id].subject == ALGO_SUBJECT
-        assert mapped[unit_id].modules == (unit_id,)
+        assert mapped[unit_id].modules[0] == unit_id
+    # kuhy 2026-12-20: LC 225/232/20 needed their own modules after stack-queue.
+    assert mapped["stack-queue"].modules == (
+        "stack-queue",
+        "stack-from-queues",
+        "queue-from-two-stacks",
+        "valid-parentheses",
+    )
+    assert all(mapped[u].modules == (u,) for u in ALGO_UNITS if u != "stack-queue")
     assert mapped["js-pandas"].subject == PANDAS_SUBJECT
     assert mapped["js-pandas"].modules == (
         "js-closures-timers",

@@ -14,7 +14,7 @@
     {
       "id": "stack-queue",
       "tags": ["stack", "queue", "monotonic-stack", "bracket-sequences", "data-stream", "design"],
-      "tutor": {"subject": "leetcode-easy-algorithms-in-typescript", "modules": ["stack-queue"]}
+      "tutor": {"subject": "leetcode-easy-algorithms-in-typescript", "modules": ["stack-queue", "stack-from-queues", "queue-from-two-stacks", "valid-parentheses"]}
     },
     {
       "id": "lists-recursion",
