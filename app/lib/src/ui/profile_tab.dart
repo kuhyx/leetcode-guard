@@ -49,6 +49,7 @@ class ProfileTab extends StatelessWidget {
     required this.profile,
     required this.today,
     required this.now,
+    this.totalsKnown = true,
     super.key,
   });
 
@@ -60,6 +61,13 @@ class ProfileTab extends StatelessWidget {
 
   /// The UTC day the heatmap ends on.
   final DateTime today;
+
+  /// False where nothing knows LeetCode's totals (the browser version): the
+  /// solved counts then stand alone and the acceptance rate is left out.
+  final bool totalsKnown;
+
+  String _solved(int? solved, int? total) =>
+      totalsKnown ? fraction(solved, total) : show(solved);
 
   /// Profile keys by the [kLevels] key they paint as.
   static const _levels = {'Easy': 'easy', 'Medium': 'medium', 'Hard': 'hard'};
@@ -89,7 +97,7 @@ class ProfileTab extends StatelessWidget {
             for (final MapEntry(:key, :value) in _levels.entries)
               LevelRow(
                 key,
-                fraction(
+                _solved(
                   p.difficulty?[value]?.solved,
                   p.difficulty?[value]?.total,
                 ),
@@ -112,17 +120,18 @@ class ProfileTab extends StatelessWidget {
             ),
           ],
         ),
-        SectionCard(
-          title: _acceptance,
-          leading: _acceptanceIcon,
-          children: [
-            InfoRow(
-              'Accepted',
-              percent(p.acceptanceRate),
-              icon: Icons.check_circle_outline,
-            ),
-          ],
-        ),
+        if (totalsKnown)
+          SectionCard(
+            title: _acceptance,
+            leading: _acceptanceIcon,
+            children: [
+              InfoRow(
+                'Accepted',
+                percent(p.acceptanceRate),
+                icon: Icons.check_circle_outline,
+              ),
+            ],
+          ),
       ],
       // The heatmap is 52 weeks wide: it gets the whole row, not a column.
       footer: [

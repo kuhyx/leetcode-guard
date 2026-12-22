@@ -172,6 +172,12 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.person));
     await tester.pumpAndSettle();
+    // Every number is known: no '?' and no acceptance rate, which only
+    // LeetCode knows.
+    final easy = store.ledger.solves.where((s) => s.level == 'Easy').length;
+    expect(find.text('$easy'), findsOneWidget);
+    expect(find.text('?'), findsNothing);
+    expect(find.byKey(const Key('section-acceptance-rate')), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
   });

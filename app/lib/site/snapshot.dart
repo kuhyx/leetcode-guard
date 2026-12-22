@@ -81,7 +81,7 @@ Map<String, Object?> siteSnapshot(Ledger ledger, DateTime now) {
     'profile': {
       'difficulty': {
         for (final MapEntry(:key, :value) in perLevel.entries)
-          key: [value, null],
+          key.toLowerCase(): [value, null],
       },
       'streak_current': streaks.current,
       'streak_longest': streaks.longest,

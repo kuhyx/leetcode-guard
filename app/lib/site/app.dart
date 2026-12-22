@@ -214,6 +214,7 @@ class _ShellState extends State<_Shell> {
                   profile: _c.snapshot?.profile,
                   today: _store.today,
                   now: _c.now(),
+                  totalsKnown: false,
                 ),
         ),
       ),
