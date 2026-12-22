@@ -1,0 +1,11 @@
+# [site_app]: the browser version served at kuhy.duckdns.org/apps
+# (rules: ~/src/utils/site_app/CLAUDE.md).
+
+[site_app]
+name = "leetcode-guard"
+title = "LeetGuard"
+summary = "Pay each day with solved LeetCode problems: credit ledger, debt, streaks and pace, kept in your browser."
+kind = "tool"
+build = "scripts/build_site_app.sh"
+dist = "app/build/site"
+limits = "Solves are logged by hand: no LeetCode check, PC lock, sync, coach or post-mortems. No free or sick days."
