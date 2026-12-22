@@ -58,13 +58,18 @@ class _LogDialogState extends State<_LogDialog> {
           showSelectedIcon: false,
           segments: [
             for (final level in kWeights.keys)
-              ButtonSegment(value: level, label: DifficultyMark(level)),
+              ButtonSegment(
+                value: level,
+                // Four diamonds are wider than a third of a phone dialog.
+                label: FittedBox(child: DifficultyMark(level)),
+              ),
           ],
           selected: {_level},
           onSelectionChanged: (s) => setState(() => _level = s.first),
         ),
         DropdownButtonFormField<String>(
           initialValue: _lang,
+          isExpanded: true,
           decoration: const InputDecoration(prefixIcon: Icon(Icons.code)),
           items: [
             for (final lang in kLangs)
