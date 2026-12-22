@@ -10,6 +10,7 @@ import 'package:design_system/design_system.dart';
 import 'package:kuhy_credit/kuhy_credit.dart';
 import 'package:leetcode_guard/site/log_solve.dart';
 import 'package:leetcode_guard/site/rules.dart';
+import 'package:leetcode_guard/site/solve_lock_demo.dart';
 import 'package:leetcode_guard/site/store.dart';
 import 'package:leetcode_guard/src/state/controller.dart';
 import 'package:leetcode_guard/src/ui/card_grid.dart';
@@ -150,6 +151,7 @@ class _ShellState extends State<_Shell> {
           progress: snap?.progress,
           projections: snap?.projections,
           price: snap?.projectionPrice,
+          totalsKnown: false,
         ),
         solvesSection(context, s),
         daysSection(s),
@@ -166,6 +168,16 @@ class _ShellState extends State<_Shell> {
       appBar: AppBar(
         leading: const Padding(padding: EdgeInsets.all(8), child: KLogoSmall()),
         actions: [
+          IconButton(
+            tooltip: 'Lock',
+            icon: const Icon(Icons.lock, semanticLabel: 'Lock demo'),
+            onPressed: () => unawaited(
+              showSolveLockDemo(
+                context,
+                price: _store.ledger.cost(_store.today),
+              ),
+            ),
+          ),
           PopupMenuButton<String>(
             tooltip: 'Data',
             onSelected: (choice) => unawaited(

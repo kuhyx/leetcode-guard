@@ -73,7 +73,10 @@ Map<String, Object?> siteSnapshot(Ledger ledger, DateTime now) {
     'projection_price': kBasePrice,
     'projections': {
       for (final target in projectionTargets(today))
-        dayKey(target): projectionTo(ledger, today, target),
+        dayKey(target): _projection(
+          projectionTo(ledger, today, target),
+          perLevel,
+        ),
     },
     'profile': {
       'difficulty': {
@@ -87,6 +90,19 @@ Map<String, Object?> siteSnapshot(Ledger ledger, DateTime now) {
     },
   };
 }
+
+/// Adds the solve counts after `required` new credits, all of them Easy: the
+/// PC serves Easy problems first, and no total here limits how many.
+Map<String, Object?> _projection(
+  Map<String, Object?> projection,
+  Map<String, int> solved,
+) => {
+  ...projection,
+  'projected': {
+    ...solved,
+    'Easy': solved['Easy']! + (projection['required']! as int),
+  },
+};
 
 /// Current and longest run of consecutive solving days. A run that reached
 /// yesterday is still current: today is not over.

@@ -25,8 +25,13 @@ class ProjectionSection extends StatefulWidget implements Titled, Iconic {
     required this.progress,
     required this.projections,
     this.price,
+    this.totalsKnown = true,
     super.key,
   });
+
+  /// False where nothing knows LeetCode's totals (the browser version):
+  /// the solved counts then stand alone.
+  final bool totalsKnown;
 
   /// Solved/total, or null when unknown.
   final Progress? progress;
@@ -58,6 +63,9 @@ class _ProjectionSectionState extends State<ProjectionSection> {
     return keys.contains(_chosen) ? _chosen! : keys.first;
   }
 
+  String _solved(int? solved, int? total) =>
+      widget.totalsKnown ? fraction(solved, total) : show(solved);
+
   @override
   Widget build(BuildContext context) {
     final progress = widget.progress;
@@ -72,14 +80,14 @@ class _ProjectionSectionState extends State<ProjectionSection> {
         ...pairRows([
           InfoRow(
             'Solved',
-            fraction(progress?.solvedAll, progress?.totalAll),
+            _solved(progress?.solvedAll, progress?.totalAll),
             icon: Icons.check_circle_outline,
           ),
           if (progress != null)
             for (final level in kLevels)
               LevelRow(
                 level,
-                fraction(progress.solved?[level], progress.total?[level]),
+                _solved(progress.solved?[level], progress.total?[level]),
               ),
         ]),
         if (projections == null)
