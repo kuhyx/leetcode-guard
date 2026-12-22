@@ -25,6 +25,8 @@ from typing import Any, Final
 
 from gatelock.log_integrity import verify_entry_hmac
 
+from leetcode_guard.tests._xvfb import start_xvfb
+
 ROOT: Final = Path(__file__).resolve().parents[2]
 OUT: Final = Path.home() / "data/claude-scratch/lc-stage4/e2e"
 ROLES: Final = "scripts.e2e_theory_roles"
@@ -100,18 +102,7 @@ class World:
         """A private display (once per world); ``-displayfd`` picks a free number."""
         if self.xvfb is not None:
             return
-        pipe_out, pipe_in = os.pipe()
-        argv = ["Xvfb", "-displayfd", str(pipe_in), "-screen", "0", SCREEN]
-        self.xvfb = subprocess.Popen(  # pylint: disable=consider-using-with
-            [*argv, "-nolisten", "tcp"],
-            pass_fds=(pipe_in,),
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        os.close(pipe_in)
-        number = os.read(pipe_out, 16).decode().strip()
-        os.close(pipe_out)
-        self.display = f":{number}"
+        self.xvfb, self.display = start_xvfb(SCREEN, subprocess.DEVNULL)
 
     def windows(self) -> int:
         """Top-level windows bigger than 1x1 on the private display.

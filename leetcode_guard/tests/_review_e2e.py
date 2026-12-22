@@ -24,6 +24,8 @@ import sys
 import time
 from typing import TYPE_CHECKING, Any, Final
 
+from leetcode_guard.tests._xvfb import start_xvfb
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -80,19 +82,9 @@ class World:
         Xvfb's stderr is kept in ``xvfb.err`` for that case.
         """
         for _ in range(X_TRIES):
-            pipe_out, pipe_in = os.pipe()
-            argv = ["Xvfb", "-displayfd", str(pipe_in), "-screen", "0", SCREEN]
             with (self.dir / "xvfb.err").open("ab") as err:
-                xvfb = subprocess.Popen(  # pylint: disable=consider-using-with
-                    [*argv, "-nolisten", "tcp"],
-                    pass_fds=(pipe_in,),
-                    stdout=subprocess.DEVNULL,
-                    stderr=err,
-                )
+                xvfb, self.display = start_xvfb(SCREEN, err)
             self.procs.append(xvfb)
-            os.close(pipe_in)
-            self.display = f":{os.read(pipe_out, 16).decode().strip()}"
-            os.close(pipe_out)
             probe = ["xdpyinfo", "-display", self.display]
             deadline = time.monotonic() + X_READY_SECONDS
             while time.monotonic() < deadline:

@@ -26,6 +26,8 @@ import sys
 import time
 from typing import TYPE_CHECKING, Final
 
+from leetcode_guard.tests._xvfb import start_xvfb
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -69,25 +71,8 @@ class Scenario:
 
     def _start_xvfb(self) -> None:
         """A private display; ``-displayfd`` picks a free number, never ``:0``."""
-        read_fd, write_fd = os.pipe()
         size = f"{SCREEN[0]}x{SCREEN[1]}x24"
-        self.xvfb = subprocess.Popen(  # pylint: disable=consider-using-with
-            [
-                "Xvfb",
-                "-displayfd",
-                str(write_fd),
-                "-screen",
-                "0",
-                size,
-                "-nolisten",
-                "tcp",
-            ],
-            pass_fds=(write_fd,),
-            stderr=subprocess.DEVNULL,
-        )
-        os.close(write_fd)
-        self.display = f":{os.read(read_fd, 16).decode().strip()}"
-        os.close(read_fd)
+        self.xvfb, self.display = start_xvfb(size, subprocess.DEVNULL)
 
     def role(self, *args: str) -> int:
         """Run a role from ``e2e_evening_roles`` to completion; its exit code."""
