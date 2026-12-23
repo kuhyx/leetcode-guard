@@ -6,7 +6,7 @@ import logging
 import subprocess
 import threading
 from typing import TYPE_CHECKING
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import gatelock._recovery
 import gatelock._window
@@ -32,6 +32,14 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
+@pytest.fixture(autouse=True, scope="module")
+def _which_is_given_back() -> Iterator[None]:
+    """No test here may leave its ``shutil.which`` stand-in for the next file."""
+    real = _vt_guard.shutil.which
+    yield
+    assert _vt_guard.shutil.which is real
+
+
 @pytest.fixture(autouse=True)
 def _devices(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[None]:
     """A private input device list; free the in-flight slot afterwards."""
@@ -44,13 +52,16 @@ def _devices(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[None]:
 
 
 @pytest.fixture
-def run() -> Iterator[MagicMock]:
-    """Stand-in for ``subprocess.run`` and a fixed ``setxkbmap`` path."""
-    with (
-        patch.object(_vt_guard.shutil, "which", return_value=_SETXKBMAP),
-        patch.object(_vt_guard.subprocess, "run") as mock,
-    ):
-        yield mock
+def run(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
+    """Stand-in for ``subprocess.run`` and a fixed ``setxkbmap`` path.
+
+    Both go through ``monkeypatch``: a test that sets ``which`` again does it
+    with ``monkeypatch`` too, and two undo lists gave the stand-in back last.
+    """
+    mock = MagicMock()
+    monkeypatch.setattr(_vt_guard.shutil, "which", MagicMock(return_value=_SETXKBMAP))
+    monkeypatch.setattr(_vt_guard.subprocess, "run", mock)
+    return mock
 
 
 def _twice() -> None:
