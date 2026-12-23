@@ -45,7 +45,7 @@ def child() -> int:
         return recent_ac_result([]) if "recentAcSubmissions" in query else pool
 
     _push_trigger._spawn = lambda _command: None  # pylint: disable=protected-access
-    _lock.sync_quietly = lambda *_a, **_k: None
+    _cli.sync_quietly = _lock.sync_quietly = lambda *_a, **_k: None
     _cli.NUDGE_PORT = None
     _cli.build_client = lambda: Client(
         post=post, auth=AuthState(cookies=None, note="e2e"), username="e2e"

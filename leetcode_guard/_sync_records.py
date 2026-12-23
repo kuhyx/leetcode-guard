@@ -22,7 +22,7 @@ from crdt_sync import (
 from leetcode_guard._constants import (
     DEVICE_ID,
 )
-from leetcode_guard._ledger import LedgerEntry, from_json, to_json
+from leetcode_guard._ledger import SEEN, LedgerEntry, entry_payload, from_json
 
 if TYPE_CHECKING:
     from leetcode_guard._ledger_io import Ledger
@@ -39,7 +39,13 @@ def _hlc_for(entry: LedgerEntry) -> Hlc:
     Derived from the entry's own ``created_at`` so that syncing an unchanged
     ledger is a no-op at the byte level. Using the wall clock here would
     rewrite every record on every push and fill the sync repo with noise.
+
+    A ``seen`` marker is stamped at the epoch: its id is the id of the credit
+    another PC may hold for the same submission, and the join keeps the later
+    stamp. A PC that seeded alone must never put its marker over that credit.
     """
+    if entry.kind == SEEN:
+        return Hlc(wall_time_ms=0, counter=0, node_id=entry.device or DEVICE_ID)
     try:
         moment = datetime.fromisoformat(entry.created_at)
     except ValueError:
@@ -58,11 +64,15 @@ def _hlc_for(entry: LedgerEntry) -> Hlc:
 
 
 def records_from_ledger(ledger: Ledger) -> Log:
-    """Project the ledger into CRDT records, one per entry."""
+    """Project the ledger into CRDT records, one per entry.
+
+    The value carries no signature: each PC signs with its own key, so a
+    signature in it would make the same row differ from PC to PC.
+    """
     return {
         entry_id: Record(
             id=entry_id,
-            fields={_PAYLOAD_FIELD: (to_json(entry), _hlc_for(entry))},
+            fields={_PAYLOAD_FIELD: (entry_payload(entry), _hlc_for(entry))},
         )
         for entry_id, entry in ledger.entries.items()
     }

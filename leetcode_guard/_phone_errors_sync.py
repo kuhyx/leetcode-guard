@@ -20,12 +20,12 @@ from typing import TYPE_CHECKING, Final
 
 from leetcode_guard import _glyphs as g
 from leetcode_guard._e2e import APP_ERRORS_LAYOUT, sealed, unlock_shared
+from leetcode_guard._firebase_session import connect as sign_in
 from leetcode_guard._phone_errors import (
     parse_phone_errors,
     read_mirror,
     write_mirror,
 )
-from leetcode_guard._snapshot_auth import connect as sign_in
 from leetcode_guard._snapshot_push import (
     FIREBASE_APP,
     PUSH_FAILURES,

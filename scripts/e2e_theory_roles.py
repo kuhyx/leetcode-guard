@@ -111,7 +111,7 @@ def fake_world() -> None:
 
     _cli.build_client = _harvest_run.build_client = _settings.build_client = client
     _ledger_io.request_push = lambda _path: False
-    _lock.sync_quietly = lambda *_a, **_k: None
+    _cli.sync_quietly = _lock.sync_quietly = lambda *_a, **_k: None
     lock: Any = _lock  # a Final constant, shortened for the e2e only
     lock.POLL_INTERVAL_MS_PRODUCTION = FAST_POLL_MS
     # 05:00-11:00 an arming run waits 180 s for the phone's morning session.

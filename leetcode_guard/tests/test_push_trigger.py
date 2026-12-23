@@ -102,6 +102,19 @@ def test_no_deciding_module_can_reach_the_snapshot():
     assert reached.isdisjoint(SNAPSHOT_SIDE), reached & set(SNAPSHOT_SIDE)
 
 
+def test_the_sign_in_module_is_no_way_to_the_snapshot():
+    """The code of ``_firebase_session`` was in ``_snapshot_auth`` until 2026-12-23.
+
+    The ledger sync, which ``_lock`` runs at close, signs in to Firebase with
+    it (a PC with no GitHub token never sent its ledger out), so it can not
+    be a snapshot module. It makes a session and reads no snapshot; this
+    holds only while it imports no module of this package. The old name is
+    still a file, for the coach relay, and stays on the snapshot side.
+    """
+    assert _closure(("_firebase_session",)) == {"_firebase_session"}
+    assert _closure(("_snapshot_auth",)) == {"_snapshot_auth", "_firebase_session"}
+
+
 def test_every_snapshot_module_is_named_in_the_boundary():
     """Every snapshot, profile or coach module on disk is listed in the boundary."""
     on_disk = {

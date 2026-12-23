@@ -9,6 +9,7 @@ which ``screen_locker/_credential_recovery.py`` heals the same way.
 from __future__ import annotations
 
 from datetime import UTC, datetime
+import importlib
 import json
 from typing import TYPE_CHECKING
 
@@ -20,8 +21,8 @@ from crdt_sync import (
 )
 import pytest
 
-from leetcode_guard import _snapshot_auth
-from leetcode_guard._snapshot_auth import adopt_sibling_session, connect
+from leetcode_guard import _firebase_session
+from leetcode_guard._firebase_session import adopt_sibling_session, connect
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -49,6 +50,20 @@ def minted(refresh_token: str) -> FirebaseCredentials:
         id_token=f"id-for-{refresh_token}",
         refresh_token=refresh_token,
         expires_at=LATER,
+    )
+
+
+def test_the_old_module_name_gives_the_same_connect():
+    """The pinned coach relay loads ``leetcode_guard._snapshot_auth`` by string.
+
+    ``guard_bridge.phone_id_token`` calls its ``connect``; a rename with no
+    file under the old name took the phone path of the relay down.
+    """
+    old = importlib.import_module("leetcode_guard._snapshot_auth")
+
+    assert old.connect is connect
+    assert old.__file__ == _firebase_session.__file__.replace(
+        "_firebase_session", "_snapshot_auth"
     )
 
 
@@ -162,7 +177,7 @@ def test_the_real_mint_exchanges_through_the_public_provider(
         ),
         encoding="utf-8",
     )
-    monkeypatch.setattr(_snapshot_auth, "CONFIG_FILE", config)
+    monkeypatch.setattr(_firebase_session, "CONFIG_FILE", config)
     seen: dict[str, object] = {}
 
     class FakeProvider:
@@ -184,9 +199,9 @@ def test_the_real_mint_exchanges_through_the_public_provider(
             )
             return "fresh"
 
-    monkeypatch.setattr(_snapshot_auth, "FirebaseTokenProvider", FakeProvider)
+    monkeypatch.setattr(_firebase_session, "FirebaseTokenProvider", FakeProvider)
 
-    credentials = _snapshot_auth.mint_from_refresh_token("borrowed")
+    credentials = _firebase_session.mint_from_refresh_token("borrowed")
 
     assert seen == {"api_key": "k", "refreshing": "borrowed", "expired": True}
     assert (credentials.id_token, credentials.refresh_token) == ("fresh", "rotated")
@@ -208,12 +223,12 @@ def test_a_provider_that_stores_nothing_is_an_auth_error(
             self.store.clear()
             return ""
 
-    monkeypatch.setattr(_snapshot_auth, "FirebaseTokenProvider", Forgetful)
+    monkeypatch.setattr(_firebase_session, "FirebaseTokenProvider", Forgetful)
     monkeypatch.setattr(
-        _snapshot_auth.FirebaseConfig,
+        _firebase_session.FirebaseConfig,
         "load",
         classmethod(lambda cls, path=None: cls("k", "https://x", "p", "u", "e")),
     )
 
     with pytest.raises(FirebaseAuthError, match="stored no session"):
-        _snapshot_auth.mint_from_refresh_token("borrowed")
+        _firebase_session.mint_from_refresh_token("borrowed")

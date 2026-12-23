@@ -57,6 +57,7 @@ from leetcode_guard._progress import refresh_progress
 from leetcode_guard._settings import build_client
 from leetcode_guard._study_restart import read_marker, resume_study
 from leetcode_guard._submissions import ProbeStatus, fetch_recent_ac
+from leetcode_guard._sync import sync_quietly
 from leetcode_guard._unit_view import unit_view
 from leetcode_guard._x_probe import QuietXProbe, no_display
 
@@ -117,6 +118,10 @@ def _run_lock(*, demo_mode: bool, evening: bool) -> int:
         # poll harvest the whole recent feed and unlock instantly, proving
         # nothing; seeded, the demo demands one genuinely fresh solve.
         ledger_path.unlink(missing_ok=True)
+    else:
+        # The other PCs' rows first: the gate decides on the same ledger on
+        # every PC, and a new PC never seeds alone (the Yoga, 2026-12-23).
+        sync_quietly(ledger_path)
 
     ledger = load_ledger(ledger_path)
     decision = decide_today(ledger, day=day, now=now, demo=demo_mode)

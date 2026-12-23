@@ -35,12 +35,12 @@ from leetcode_guard._coach_log import read_coach
 from leetcode_guard._constants import EXIT_OK, PROGRESS_CACHE_FILE
 from leetcode_guard._daycost import local_now
 from leetcode_guard._e2e import SNAPSHOT_LAYOUT, sealed, unlock_shared
+from leetcode_guard._firebase_session import connect as sign_in
 from leetcode_guard._postmortem_progress import snapshot_progress
 from leetcode_guard._postmortem_view import snapshot_postmortems
 from leetcode_guard._profile_cache import refresh_profile
 from leetcode_guard._progress import read_progress_cache
 from leetcode_guard._snapshot import build_snapshot
-from leetcode_guard._snapshot_auth import connect as sign_in
 from leetcode_guard._snapshot_dedup import (
     VOLATILE_KEY,
     content_hash,

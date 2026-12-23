@@ -19,11 +19,11 @@ import pytest
 
 from leetcode_guard import (
     _coach_log,
+    _firebase_session,
     _phone_errors,
     _phone_errors_sync,
     _profile_cache,
     _push_trigger,
-    _snapshot_auth,
     _snapshot_dedup,
     _snapshot_local,
     _snapshot_push,
@@ -53,8 +53,8 @@ def _isolate_snapshot(
     """Redirect the snapshot's own files and block both of its side effects."""
     spawned: list[list[str]] = []
     monkeypatch.setattr(_push_trigger, "_spawn", spawned.append)
-    monkeypatch.setattr(_snapshot_auth, "firebase_client_for", _refuse_firebase)
-    monkeypatch.setattr(_snapshot_auth, "CONFIG_ROOT", tmp_path / "config-root")
+    monkeypatch.setattr(_firebase_session, "firebase_client_for", _refuse_firebase)
+    monkeypatch.setattr(_firebase_session, "CONFIG_ROOT", tmp_path / "config-root")
     monkeypatch.setattr(
         _snapshot_push,
         "push_quietly",

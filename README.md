@@ -289,6 +289,9 @@ The `kuhyx/utils` repo has the full facts in `DOCS-app-errors.md`.
 
 An HMAC key puts a seal on the ledger.
 Each point must pass the seal check, but a charge need not.
+Each PC has its own key.
+`--sync` gives all your PCs the same rows.
+The real lock runs that `sync` first, so each PC makes the same choice.
 `DOCS-integrity.md` has the full facts.
 
 ## These steps test the code

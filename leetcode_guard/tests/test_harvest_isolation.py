@@ -30,7 +30,7 @@ if TYPE_CHECKING:
 
 SNAPSHOT_MODULES = (
     "leetcode_guard._snapshot_push",
-    "leetcode_guard._snapshot_auth",
+    "leetcode_guard._firebase_session",
     "leetcode_guard._snapshot_rtdb",
 )
 

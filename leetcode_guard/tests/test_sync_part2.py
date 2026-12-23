@@ -13,7 +13,6 @@ from leetcode_guard._balance import compute_balance
 from leetcode_guard._ledger import to_json
 from leetcode_guard._ledger_io import Ledger, load_ledger, save_ledger
 from leetcode_guard._sync import (
-    _remote_client,
     records_from_ledger,
     sync_ledger,
     sync_quietly,
@@ -31,18 +30,21 @@ from leetcode_guard.tests.test_sync import (
 )
 
 
-def test_a_synced_credit_still_has_to_verify_before_it_counts(
+def test_a_credit_of_another_pc_counts_here_after_the_merge(
     tmp_path: Path, hmac_key: Path, monkeypatch
 ):
-    """The sync repo is a user-writable channel. Committing JSON must not be a
-    way to mint credits."""
+    """Each PC has its own key, so a row of another PC is signed again here.
+
+    Until 2026-12-23 it was stored and refused, and a second PC never held
+    the first one's credits. The trust is in the sealed channel.
+    """
     path = tmp_path / "ledger.json"
     save_ledger(path, Ledger())
-    forged = forged_credit("ac:committed-by-hand")
+    peer = forged_credit("ac:from-the-other-pc")
     merged = {
-        forged.entry_id: Record(
-            id=forged.entry_id,
-            fields={"entry": (to_json(forged), Hlc(1, 0, "phone"))},
+        peer.entry_id: Record(
+            id=peer.entry_id,
+            fields={"entry": (to_json(peer), Hlc(1, 0, "pc"))},
         )
     }
     fake_sync_log(monkeypatch, merged=merged)
@@ -50,8 +52,8 @@ def test_a_synced_credit_still_has_to_verify_before_it_counts(
     sync_ledger(path, key_file=hmac_key, client=FakeSyncClient())
     balance = compute_balance(load_ledger(path, key_file=hmac_key))
 
-    assert balance.credits == 0
-    assert balance.discounted == 1
+    assert balance.credits == 1
+    assert balance.discounted == 0
 
 
 def test_syncing_an_unchanged_ledger_merges_nothing(
@@ -128,35 +130,34 @@ def test_a_present_token_builds_a_real_client(
     assert isinstance(opened[0], GitHubSyncClient)
 
 
-def test_remote_client_stays_on_github_without_firebase_config(
-    monkeypatch: pytest.MonkeyPatch,
+def test_a_pc_with_the_shared_config_signs_in_to_firebase(
+    tmp_path: Path, hmac_key: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """An unconfigured machine must not reach the network at all."""
-    monkeypatch.setattr(_sync, "CONFIG_FILE", Path("/nonexistent/firebase.json"))
-    github = object()
-
-    assert _remote_client(github) is github
-
-
-def test_remote_client_mirrors_to_github_when_configured(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Configured: Firebase is primary, GitHub keeps receiving the writes."""
+    """No token is asked for: the main PC had none and never synced."""
+    path = tmp_path / "ledger.json"
+    save_ledger(path, ledger_with_credits(1, day=MONDAY, key_file=hmac_key))
     config = tmp_path / "firebase.json"
     config.write_text("{}", encoding="utf-8")
     monkeypatch.setattr(_sync, "CONFIG_FILE", config)
-    monkeypatch.setattr(
-        _sync, "mirror_client_for", lambda _app, client: ("mirror", client)
-    )
-    github = object()
+    asked: list[str] = []
 
-    assert _remote_client(github) == ("mirror", github)
+    def sign_in(app: str, *, timeout_seconds: float) -> MemoryRemote:
+        del timeout_seconds
+        asked.append(app)
+        return MemoryRemote()
+
+    monkeypatch.setattr(_sync, "sign_in", sign_in)
+
+    result = sync_ledger(path, token_path=tmp_path / "absent", key_file=hmac_key)
+
+    assert result.pushed
+    assert asked == ["leetcode_guard"]
 
 
-def test_remote_client_falls_back_when_firebase_is_unusable(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def test_a_sign_in_that_fails_is_reported_not_raised(
+    tmp_path: Path, hmac_key: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A broken Firebase must degrade to GitHub, never fail the tick."""
+    """A broken Firebase leaves the gate as it would be offline."""
     config = tmp_path / "firebase.json"
     config.write_text("{}", encoding="utf-8")
     monkeypatch.setattr(_sync, "CONFIG_FILE", config)
@@ -165,7 +166,20 @@ def test_remote_client_falls_back_when_firebase_is_unusable(
         message = "no password"
         raise ConfigError(message)
 
-    monkeypatch.setattr(_sync, "mirror_client_for", _boom)
-    github = object()
+    monkeypatch.setattr(_sync, "sign_in", _boom)
 
-    assert _remote_client(github) is github
+    result = sync_ledger(tmp_path / "ledger.json", key_file=hmac_key)
+
+    assert not result.pushed
+    assert "no password" in result.reason
+
+
+def test_an_unreadable_key_means_no_sync(tmp_path: Path, missing_key: Path) -> None:
+    """No row can be checked or signed, so nothing goes out or comes in."""
+    remote = FakeSyncClient()
+
+    result = sync_ledger(tmp_path / "ledger.json", key_file=missing_key, client=remote)
+
+    assert not result.pushed
+    assert "key is unreadable" in result.reason
+    assert remote.writes == []

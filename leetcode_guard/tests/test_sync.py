@@ -174,9 +174,13 @@ def test_no_token_means_sync_is_simply_off(tmp_path: Path, hmac_key: Path):
 
 
 def test_a_successful_sync_reports_what_it_did(
-    tmp_path: Path, hmac_key: Path, monkeypatch
+    tmp_path: Path, hmac_key: Path, data_dir: Path, monkeypatch
 ):
-    """A successful sync reports the push, the record count and its target."""
+    """A successful sync reports the push, the record count and its target.
+
+    The folder it writes is this PC's own: with the one name "pc" on every
+    PC each wrote over the other's file and read none (the Yoga, 2026-12-23).
+    """
     path = tmp_path / "ledger.json"
     save_ledger(path, ledger_with_credits(2, day=MONDAY, key_file=hmac_key))
     seen = fake_sync_log(monkeypatch)
@@ -185,7 +189,8 @@ def test_a_successful_sync_reports_what_it_did(
 
     assert result.pushed
     assert result.record_count == 2
-    assert seen["target"].device_id == "pc"
+    own_id = (data_dir / ".device_id").read_text(encoding="utf-8").strip()
+    assert seen["target"].device_id == own_id != "pc"
     assert seen["codec"].filename == "ledger.json"
     assert seen["target"].path_prefix == "leetcode-guard-sync/devices-e2e"
     assert seen["revisions"].revs_path == "leetcode-guard-sync/revs-e2e"
@@ -209,7 +214,7 @@ def test_a_github_failure_is_reported_not_raised(
 def test_remote_entries_are_merged_into_the_local_ledger(
     tmp_path: Path, hmac_key: Path, monkeypatch
 ):
-    """Entries only the remote has are saved into the local ledger."""
+    """A row only the remote has is saved here, signed with this PC's key."""
     path = tmp_path / "ledger.json"
     save_ledger(path, ledger_with_credits(1, day=MONDAY, key_file=hmac_key))
     remote_entry = LedgerEntry(
@@ -226,4 +231,6 @@ def test_remote_entries_are_merged_into_the_local_ledger(
     result = sync_ledger(path, key_file=hmac_key, client=FakeSyncClient())
 
     assert result.merged_in == 1
-    assert load_ledger(path, key_file=hmac_key).has("ac:from-phone")
+    taken = load_ledger(path, key_file=hmac_key).entries["ac:from-phone"]
+    assert taken.verified
+    assert taken.device == "phone"

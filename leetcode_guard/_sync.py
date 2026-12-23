@@ -7,12 +7,12 @@ grow, and the balance is derived from whatever survives the merge.
 
 Two safety properties carried over from the ledger itself:
 
-* **A synced credit still has to prove itself.** Records arriving from another
-  device are written into the local ledger, but the integrity table in
-  :mod:`leetcode_guard._balance` decides whether they *count* -- an entry whose
-  HMAC does not verify against this machine's key is stored and refused. The
-  sync repo is a user-writable channel, so without that it would be a way to
-  mint credits by committing JSON.
+* **A row of another PC is signed again here.** Each PC has its own HMAC
+  key, so a foreign signature can not verify; :mod:`leetcode_guard._sync_merge`
+  signs a merged row with this PC's key and pushes only rows that verify
+  here. The trust is in the sealed channel below, as in diet-guard and
+  book-guard. Until 2026-12-23 a foreign row was stored and refused, so a
+  second PC never held the first one's credits.
 * **The backends hold ciphertext only.** The log lives under
   ``leetcode-guard-sync/devices-e2e`` sealed with the shared crdt-sync
   passphrase (:mod:`leetcode_guard._e2e`); a device that cannot unlock skips
@@ -44,14 +44,16 @@ from crdt_sync import (
     RemoteSyncError,
     RevisionTracking,
     SyncTarget,
-    mirror_client_for,
+    load_device_identity,
     open_encrypted_client,
     sync_log,
 )
 
 from leetcode_guard import _e2e
-from leetcode_guard._constants import DEVICE_ID, SYNC_STATE_FILE, SYNC_TOKEN_FILE
-from leetcode_guard._ledger_io import append, load_ledger, save_ledger
+from leetcode_guard._constants import APP_NAME, SYNC_STATE_FILE, SYNC_TOKEN_FILE
+from leetcode_guard._firebase_session import connect as sign_in
+from leetcode_guard._ledger_io import load_ledger, save_ledger
+from leetcode_guard._sync_merge import pushable, take
 from leetcode_guard._sync_records import (
     decode_log,
     encode_log,
@@ -75,32 +77,32 @@ SYNC_TIMEOUT_SECONDS: Final = 15.0
 _FILENAME: Final = "ledger.json"
 
 
-def _remote_client(github: RemoteStore) -> RemoteStore:
-    """Return the backend to sync against.
+def _own_client(token_path: Path | None) -> RemoteStore | None:
+    """The backend of this PC, or ``None`` when it has none: sync is off.
 
-    Firebase when ``~/.config/crdt-sync/`` is set up, with GitHub kept as a
-    mirror so a device that has not moved yet still converges; GitHub alone
-    otherwise. An unconfigured Firebase is a normal state during the cutover,
-    not an error.
+    Firebase when ``~/.config/crdt-sync/`` is set up, signed in with the
+    app's own session (made from a sibling app's when there is none). Until
+    2026-12-23 a GitHub token was asked for first, and the main PC had none:
+    its ledger never left it. A PC with a token and no config still syncs to
+    the GitHub repo. The config file is checked before anything is built, so
+    an unconfigured PC never reaches the network.
 
-    The config file is checked *before* constructing anything, so an
-    unconfigured machine never reaches the network -- otherwise a test suite
-    that blocks real sockets fails here rather than in the code under test.
-
-    Rolling back is deleting this function and passing ``github`` straight
-    through: no data moves either way.
+    Raises:
+        ConfigError: The shared config is unusable.
+        FirebaseAuthError: No session of ours and no sibling's works.
     """
-    if not CONFIG_FILE.is_file():
-        return github
-    try:
-        return mirror_client_for("leetcode_guard", github)
-    except (ConfigError, FirebaseAuthError, RemoteSyncError) as exc:
-        # Warning, not info: this repo's no-silent-failures hook is right to
-        # insist. A Firebase that quietly stops working would leave the app
-        # syncing over the backend being retired, with nothing to say so.
-        # Twice a day, so it cannot become journal spam.
-        _logger.warning("Firebase unavailable, syncing via GitHub only: %s", exc)
-        return github
+    if CONFIG_FILE.is_file():
+        return sign_in(APP_NAME, timeout_seconds=SYNC_TIMEOUT_SECONDS)
+    token = read_sync_token(SYNC_TOKEN_FILE if token_path is None else token_path)
+    if token is None:
+        return None
+    return GitHubSyncClient(
+        SYNC_REPO_OWNER, SYNC_REPO_NAME, token, timeout_seconds=SYNC_TIMEOUT_SECONDS
+    )
+
+
+def _off(reason: str, *, records: int = 0) -> SyncResult:
+    return SyncResult(pushed=False, record_count=records, merged_in=0, reason=reason)
 
 
 @dataclass(frozen=True)
@@ -137,34 +139,35 @@ def sync_ledger(
     Returns:
         A result describing exactly what happened. Never raises.
     """
-    if client is None:
-        token = read_sync_token(SYNC_TOKEN_FILE if token_path is None else token_path)
-        if token is None:
-            return SyncResult(
-                pushed=False,
-                record_count=0,
-                merged_in=0,
-                reason="no sync token configured -- sync is disabled",
-            )
-        client = GitHubSyncClient(
-            SYNC_REPO_OWNER, SYNC_REPO_NAME, token, timeout_seconds=SYNC_TIMEOUT_SECONDS
-        )
-
     ledger = load_ledger(ledger_path, key_file=key_file)
-    local = records_from_ledger(ledger)
+    if not ledger.integrity_ok:
+        # No row can be checked or signed: nothing may go out or come in.
+        return _off("the HMAC key is unreadable -- not syncing")
+    local = records_from_ledger(pushable(ledger))
 
     try:
-        # The OUTERMOST store is wrapped, so GitHub and Firebase alike only
-        # ever receive ciphertext.
+        if client is None:
+            client = _own_client(token_path)
+        if client is None:
+            return _off("no crdt-sync config and no sync token -- sync is disabled")
+        # The store is wrapped, so the backend only ever receives ciphertext.
         store, layout = open_encrypted_client(
-            _remote_client(client),
+            client,
             SYNC_PATH_PREFIX,
             passphrase=_e2e.read_passphrase(),
             params=_e2e.PARAMS,
             state_dir=_e2e.STATE_DIR,
         )
         merged = sync_log(
-            SyncTarget(client=store, device_id=DEVICE_ID, path_prefix=layout.prefix),
+            SyncTarget(
+                client=store,
+                # One folder per PC: with one shared id each PC wrote over
+                # the other's file and read no file but its own.
+                device_id=load_device_identity(
+                    SYNC_STATE_FILE.with_name(".device_id")
+                ).device_id,
+                path_prefix=layout.prefix,
+            ),
             local,
             LogCodec(
                 commit_message="leetcode-guard: update ledger",
@@ -186,22 +189,12 @@ def sync_ledger(
         )
     except E2eLockedError as exc:
         _logger.warning("ledger sync skipped, e2e locked: %s", exc)
-        return SyncResult(
-            pushed=False,
-            record_count=len(local),
-            merged_in=0,
-            reason=f"e2e locked, not syncing: {exc}",
-        )
-    except (GitHubSyncError, RemoteSyncError) as exc:
+        return _off(f"e2e locked, not syncing: {exc}", records=len(local))
+    except (ConfigError, FirebaseAuthError, GitHubSyncError, RemoteSyncError) as exc:
         _logger.warning("ledger sync failed: %s", exc)
-        return SyncResult(
-            pushed=False,
-            record_count=len(local),
-            merged_in=0,
-            reason=f"sync failed: {exc}",
-        )
+        return _off(f"sync failed: {exc}", records=len(local))
 
-    added = append(ledger, entries_from_records(merged))
+    added = take(ledger, entries_from_records(merged), key_file=key_file)
     if added:
         save_ledger(ledger_path, ledger)
         _logger.info("merged %d ledger entries from other devices", added)
@@ -234,6 +227,4 @@ def sync_quietly(
         )
     except Exception:  # pylint: disable=broad-exception-caught
         _logger.exception("ledger sync raised")
-        return SyncResult(
-            pushed=False, record_count=0, merged_in=0, reason="sync raised"
-        )
+        return _off("sync raised")
