@@ -21,6 +21,7 @@ from leetcode_guard._host_stall import (
     stall_total_us,
     watch_stalls,
 )
+from leetcode_guard._vt_switch import TerminalWatch
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -165,7 +166,7 @@ def test_host_froze_needs_half_the_freeze(tmp_path: Path) -> None:
 
 def test_a_freeze_the_lock_caused_is_filed(tmp_path: Path) -> None:
     _, clock, meter, rep, root = rig(tmp_path)
-    watch_stalls(root, rep, meter)
+    watch_stalls(root, rep, meter, TerminalWatch(tmp_path / "none"))
     tick = root.after.call_args.args[1]
     meter.sample()
     clock.now += 0.1
@@ -181,7 +182,7 @@ def test_a_freeze_the_host_memory_caused_is_journalled(
     tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     path, clock, meter, rep, root = rig(tmp_path)
-    watch_stalls(root, rep, meter)
+    watch_stalls(root, rep, meter, TerminalWatch(tmp_path / "none"))
     tick = root.after.call_args.args[1]
     clock.now += 0.1
     tick()
@@ -196,7 +197,7 @@ def test_a_freeze_the_host_memory_caused_is_journalled(
 
 def test_the_watch_ends_with_the_window(tmp_path: Path) -> None:
     _, _, meter, rep, root = rig(tmp_path)
-    watch_stalls(root, rep, meter)
+    watch_stalls(root, rep, meter, TerminalWatch(tmp_path / "none"))
     tick = root.after.call_args.args[1]
     root.after.side_effect = tk.TclError("destroyed")
     tick()  # must not raise

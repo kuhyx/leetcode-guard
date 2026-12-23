@@ -20,7 +20,9 @@ before. The watching thread takes a sample every 100 ms (:meth:`sample`). The
 Tk thread reads the file once, after a freeze over 1 s has already ended. It is
 a cgroup file in memory, never the disk.
 
-The tick is gatelock's ``watch_stalls`` with this judgment added. It has the
+A freeze during a switch of virtual terminals is journalled too (``_vt_switch``).
+
+The tick is gatelock's ``watch_stalls`` with these judgments added. It has the
 same 100 ms tick, the same monotonic lateness and the same ``tk.mainloop`` report.
 """
 
@@ -42,6 +44,8 @@ if TYPE_CHECKING:
     import tkinter as tk
 
     from gatelock.error_report import Reporter
+
+    from leetcode_guard._vt_switch import TerminalWatch
 
 _logger: Final = logging.getLogger(__name__)
 
@@ -179,10 +183,13 @@ def host_froze(meter: StallMeter, since: float, late_ms: int) -> int | None:
     return waited if waited >= late_ms * HOST_SHARE else None
 
 
-def watch_stalls(root: tk.Misc, reporter: Reporter, meter: StallMeter) -> None:
+def watch_stalls(
+    root: tk.Misc, reporter: Reporter, meter: StallMeter, terminals: TerminalWatch
+) -> None:
     """Report each freeze of ``root``'s loop that the lock caused.
 
-    A freeze that the host's memory caused is journalled as a WARNING instead.
+    A freeze that the host's memory or a switch of virtual terminals caused is
+    journalled as a WARNING instead.
     """
     last = [reporter.monotonic()]
 
@@ -192,7 +199,15 @@ def watch_stalls(root: tk.Misc, reporter: Reporter, meter: StallMeter) -> None:
         late = round((now - start) * 1000) - STALL_TICK_MS
         if late > reporter.threshold * 1000:
             waited = host_froze(meter, start, late)
-            if waited is None:
+            switched = terminals.switched(start)
+            if switched is not None:
+                _logger.warning(
+                    "the Tk loop froze %d ms while the PC switched from %s: the "
+                    "X server's wait, not filed as the lock's bug",
+                    late,
+                    switched,
+                )
+            elif waited is None:
                 stamp = int(reporter.clock() * 1000)
                 reporter.slow(OPERATION, late, wait_id=f"stall-{stamp:x}")
             else:

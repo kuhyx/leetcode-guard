@@ -139,7 +139,8 @@ makes kuhy's Xorg re-read the EDID (~1.9 s, the whole server waits), so `_vt_gua
 `xvfb-run -a python3 scripts/verify_vt_reassert_stall.py` (unguarded ~1.9 s late, guarded ~0).
 A freeze the host's memory causes is not filed (c890f31a, 2026-12-20: 9.8 s, host `full` 85 %).
 `_host_stall` journals it when memory wait covers half of it: the larger of the lock's cgroup
-`some` and the host's `full`. Check: `scripts/verify_host_stall.py` (the run line is in its doc).
+`some` and the host's `full`. Nor is one while the PC switched virtual terminals (`_vt_switch`).
+Check: `scripts/verify_host_stall.py` (the run line is in its doc).
 
 **`# noqa` / `# type: ignore` are banned by a pygrep hook**, even in docstrings.
 

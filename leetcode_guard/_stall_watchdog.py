@@ -8,8 +8,9 @@ from a second thread: when the Tk thread has not run its heartbeat for
 :data:`THRESHOLD_S`, it writes one journal WARNING with the Tk thread's current
 stack, ``/proc/pressure/*`` and the load average. A recurrence then names its
 own cause. Nothing here touches Tk from the watching thread. The same thread
-samples the lock's memory-stall total, so a freeze the host's memory caused is
-kept off the board (``_host_stall``).
+samples the lock's memory-stall total and the active virtual terminal, so a
+freeze the host's memory or a terminal switch caused is kept off the board
+(``_host_stall``, ``_vt_switch``).
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ import time
 from typing import TYPE_CHECKING, Final
 
 from leetcode_guard._host_stall import lock_and_host, watch_stalls
+from leetcode_guard._vt_switch import TerminalWatch
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -74,6 +76,7 @@ class StallWatchdog:
         report: Callable[[str], None] | None = None,
         proc: Path = Path("/proc"),
         meter: StallMeter | None = None,
+        terminals: TerminalWatch | None = None,
     ) -> None:
         """Watch ``root``; call :meth:`start` from the Tk thread."""
         self._root = root
@@ -81,6 +84,7 @@ class StallWatchdog:
         self._report = report if report is not None else self._log
         self._proc = proc
         self._meter = meter
+        self._terminals = terminals
         self._beat = clock()
         self._reported_for = -1.0
         self._stop = threading.Event()
@@ -114,6 +118,8 @@ class StallWatchdog:
         while not self._stop.wait(THRESHOLD_S / 5):
             if self._meter is not None:
                 self._meter.sample()
+            if self._terminals is not None:
+                self._terminals.sample()
             self.check()
 
     def check(self) -> bool:
@@ -137,14 +143,15 @@ def watching(root: tk.Misc, reporter: Reporter | None) -> Iterator[None]:
     """Both stall watches for the lifetime of the Tk loop.
 
     The tick reports the freeze to the board once it is over, unless the
-    host's memory caused it (only with a ``reporter``, which the CLI installs).
+    host's memory or a terminal switch caused it (only with a ``reporter``, which the CLI installs).
     The watchdog writes its stack and the system pressure to the journal while
-    it lasts, and samples the memory-stall total the tick judges by.
+    it lasts, and samples what the tick judges by.
     """
     meter = lock_and_host()
+    terminals = TerminalWatch()
     if reporter is not None:
-        watch_stalls(root, reporter, meter)
-    dog = StallWatchdog(root, meter=meter)
+        watch_stalls(root, reporter, meter, terminals)
+    dog = StallWatchdog(root, meter=meter, terminals=terminals)
     dog.start()
     try:
         yield

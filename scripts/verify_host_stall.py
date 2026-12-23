@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Krzysztof Rudnicki
-r"""Freeze a real Tk loop two ways; only the lock's own freeze reaches the spool.
+r"""Freeze a real Tk loop three ways; only the lock's own freeze reaches the spool.
 
 c890f31a (2026-12-20, 9.8 s): the host ran out of memory and the lock's Tk
 thread waited on page reclaim. Run in a memory-capped scope under Xvfb::
@@ -15,8 +15,9 @@ to sleep (``__mem_cgroup_handle_over_high``, no swap to escape to). The
 throttle has no end of its own (a run sat in it for 2 minutes), so a ``sh``
 started before the hog lifts the scope's ``memory.high`` after ``FREEZE_S``,
 which ends it. A thread cannot: the throttled Tk thread holds the GIL. Freeze 2
-spins the CPU for 2 s. Exits 0 when the memory freeze lasted >= 1 s and the
-spool holds the CPU freeze only.
+spins the CPU for 2 s. Freeze 3 does the same while the PC switches from tty7
+to tty1 (a stand-in for the kernel's file; 2026-12-23, 32.7 s). Exits 0 when the
+memory freeze lasted >= 1 s and the spool holds freeze 2 only.
 
 The process pins itself to one CPU. PSI weighs each CPU's stall by how busy
 that CPU was, so a task that migrates while it is throttled is undercounted in
@@ -39,6 +40,7 @@ import tkinter as tk
 
 from gatelock.error_report import Reporter
 
+from leetcode_guard import _vt_switch
 from leetcode_guard._host_stall import own_pressure_file
 from leetcode_guard._stall_watchdog import watching
 
@@ -75,10 +77,13 @@ def ring_chunks(cg: Path) -> int:
 
 
 def main() -> int:
-    """Run both freezes and judge the spool."""
+    """Run the three freezes and judge the spool."""
     os.sched_setaffinity(0, {min(os.sched_getaffinity(0))})
     spool = Path(tempfile.mkdtemp()) / "spool"
     rep = Reporter(app="leetcode-guard", repo="r", spool=spool)
+    active = spool.parent / "active"
+    active.write_text("tty7\n", encoding="ascii")
+    _vt_switch.ACTIVE_VT = active
     root = tk.Tk()
     cg = scope()
     hog: deque[bytearray] = deque(maxlen=ring_chunks(cg))
@@ -107,10 +112,15 @@ def main() -> int:
             pass
         say(f"cpu freeze {CPU_S} s")
 
+    def switch_freeze() -> None:
+        active.write_text("tty1\n", encoding="ascii")
+        cpu_freeze()
+
     with watching(root, rep):
         root.after(500, memory_freeze)
         root.after(500 + 3000, cpu_freeze)
-        root.after(500 + 6000, root.destroy)
+        root.after(500 + 6000, switch_freeze)
+        root.after(500 + 9000, root.destroy)
         root.mainloop()
     file = spool / "leetcode-guard.jsonl"
     lines = file.read_text().splitlines() if file.exists() else []
