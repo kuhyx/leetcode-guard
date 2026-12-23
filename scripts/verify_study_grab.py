@@ -163,13 +163,20 @@ def _check(results: list[bool], label: str, *, ok: bool) -> None:
 
 
 def _fake_tutor(workdir: Path) -> Path:
-    """A ``tutor`` first on PATH and a scratch HOME: the real one never runs."""
+    """A ``tutor`` first on PATH and a scratch HOME: the real one never runs.
+
+    The lock registry is scratch too: a real diet_guard gate outranks this lock,
+    which then rightly never takes its grab back (2026-12-23, 2 checks failed).
+    """
     bin_dir = workdir / "bin"
     bin_dir.mkdir()
     args = workdir / "tutor-args"
     (bin_dir / "tutor").write_text(f'#!/bin/sh\nprintf "%s\\n" "$@" > "{args}"\n')
     (bin_dir / "tutor").chmod(0o700)
     os.environ["HOME"] = str(workdir)
+    run = workdir / "run"
+    run.mkdir(mode=0o700)
+    os.environ["GATELOCK_RUNTIME_DIR"] = str(run)
     os.environ["PATH"] = f"{bin_dir}{os.pathsep}{os.environ['PATH']}"
     return args
 
