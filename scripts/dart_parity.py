@@ -3,7 +3,7 @@
 
 ``app/test/guard/golden/<module>.json`` holds inputs and Python's answers; the
 Dart test of the same module must give the same ones. Run it again after a
-change to a ported Python module. It runs ``dart_parity_study.py`` too.
+change to a ported Python module. It runs the other ``dart_parity_*.py`` too.
 """
 
 from __future__ import annotations
@@ -178,7 +178,6 @@ def gate() -> list[dict[str, object]]:
 def entries() -> list[dict[str, object]]:
     """One entry of every kind, as its Python maker signs it."""
     solve = AcSubmission("77", "Two Sum", "two-sum", 1766570400, "dart")
-    level = {"now": NOW, "source": "statement"}
     with tempfile.TemporaryDirectory() as folder:
         key = Path(folder) / "key"
         key.write_bytes(b"secret")
@@ -189,7 +188,9 @@ def entries() -> list[dict[str, object]]:
             charge_entry(START, now=NOW, source="escape", key_file=key),
             charge_entry(START, now=NOW, key_file=key, surcharge=1),
             progress_entry(for_day=START, done=1, target=3, now=NOW, key_file=key),
-            difficulty_row("two-sum", "Easy", key_file=key, **level),
+            difficulty_row(
+                "two-sum", "Easy", now=NOW, source="statement", key_file=key
+            ),
         ]
     return [to_json(entry) for entry in made]
 
@@ -320,13 +321,13 @@ def off_days() -> list[dict[str, object]]:
         _project("Past", "2026-12-03", "2026-12-06", history=[{"until": "x"}]),
         _project("Past", "2026-12-03", "2026-12-06", history=["2026-12-04"]),
     ]
-    cases = [
+    cases: list[dict[str, object]] = [
         good,
         {},
         {"free": free_days | late, "sick": [], "focus": {"projects": {}}},
         {"focus": {}},
-        *({"focus": {"projects": [projects[0], row]}} for row in bad_projects),
     ]
+    cases += [{"focus": {"projects": [projects[0], row]}} for row in bad_projects]
     return [_off_answers(case) for case in cases]
 
 
@@ -370,9 +371,16 @@ def main() -> int:
 
 
 def study() -> int:
-    """Do the same for the study rules, which have a script of their own."""
-    script = Path(__file__).with_name("dart_parity_study.py")
-    return subprocess.run([sys.executable, str(script), *sys.argv[1:]]).returncode
+    """Do the same for the study rules, which have scripts of their own."""
+    names = ["dart_parity_study.py", "dart_parity_theory.py"]
+    if "--live" in sys.argv[1:]:
+        names = ["dart_parity_live.py"]
+    codes = []
+    for name in names:
+        script = Path(__file__).with_name(name)
+        ran = subprocess.run([sys.executable, str(script)], check=False)
+        codes.append(ran.returncode)
+    return max(codes)
 
 
 if __name__ == "__main__":

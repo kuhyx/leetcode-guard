@@ -14,8 +14,10 @@ from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
 import random
+import shutil
 import sys
 import tempfile
+from typing import Any, TYPE_CHECKING
 from unittest import mock
 
 from gatelock.log_integrity import compute_entry_hmac
@@ -28,14 +30,18 @@ from leetcode_guard import (
 )
 from leetcode_guard._ledger import LedgerEntry, sign, to_json
 from leetcode_guard._ledger_io import load_ledger
-from leetcode_guard._phase import PhaseState
 from leetcode_guard._phase_inputs import gather_phase
+
+if TYPE_CHECKING:
+    from leetcode_guard._phase import PhaseState
 
 GOLDEN = Path(__file__).resolve().parents[1] / "app/test/guard/golden"
 TODAY = date(2026, 12, 24)
 NOW = datetime(2026, 12, 24, 12, 30, 1, 250, tzinfo=timezone(timedelta(hours=1)))
 SUBJECT = "algorithms"
-UNITS = {
+PIECE = 14_900
+"""The most bytes in one numbered golden file."""
+UNITS: dict[str, list[dict[str, Any]]] = {
     "units": [
         {
             "id": "arrays",
@@ -286,6 +292,23 @@ def phase() -> list[dict[str, object]]:
         with tempfile.TemporaryDirectory() as folder:
             cases.append(_phase_case(rng, Path(folder)))
     return cases
+
+
+def write_golden(name: str, rows: list[dict[str, object]]) -> None:
+    """Write ``rows`` in order as numbered files that can each be read whole."""
+    folder = GOLDEN / name
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True)
+    pieces: list[list[str]] = [[]]
+    for row in rows:
+        text = json.dumps(row)
+        used = sum(len(other) + 2 for other in pieces[-1])
+        if pieces[-1] and used + len(text) + 3 > PIECE:
+            pieces.append([])
+        pieces[-1].append(text)
+    for number, piece in enumerate(pieces):
+        text = "[" + ",\n".join(piece) + "]\n"
+        (folder / f"{number:03}.json").write_text(text, encoding="utf-8")
 
 
 def main() -> int:
