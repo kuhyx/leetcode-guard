@@ -15,13 +15,13 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         // A new engine shows no problem page, so nothing may be held: this ends
         // a hold whose page died with the old one.
-        release()
+        endHold()
         // screen_hold.dart
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.kuhy.leetcode_guard/hold")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "hold" -> result.success(hold())
-                    "release" -> result.success(release())
+                    "hold" -> result.success(startHold())
+                    "release" -> result.success(endHold())
                     else -> result.notImplemented()
                 }
             }
@@ -49,7 +49,7 @@ class MainActivity : FlutterActivity() {
      * list would merely be "pinned", which two buttons undo: that is not a hold,
      * so it is not even tried.
      */
-    private fun hold(): Boolean {
+    private fun startHold(): Boolean {
         if (isHeld()) return true
         if (!getSystemService(DevicePolicyManager::class.java).isLockTaskPermitted(packageName)) return false
         try {
@@ -61,7 +61,7 @@ class MainActivity : FlutterActivity() {
         return isHeld()
     }
 
-    private fun release(): Boolean {
+    private fun endHold(): Boolean {
         if (!isHeld()) return true
         try {
             stopLockTask()
