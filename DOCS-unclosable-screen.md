@@ -105,6 +105,15 @@ You start a LeetCode task in the phone app. Only then can the app hold the phone
 The app `focus-owner` says which apps may hold the phone (`lock_task_packages`).
 The app can not hold the phone without that list. The list has the phone calls and the clock too.
 
+Android hides each note while an app holds the phone.
+A call or the clock rang, and you saw no button for it. Now each one shows its own screen:
+
+- The app `com.kuhy.phone` shows you the call at once.
+- The app hears the clock ring, and it brings the clock up. Then you can stop the sound.
+
+You must not use `LOCK_TASK_FEATURE_NOTIFICATIONS` for this. Android wants the home button with it.
+We ran a test on Android 16. The home button then took us out of the task.
+
 ## Limits
 
 - After a restart of the lock, study mode goes on without the hold. The time away still counts (`DOCS-study-leash.md`).

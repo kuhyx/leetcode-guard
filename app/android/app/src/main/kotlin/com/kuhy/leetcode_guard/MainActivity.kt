@@ -4,24 +4,64 @@ import android.app.ActivityManager
 import android.app.admin.DevicePolicyManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.media.AudioPlaybackConfiguration
 import android.net.Uri
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.AlarmClock
 import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private val main = Handler(Looper.getMainLooper())
+
+    /**
+     * A held screen shows no notifications, and an alarm shows itself as one
+     * while the phone is in use: it would ring with no way to stop it. So when
+     * an alarm sounds, the clock comes up; focus-owner lists it.
+     */
+    private val alarms = object : AudioManager.AudioPlaybackCallback() {
+        private var sounding = false
+
+        override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) {
+            val before = sounding
+            sounding = configs.any { it.audioAttributes.usage == AudioAttributes.USAGE_ALARM }
+            if (before || !sounding || !isHeld()) return
+            try {
+                startActivity(Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: RuntimeException) {
+                // No clock app, or one that is not listed.
+                Log.w("LeetGuard", "the clock did not open", e)
+            }
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        getSystemService(AudioManager::class.java).registerAudioPlaybackCallback(alarms, main)
+    }
+
+    override fun onDestroy() {
+        getSystemService(AudioManager::class.java).unregisterAudioPlaybackCallback(alarms)
+        super.onDestroy()
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         // A new engine shows no problem page, so nothing may be held: this ends
         // a hold whose page died with the old one.
-        endHold()
+        endHold {}
         // screen_hold.dart
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.kuhy.leetcode_guard/hold")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
-                    "hold" -> result.success(startHold())
-                    "release" -> result.success(endHold())
+                    "hold" -> startHold(result::success)
+                    "release" -> endHold(result::success)
                     else -> result.notImplemented()
                 }
             }
@@ -45,34 +85,52 @@ class MainActivity : FlutterActivity() {
     }
 
     /**
-     * True only when the phone is really held. An app that focus-owner does not
-     * list would merely be "pinned", which two buttons undo: that is not a hold,
-     * so it is not even tried.
+     * Tells [done] whether the phone is really held. An app that focus-owner
+     * does not list would merely be "pinned", which two buttons undo: that is
+     * not a hold, so it is not even tried.
      */
-    private fun startHold(): Boolean {
-        if (isHeld()) return true
-        if (!getSystemService(DevicePolicyManager::class.java).isLockTaskPermitted(packageName)) return false
+    private fun startHold(done: (Boolean) -> Unit) {
+        if (isHeld()) return done(true)
+        if (!getSystemService(DevicePolicyManager::class.java).isLockTaskPermitted(packageName)) return done(false)
         try {
             startLockTask()
         } catch (e: RuntimeException) {
             // Not in front right now; the next check asks again.
             Log.w("LeetGuard", "startLockTask refused", e)
+            return done(false)
         }
-        return isHeld()
+        settle(true, SETTLE_TRIES, done)
     }
 
-    private fun endHold(): Boolean {
-        if (!isHeld()) return true
+    private fun endHold(done: (Boolean) -> Unit) {
+        if (!isHeld()) return done(true)
         try {
             stopLockTask()
         } catch (e: RuntimeException) {
             // Another app started this hold, so only that app may end it.
             Log.w("LeetGuard", "stopLockTask refused", e)
+            return done(false)
         }
-        return !isHeld()
+        settle(false, SETTLE_TRIES, done)
+    }
+
+    /**
+     * Android starts and ends a hold a moment after the call returns. Asked
+     * right away it says "not held", and Back then left a page that was about
+     * to be held.
+     */
+    private fun settle(held: Boolean, tries: Int, done: (Boolean) -> Unit) {
+        if (isHeld() == held || tries == 0) return done(isHeld() == held)
+        main.postDelayed({ settle(held, tries - 1, done) }, SETTLE_MS)
     }
 
     private fun isHeld(): Boolean =
         getSystemService(ActivityManager::class.java).lockTaskModeState ==
             ActivityManager.LOCK_TASK_MODE_LOCKED
+
+    private companion object {
+        /** Two seconds for Android to start or end a hold. */
+        const val SETTLE_TRIES = 40
+        const val SETTLE_MS = 50L
+    }
 }
