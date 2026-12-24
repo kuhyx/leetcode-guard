@@ -22,7 +22,7 @@ import time
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
-from Xlib import X
+from Xlib import X, error
 from Xlib import display as xdisplay
 
 from leetcode_guard import _glyphs as g, _lock_learn, _lock_open
@@ -83,9 +83,14 @@ def _topmost(guard: LeetcodeGuard) -> str:
             ours = parent
         there = []
         for window in root.query_tree().children:  # bottom to top
-            box = window.get_geometry()
+            try:
+                box = window.get_geometry()
+                shown = window.get_attributes().map_state == X.IsViewable
+            except (error.BadDrawable, error.BadWindow) as gone:
+                logging.warning("closed since the list was made: %s", gone)
+                continue
             if (
-                window.get_attributes().map_state == X.IsViewable
+                shown
                 and box.x <= x < box.x + box.width
                 and box.y <= y < box.y + box.height
             ):
