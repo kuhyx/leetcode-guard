@@ -146,33 +146,26 @@ class _ClusterProblemTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final link = this.link;
     final slug = problem.slug;
-    final tile = InkWell(
+    final tile = ListTile(
       key: Key('problem-${problem.slug}'),
-      borderRadius: BorderRadius.circular(AppRadius.sm),
+      contentPadding: EdgeInsets.zero,
       onTap: target == null ? null : () => openUrl(target),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                problem.title ?? show(problem.slug),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: target == null ? null : scheme.primary),
-              ),
-            ),
-            if (problem.number case final int number)
-              Text(
-                '#$number',
-                style: TextStyle(color: scheme.onSurfaceVariant),
-              ),
-            if (target != null) ...[
-              const SizedBox(width: AppSpacing.sm),
-              Icon(Icons.open_in_new, size: 20, color: scheme.onSurfaceVariant),
-            ],
+      title: Text(
+        problem.title ?? show(problem.slug),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(color: target == null ? null : scheme.primary),
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (problem.number case final int number)
+            Text('#$number', style: TextStyle(color: scheme.onSurfaceVariant)),
+          if (target != null) ...[
+            const SizedBox(width: AppSpacing.sm),
+            Icon(Icons.open_in_new, size: 20, color: scheme.onSurfaceVariant),
           ],
-        ),
+        ],
       ),
     );
     if (link == null || slug == null) return tile;

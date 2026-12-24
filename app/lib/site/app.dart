@@ -38,7 +38,8 @@ class SiteGuardApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'LeetGuard',
     debugShowCheckedModeBanner: false,
-    theme: buildDarkTheme(),
+    theme: buildLightTheme(),
+    darkTheme: buildDarkTheme(),
     home: _Shell(store, controller),
   );
 }
@@ -91,15 +92,20 @@ class _ShellState extends State<_Shell> {
         icon: Icon(Icons.delete_forever, size: 48, semanticLabel: question),
         actionsAlignment: MainAxisAlignment.spaceEvenly,
         actions: [
-          IconButton(
-            tooltip: 'Cancel',
-            icon: const Icon(Icons.close),
-            onPressed: () => Navigator.of(context).pop(false),
+          Tooltip(
+            message: 'Cancel',
+            child: TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Icon(Icons.close, semanticLabel: 'Cancel'),
+            ),
           ),
-          IconButton.filled(
-            tooltip: 'Replace',
-            icon: const Icon(Icons.check),
-            onPressed: () => Navigator.of(context).pop(true),
+          Tooltip(
+            message: 'Replace',
+            child: FilledButton(
+              style: AppButton.filled(AppButtonTone.danger),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Icon(Icons.check, semanticLabel: 'Replace'),
+            ),
           ),
         ],
       ),

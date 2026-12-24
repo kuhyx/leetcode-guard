@@ -128,7 +128,7 @@ class _CardState extends State<PostmortemProgressCard> {
         semanticLabel: p.state?.name ?? kUnknown,
       ),
       children: [
-        InkWell(
+        AppCard(
           key: const Key('pm-progress-tap'),
           onTap: () => setState(() => _open = !_open),
           child: Column(
@@ -241,23 +241,29 @@ class _Times extends StatelessWidget {
     final over = running && eta != null && now.isAfter(eta)
         ? now.difference(eta)
         : null;
-    return Row(
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: AppSpacing.sm,
       children: [
-        Text(
-          start == null
-              ? '$kElapsed $kUnknown'
-              : '$kElapsed ${clockOf(end.difference(start))}',
-          key: const Key('pm-progress-elapsed'),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              start == null
+                  ? '$kElapsed $kUnknown'
+                  : '$kElapsed ${clockOf(end.difference(start))}',
+              key: const Key('pm-progress-elapsed'),
+            ),
+            if (over != null) ...[
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                '+${clockOf(over)}',
+                key: const Key('pm-progress-over'),
+                style: const TextStyle(color: AppPalette.warning),
+              ),
+            ],
+          ],
         ),
-        if (over != null) ...[
-          const SizedBox(width: AppSpacing.sm),
-          Text(
-            '+${clockOf(over)}',
-            key: const Key('pm-progress-over'),
-            style: const TextStyle(color: AppPalette.warning),
-          ),
-        ],
-        const Spacer(),
         Text(
           asOf(running ? eta : p.finishedAt),
           key: const Key('pm-progress-eta'),

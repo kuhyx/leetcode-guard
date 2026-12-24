@@ -22,8 +22,7 @@ abstract interface class Iconic {
   Widget get cardIcon;
 }
 
-/// One titled group of rows on a raised surface. No shadow: this is a dark
-/// UI, where depth comes from the lighter surface alone.
+/// One titled group of rows on a card.
 class SectionCard extends StatelessWidget implements Titled {
   /// Creates a section titled [title] holding [children].
   const new({
@@ -51,14 +50,8 @@ class SectionCard extends StatelessWidget implements Titled {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
+    return AppCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

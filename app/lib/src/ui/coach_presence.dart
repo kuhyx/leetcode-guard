@@ -99,17 +99,20 @@ class PresenceBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final lines = presenceLines(context, controller);
     if (lines.isEmpty) return const SizedBox.shrink();
-    return Container(
+    return DecoratedBox(
       key: const Key('presence-banner'),
-      width: double.infinity,
-      color: Theme.of(context).colorScheme.surfaceContainerHigh,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: lines,
+      // AppBanner's fill: AppBanner itself needs words.
+      decoration: AppPillTone.neutral.decoration(Theme.of(context).colorScheme),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: lines,
+        ),
       ),
     );
   }

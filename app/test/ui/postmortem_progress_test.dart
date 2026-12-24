@@ -212,6 +212,8 @@ void main() {
       'state': 'done',
       'finished_at': kStart,
     });
+    await tester.pump(); // the theme's own fade starts here
+    await tester.pump(const Duration(seconds: 1)); // and ends here
     expect(tester.binding.transientCallbackCount, 0);
     await tester.pump(const Duration(seconds: 5)); // no pending timer left
   });

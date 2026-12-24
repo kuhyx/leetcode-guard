@@ -129,13 +129,9 @@ class _CommandBox extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => AppCard(
     key: const Key('command-box'),
     padding: const EdgeInsets.only(left: AppSpacing.md),
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surfaceContainerLowest,
-      borderRadius: BorderRadius.circular(AppRadius.sm),
-    ),
     child: Row(
       children: [
         const Icon(Icons.terminal, semanticLabel: 'First session'),

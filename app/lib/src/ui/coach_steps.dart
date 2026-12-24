@@ -103,26 +103,19 @@ class _StepHeader extends StatelessWidget {
     };
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: Material(
-        color: selected ? scheme.surfaceContainerHigh : Colors.transparent,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: InkWell(
-          key: Key('step-$n'),
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          onTap: locked ? null : () => onSelect(n),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            // Number + step glyph name the step; the status glyph and its
-            // hue say where it stands (the old words are spoken only).
-            child: Row(
-              children: [
-                Icon(icon, color: color, semanticLabel: status.name),
-                const SizedBox(width: AppSpacing.md),
-                StepMark(n, color: locked ? scheme.onSurfaceVariant : null),
-                const Spacer(),
-              ],
-            ),
-          ),
+      child: AppCard(
+        key: Key('step-$n'),
+        selected: selected,
+        onTap: locked ? null : () => onSelect(n),
+        // Number + step glyph name the step; the status glyph and its
+        // hue say where it stands (the old words are spoken only).
+        child: Row(
+          children: [
+            Icon(icon, color: color, semanticLabel: status.name),
+            const SizedBox(width: AppSpacing.md),
+            StepMark(n, color: locked ? scheme.onSurfaceVariant : null),
+            const Spacer(),
+          ],
         ),
       ),
     );

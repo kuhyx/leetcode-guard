@@ -68,46 +68,29 @@ class _SuggestionTile extends StatelessWidget {
     final muted = scheme.onSurfaceVariant;
     final (bars, barColor) = difficultyGlyph(context, item.difficulty);
     final spoken = '${show(item.difficulty)}, ${percent(item.acRate)} accepted';
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppRadius.sm),
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
       onTap: target == null ? null : () => openUrl(target),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      title: Text(
+        show(item.title),
+        style: TextStyle(color: target == null ? null : scheme.primary),
+      ),
+      subtitle: Semantics(
+        label: spoken,
+        excludeSemantics: true,
         child: Row(
+          key: const Key('suggestion-meta'),
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    show(item.title),
-                    style: TextStyle(
-                      color: target == null ? null : scheme.primary,
-                    ),
-                  ),
-                  Semantics(
-                    label: spoken,
-                    excludeSemantics: true,
-                    child: Row(
-                      key: const Key('suggestion-meta'),
-                      children: [
-                        Icon(bars, size: 20, color: barColor ?? muted),
-                        const SizedBox(width: AppSpacing.md),
-                        Icon(Icons.check, size: 16, color: muted),
-                        Text(
-                          percent(item.acRate),
-                          style: TextStyle(color: muted),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (target != null) Icon(Icons.open_in_new, size: 20, color: muted),
+            Icon(bars, size: 20, color: barColor ?? muted),
+            const SizedBox(width: AppSpacing.md),
+            Icon(Icons.check, size: 16, color: muted),
+            Text(percent(item.acRate), style: TextStyle(color: muted)),
           ],
         ),
       ),
+      trailing: target == null
+          ? null
+          : Icon(Icons.open_in_new, size: 20, color: muted),
     );
   }
 }

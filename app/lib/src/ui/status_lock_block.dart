@@ -44,47 +44,47 @@ class StatusLockBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final learn = tutorUri(lock.learnRoute);
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
+    return ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * kLockMaxHeightShare,
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  Icons.lock,
-                  color: statusColors(context).danger,
-                  semanticLabel: 'Locked',
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    lock.unit ?? '',
-                    style: Theme.of(context).textTheme.titleMedium,
+      child: AppCard(
+        margin: const EdgeInsets.only(bottom: AppSpacing.md),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.lock,
+                    color: statusColors(context).danger,
+                    semanticLabel: 'Locked',
                   ),
-                ),
-                if (learn != null)
-                  _LearnButton(
-                    key: kLockLearnKey,
-                    target: learn,
-                    openUrl: openUrl,
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Text(
+                      lock.unit ?? '',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                   ),
-              ],
-            ),
-            for (final (i, row) in (lock.rows ?? const <LockRow>[]).indexed)
-              _LockRowTile(key: Key('lock-row-$i'), row: row, openUrl: openUrl),
-          ],
+                  if (learn != null)
+                    _LearnButton(
+                      key: kLockLearnKey,
+                      target: learn,
+                      openUrl: openUrl,
+                    ),
+                ],
+              ),
+              for (final (i, row) in (lock.rows ?? const <LockRow>[]).indexed)
+                _LockRowTile(
+                  key: Key('lock-row-$i'),
+                  row: row,
+                  openUrl: openUrl,
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -124,11 +124,7 @@ class _LearnButtonState extends State<_LearnButton> with _OpensLinks {
   Widget build(BuildContext context) => IconButton(
     icon: failed
         ? _failedMark(context)
-        : Icon(
-            Icons.school,
-            color: Theme.of(context).colorScheme.primary,
-            semanticLabel: 'Tutor',
-          ),
+        : const Icon(Icons.school, semanticLabel: 'Tutor'),
     onPressed: () => open(widget.openUrl, widget.target),
   );
 }
@@ -158,48 +154,45 @@ class _LockRowTileState extends State<_LockRowTile> with _OpensLinks {
     final target = _target;
     final scheme = Theme.of(context).colorScheme;
     final muted = scheme.onSurfaceVariant;
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppRadius.sm),
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
       onTap: target == null ? null : () => open(widget.openUrl, target),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-        child: Row(
-          children: [
-            ...switch (row) {
-              LockProblem(:final title, :final difficulty) => [
-                SizedBox(
-                  width: AppSpacing.md * 4,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: DifficultyMark(difficulty ?? ''),
+      title: Row(
+        children: [
+          ...switch (row) {
+            LockProblem(:final title, :final difficulty) => [
+              SizedBox(
+                width: AppSpacing.md * 4,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: DifficultyMark(difficulty ?? ''),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  show(title),
+                  style: TextStyle(
+                    color: target == null ? null : scheme.primary,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    show(title),
-                    style: TextStyle(
-                      color: target == null ? null : scheme.primary,
-                    ),
-                  ),
-                ),
-              ],
-              LockReview(:final count) => [
-                GlyphCount(
-                  Icons.refresh,
-                  show(count),
-                  semanticLabel: 'Cards due',
-                  color: scheme.primary,
-                ),
-                const Spacer(),
-              ],
-            },
-            if (target != null && failed)
-              _failedMark(context)
-            else if (target != null)
-              Icon(Icons.open_in_new, size: 20, color: muted),
-          ],
-        ),
+              ),
+            ],
+            LockReview(:final count) => [
+              GlyphCount(
+                Icons.refresh,
+                show(count),
+                semanticLabel: 'Cards due',
+                color: scheme.primary,
+              ),
+              const Spacer(),
+            ],
+          },
+          if (target != null && failed)
+            _failedMark(context)
+          else if (target != null)
+            Icon(Icons.open_in_new, size: 20, color: muted),
+        ],
       ),
     );
   }

@@ -64,39 +64,34 @@ class MessageBubble extends StatelessWidget {
     final canRun = c.canAct && c.sid != null && (c.state?.codeOpen ?? false);
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: AppSpacing.md),
-        padding: const EdgeInsets.all(AppSpacing.md),
+      child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 600),
-        decoration: BoxDecoration(
-          color: mine
-              ? scheme.surfaceContainerHighest
-              : scheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              roleIcon(m),
-              size: 18,
-              color: scheme.onSurfaceVariant,
-              semanticLabel: roleLabel(m),
-            ),
-            if (!_isRequestWord(m)) ...[
-              const SizedBox(height: AppSpacing.xs),
-              SelectableText(m.text, style: code ? monoStyle(context) : null),
-            ],
-            if (runnable(m)) ...[
-              const SizedBox(height: AppSpacing.sm),
-              TextButton.icon(
-                key: Key('run-${m.key}'),
-                onPressed: canRun ? () => c.runCode(m.text) : null,
-                icon: const Icon(Icons.play_arrow, semanticLabel: 'Run code'),
-                label: const Icon(Icons.code),
+        child: AppCard(
+          margin: const EdgeInsets.only(bottom: AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                roleIcon(m),
+                size: 18,
+                color: scheme.onSurfaceVariant,
+                semanticLabel: roleLabel(m),
               ),
+              if (!_isRequestWord(m)) ...[
+                const SizedBox(height: AppSpacing.xs),
+                SelectableText(m.text, style: code ? monoStyle(context) : null),
+              ],
+              if (runnable(m)) ...[
+                const SizedBox(height: AppSpacing.sm),
+                TextButton.icon(
+                  key: Key('run-${m.key}'),
+                  onPressed: canRun ? () => c.runCode(m.text) : null,
+                  icon: const Icon(Icons.play_arrow, semanticLabel: 'Run code'),
+                  label: const Icon(Icons.code),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -138,8 +133,7 @@ class SystemNote extends StatelessWidget {
   }
 }
 
-/// kuhy's message on its way to the relay: his glyph and a send glyph in
-/// an outlined (not yet filled) bubble.
+/// kuhy's message on its way to the relay: his glyph and a send glyph.
 class PendingBubble extends StatelessWidget {
   /// Creates the bubble for [text].
   const new(this.text, {super.key});
@@ -152,33 +146,30 @@ class PendingBubble extends StatelessWidget {
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return Align(
       alignment: Alignment.centerRight,
-      child: Container(
-        key: const Key('pending-bubble'),
-        margin: const EdgeInsets.only(bottom: AppSpacing.md),
-        padding: const EdgeInsets.all(AppSpacing.md),
+      child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 600),
-        decoration: BoxDecoration(
-          border: Border.all(color: Theme.of(context).colorScheme.outline),
-          borderRadius: BorderRadius.circular(AppRadius.md),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Semantics(
-              label: kSendingLabel,
-              child: ExcludeSemantics(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.person, size: 18, color: muted),
-                    Icon(Icons.schedule_send, size: 18, color: muted),
-                  ],
+        child: AppCard(
+          key: const Key('pending-bubble'),
+          margin: const EdgeInsets.only(bottom: AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                label: kSendingLabel,
+                child: ExcludeSemantics(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.person, size: 18, color: muted),
+                      Icon(Icons.schedule_send, size: 18, color: muted),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(text),
-          ],
+              const SizedBox(height: AppSpacing.xs),
+              Text(text),
+            ],
+          ),
         ),
       ),
     );

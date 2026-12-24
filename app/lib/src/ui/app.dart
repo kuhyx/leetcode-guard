@@ -77,7 +77,8 @@ class LeetGuardApp extends StatelessWidget {
     // The app's proper noun, for the OS task switcher only (settled).
     title: 'LeetGuard',
     debugShowCheckedModeBanner: false,
-    theme: buildDarkTheme(),
+    theme: buildLightTheme(),
+    darkTheme: buildDarkTheme(),
     navigatorObservers: [
       if (errors case final errors?) AppErrorsRouteObserver(errors),
     ],

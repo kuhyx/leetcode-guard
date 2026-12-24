@@ -13,8 +13,8 @@ int _columns(WidgetTester tester) => {
     tester.getTopLeft(find.byWidget(e.widget)).dx.round(),
 }.length;
 
-Future<void> _tab(WidgetTester tester, String name) async {
-  await tester.tap(find.text(name));
+Future<void> _tab(WidgetTester tester, IconData icon) async {
+  await tester.tap(find.byIcon(icon).first);
   await tester.pumpAndSettle();
 }
 
@@ -39,9 +39,9 @@ void main() {
     ) async {
       await pumpApp(tester, size: Size(width, 2000));
       expect(_columns(tester), columns, reason: 'Status');
-      await _tab(tester, 'Coach');
+      await _tab(tester, kCoachTab);
       expect(_columns(tester), columns, reason: 'Coach');
-      await _tab(tester, 'Profile');
+      await _tab(tester, kProfileTab);
       expect(_columns(tester), columns, reason: 'Profile');
     });
   }
@@ -64,7 +64,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, size: const Size(1920, 2000));
-    await _tab(tester, 'Profile');
+    await _tab(tester, kProfileTab);
     final heatmapCard = find.ancestor(
       of: find.byType(Heatmap),
       matching: find.byType(SectionCard),

@@ -1,8 +1,9 @@
 /// The coach's word-free confirmation and snack bar (textgate). The
 /// design system's `confirmDestructive` and `showToast` paint their labels,
-/// so the coach screens use these instead.
+/// so the coach screens use a wordless dialog and `showMark`.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,17 +37,17 @@ Future<bool> confirmAction(
           ),
           actionsAlignment: MainAxisAlignment.spaceBetween,
           actions: [
-            IconButton(
+            TextButton(
               key: cancelKey,
               autofocus: true,
               onPressed: () => close(yes: false),
-              icon: const Icon(Icons.close, semanticLabel: 'Cancel'),
+              child: const Icon(Icons.close, semanticLabel: 'Cancel'),
             ),
-            IconButton(
+            FilledButton(
               key: confirmKey,
-              color: danger,
+              style: AppButton.filled(AppButtonTone.danger),
               onPressed: () => close(yes: true),
-              icon: Icon(Icons.check, semanticLabel: semanticLabel),
+              child: Icon(Icons.check, semanticLabel: semanticLabel),
             ),
           ],
         ),
@@ -62,21 +63,5 @@ void showIconSnack(
   IconData icon, {
   required String semanticLabel,
 }) {
-  final messenger = ScaffoldMessenger.maybeOf(context);
-  if (messenger == null) return;
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        duration: const Duration(seconds: 2),
-        content: Align(
-          alignment: Alignment.centerLeft,
-          child: Icon(
-            icon,
-            semanticLabel: semanticLabel,
-            color: Theme.of(context).colorScheme.onInverseSurface,
-          ),
-        ),
-      ),
-    );
+  showMark(context, Icon(icon, semanticLabel: semanticLabel));
 }

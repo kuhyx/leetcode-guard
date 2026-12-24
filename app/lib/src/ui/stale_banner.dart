@@ -47,10 +47,11 @@ class StaleBanner extends StatelessWidget {
     final error = c.error;
     final kind = error == null ? null : failureKind(error);
     final status = error == null ? null : httpStatusIn(error);
-    const ink = AppPalette.onFill;
-    return Material(
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
       key: const Key('stale-banner'),
-      color: AppPalette.warning,
+      // AppBanner's fill: AppBanner itself needs words.
+      decoration: AppPillTone.warning.decoration(scheme),
       child: Semantics(
         label: spoken,
         excludeSemantics: true,
@@ -69,25 +70,17 @@ class StaleBanner extends StatelessWidget {
               else if (c.snapshot == null)
                 _noSnapshot
               else ...[
-                const Icon(Icons.history, color: ink),
+                const Icon(Icons.history),
                 const SizedBox(width: AppSpacing.xs),
-                Text(
-                  ageText(c.freshAt, c.now()),
-                  key: const Key('stale-age'),
-                  style: const TextStyle(color: ink),
-                ),
+                Text(ageText(c.freshAt, c.now()), key: const Key('stale-age')),
               ],
               if (kind != null) ...[
                 const SizedBox(width: AppSpacing.md),
-                Icon(
-                  failureIcon(kind),
-                  color: ink,
-                  key: Key('failure-${kind.name}'),
-                ),
+                Icon(failureIcon(kind), key: Key('failure-${kind.name}')),
               ],
               if (status != null) ...[
                 const SizedBox(width: AppSpacing.xs),
-                Text('$status', style: const TextStyle(color: ink)),
+                Text('$status'),
               ],
             ],
           ),

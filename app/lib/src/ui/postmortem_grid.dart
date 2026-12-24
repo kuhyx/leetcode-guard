@@ -31,34 +31,34 @@ List<Widget> problemGrid(
   if (problems.isEmpty) return const [Muted(kNoneRecorded)];
   final muted = Theme.of(context).colorScheme.onSurfaceVariant;
   return [
-    _cells(const SizedBox(width: _numberWidth), [
-      for (final (icon, word) in kGridColumns)
-        Tooltip(
-          message: word,
-          child: Icon(icon, color: muted, size: AppSpacing.md + 2),
-        ),
-    ]),
-    for (final (i, p) in problems.indexed) ...[
-      InkWell(
-        key: Key('pm-problem-$i'),
-        onTap: () => onTap(i),
-        child: Container(
-          color: i == selected
-              ? Theme.of(context).colorScheme.surfaceContainerHighest
-              : null,
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-          child: _cells(
-            SizedBox(
-              width: _numberWidth,
-              child: Text('${i + 1}', style: TextStyle(color: muted)),
-            ),
-            [
-              _oneShot(p.oneShot, muted),
-              _phase(p.afterTheory, muted),
-              Text(show(p.tries)),
-              Text(show(p.minutes)),
-            ],
+    Padding(
+      // The rows are cards: the heads line up with what is inside them.
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      child: _cells(const SizedBox(width: _numberWidth), [
+        for (final (icon, word) in kGridColumns)
+          Tooltip(
+            message: word,
+            child: Icon(icon, color: muted, size: AppSpacing.md + 2),
           ),
+      ]),
+    ),
+    for (final (i, p) in problems.indexed) ...[
+      AppCard(
+        key: Key('pm-problem-$i'),
+        selected: i == selected,
+        onTap: () => onTap(i),
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: _cells(
+          SizedBox(
+            width: _numberWidth,
+            child: Text('${i + 1}', style: TextStyle(color: muted)),
+          ),
+          [
+            _oneShot(p.oneShot, muted),
+            _phase(p.afterTheory, muted),
+            Text(show(p.tries)),
+            Text(show(p.minutes)),
+          ],
         ),
       ),
       if (i == selected)

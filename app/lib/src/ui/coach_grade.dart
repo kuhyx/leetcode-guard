@@ -27,27 +27,14 @@ class GradeBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = statusColors(context);
-    final fill = switch (grade) {
-      Grade.pass => colors.success,
-      Grade.partial => colors.warning,
-      Grade.fail => colors.danger,
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs,
-      ),
-      decoration: BoxDecoration(
-        color: fill,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-      ),
-      child: Icon(
-        gradeIcon(grade),
-        size: 18,
-        color: colors.onStatus,
-        semanticLabel: grade.name,
-      ),
+    return AppPill.icon(
+      gradeIcon(grade),
+      label: grade.name,
+      tone: switch (grade) {
+        Grade.pass => AppPillTone.success,
+        Grade.partial => AppPillTone.warning,
+        Grade.fail => AppPillTone.danger,
+      },
     );
   }
 }

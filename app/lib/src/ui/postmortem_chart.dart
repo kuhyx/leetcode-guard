@@ -96,6 +96,7 @@ class _Bar extends StatelessWidget {
       selected: selected,
       label: spoken,
       child: ExcludeSemantics(
+        // one-look: a bar of the chart is the tap target
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadius.sm),

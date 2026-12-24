@@ -21,7 +21,6 @@ InputDecoration limitDecoration(
   final bytes = utf8.encode(text).length;
   final over = !fitsLimit(text);
   return InputDecoration(
-    border: const OutlineInputBorder(),
     prefixIcon: prefixIcon,
     suffix: suffix,
     counter: bytes * 10 >= kMaxTextBytes * 9
@@ -136,7 +135,6 @@ class PropertyListInput extends StatelessWidget {
                   enabled: enabled,
                   onChanged: (_) => onChanged(),
                   decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
                     prefixIcon: Icon(
                       Icons.table_view,
                       semanticLabel: 'Property',

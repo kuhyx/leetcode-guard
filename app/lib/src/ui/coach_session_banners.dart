@@ -114,23 +114,26 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final trailing = this.trailing;
-    return Container(
-      width: double.infinity,
-      color: Theme.of(context).colorScheme.surfaceContainerHigh,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: color, semanticLabel: spoken),
-          if (trailing != null) ...[
-            const SizedBox(width: AppSpacing.sm),
-            Muted(trailing),
+    return DecoratedBox(
+      // AppBanner's fill: AppBanner itself needs words.
+      decoration: AppPillTone.neutral.decoration(Theme.of(context).colorScheme),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: color, semanticLabel: spoken),
+            if (trailing != null) ...[
+              const SizedBox(width: AppSpacing.sm),
+              Muted(trailing),
+            ],
+            const Spacer(),
+            ?action,
           ],
-          const Spacer(),
-          ?action,
-        ],
+        ),
       ),
     );
   }
