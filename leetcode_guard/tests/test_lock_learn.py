@@ -64,11 +64,16 @@ def test_learn_stands_the_lock_down_and_opens_the_route(
     assert guard.strip is not None
 
 
+@pytest.mark.parametrize(
+    ("elsewhere", "reason"),
+    [(False, "no tutor launcher found"), (True, "the tutor runs on your other PC now")],
+)
 def test_no_tutor_means_the_lock_is_never_weakened(
-    tmp_path: Path, hmac_key: Path, monkeypatch, caplog
+    tmp_path: Path, hmac_key: Path, monkeypatch, caplog, *, elsewhere: bool, reason: str
 ):
     """Missing launcher: no suspend, the button shows cannot-open, a warning."""
     monkeypatch.setattr("leetcode_guard._lock_learn.find_tutor", lambda: None)
+    monkeypatch.setattr("leetcode_guard._lock_learn.tutor_elsewhere", lambda: elsewhere)
     guard = _theory_guard(tmp_path, hmac_key)
 
     with caplog.at_level(logging.WARNING):
@@ -77,7 +82,7 @@ def test_no_tutor_means_the_lock_is_never_weakened(
     guard.lock.recovery.stop.assert_not_called()
     guard.lock.root.grab_release.assert_not_called()
     assert not guard.session().active
-    assert "tutor" in caplog.text
+    assert reason in caplog.text
     assert g.NO_ENTRY in _learn_marks(guard)
 
 

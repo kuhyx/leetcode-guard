@@ -125,18 +125,33 @@ def launch(url: str, *, spawn: SpawnFn | None = None) -> LaunchResult:
     return _run_detached(command, opener=opener, what=url, spawn=spawn)
 
 
+def tutor_elsewhere() -> bool:
+    """Whether the tutor belongs to kuhy's other PC now, so it cannot start here.
+
+    One of two PCs runs it (system-maintenance ``bin/failover.py``). There its unit
+    has this drop-in and starts only while the ``active`` file exists. Two ``stat``
+    calls, because every poll with due cards asks.
+    """
+    gate = Path.home() / ".config/systemd/user/tutor.service.d/failover.conf"
+    runtime = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+    return gate.is_file() and not Path(runtime, "failover", "active").exists()
+
+
 def find_tutor() -> str | None:
     """The tutor launcher's absolute path, or ``None``; spawns nothing.
 
-    Same reason as :func:`find_opener`: the lock asks before it stands down.
+    Same reason as :func:`find_opener`: the lock asks before it stands down. The
+    installed launcher is no answer while the tutor is on the other PC
+    (:func:`tutor_elsewhere`): it would wait 20 s and fail, and due cards would
+    hide the problems with nothing to review them in. A check's fake still is.
     """
+    installed = Path.home() / ".local" / "bin" / TUTOR
     found = shutil.which(TUTOR)
-    if found is not None:
-        return found
-    fallback = Path.home() / ".local" / "bin" / TUTOR
-    if fallback.is_file() and os.access(fallback, os.X_OK):
-        return str(fallback)
-    return None
+    if found is None and installed.is_file() and os.access(installed, os.X_OK):
+        found = str(installed)
+    if found == str(installed) and tutor_elsewhere():
+        return None
+    return found
 
 
 def launch_tutor(route: str, *, spawn: SpawnFn | None = None) -> LaunchResult:

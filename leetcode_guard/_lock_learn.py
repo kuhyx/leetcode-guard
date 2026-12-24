@@ -7,7 +7,7 @@ Chromium ``--app`` window, so it needs the grab down for keystrokes exactly as
 a browser does -- ``scripts/verify_study_grab.py`` proves both.
 
 The first step is Open's too: **find the launcher before touching the grab.**
-A missing ``tutor`` leaves the lock fully asserted, logs a warning and puts
+A missing ``tutor``, or one that runs on the other PC, leaves the lock fully asserted, logs a warning and puts
 the no-entry glyph on the button (``_view_phase.mark_learn_unavailable``).
 Open stays on the same screen, so the lock still offers its way out.
 """
@@ -17,7 +17,7 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Final, Protocol
 
-from leetcode_guard._browser import find_tutor, launch_tutor
+from leetcode_guard._browser import find_tutor, launch_tutor, tutor_elsewhere
 from leetcode_guard._launch_watch import watch_exit
 from leetcode_guard._lock_open import HoldHost, enter_held
 from leetcode_guard._tutor_task import tutor_task
@@ -65,10 +65,13 @@ class LearnButton:
             A launcher that starts and exits non-zero later is :meth:`_exited`.
         """
         if find_tutor() is None:
-            _logger.warning(
-                "no tutor launcher to open %s with; the lock is unchanged", route
+            reason = (
+                "the tutor runs on your other PC now"
+                if tutor_elsewhere()
+                else "no tutor launcher found"
             )
-            self._cannot_open("no tutor launcher found")
+            _logger.warning("%s: %s not opened, lock unchanged", reason, route)
+            self._cannot_open(reason)
             return False
         task = tutor_task(self._host.model.screen)
         enter_held(

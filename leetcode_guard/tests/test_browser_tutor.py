@@ -6,7 +6,7 @@ import logging
 from typing import TYPE_CHECKING
 
 from leetcode_guard import _browser
-from leetcode_guard._browser import find_tutor, launch_tutor
+from leetcode_guard._browser import find_tutor, launch_tutor, tutor_elsewhere
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -74,6 +74,31 @@ def test_a_missing_or_non_executable_launcher_is_none(monkeypatch, tmp_path: Pat
 
     _install(tmp_path, mode=0o644)
     assert find_tutor() is None
+
+
+def test_the_tutor_of_the_other_pc_does_not_open_here(monkeypatch, tmp_path: Path):
+    """The failover's gate is shut: ``None`` at once, not a launcher that waits."""
+    launcher = str(_install(tmp_path))
+    runtime = tmp_path / "run"
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(runtime))
+    _home(monkeypatch, tmp_path, on_path=None)
+    assert not tutor_elsewhere()  # a PC with no failover
+    assert find_tutor() == launcher
+
+    gate = tmp_path / ".config/systemd/user/tutor.service.d/failover.conf"
+    gate.parent.mkdir(parents=True)
+    gate.touch()
+    assert tutor_elsewhere()
+    for on_path in (None, launcher):
+        _home(monkeypatch, tmp_path, on_path=on_path)
+        assert find_tutor() is None
+    _home(monkeypatch, tmp_path, on_path="/fake/bin/tutor")
+    assert find_tutor() == "/fake/bin/tutor"
+
+    (runtime / "failover").mkdir(parents=True)
+    (runtime / "failover" / "active").touch()  # this PC took over
+    _home(monkeypatch, tmp_path, on_path=None)
+    assert find_tutor() == launcher
 
 
 def test_launch_without_systemd_run_runs_the_bare_command(monkeypatch, tmp_path: Path):

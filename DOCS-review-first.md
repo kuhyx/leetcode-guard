@@ -65,6 +65,9 @@ Every failure path is fail-open: SOLVE rows, and the lock still arms and polls.
 - Any exception in the review read (`PhaseReader._read_review`, like the phase read): cannot
   check, one warning with the traceback, never into arming or the poll.
 - Due but no tutor launcher: SOLVE rows and one warning (the 2026-08-05 rule: Open must open).
+- You have two PCs, and the tutor runs on one.
+  - On the other PC, the lock shows LeetCode, not due cards.
+  - The learn button there says that the tutor is on your other PC.
 - Due, launcher found, but it cannot be STARTED (the spawn raises: bad shebang, not executable):
   the first failed press makes this lock run fall open (`PhaseReader.fall_open`, one warning). The
   SOLVE rows come back at once through the poll's repaint (`RevealMixin.repaint`) and stay for the
