@@ -126,22 +126,29 @@ def launch(url: str, *, spawn: SpawnFn | None = None) -> LaunchResult:
 
 
 def tutor_elsewhere() -> bool:
-    """Whether the tutor belongs to kuhy's other PC now, so it cannot start here.
+    """Whether the tutor belongs to kuhy's other PC now, so it cannot open here.
 
     One of two PCs runs it (system-maintenance ``bin/failover.py``). There its unit
-    has this drop-in and starts only while the ``active`` file exists. Two ``stat``
-    calls, because every poll with due cards asks.
+    has this drop-in and starts only while the ``active`` file exists. A PC with
+    ``tutor-peer.service`` opens the other one's tutor through ssh, and takes in
+    what kuhy learned there. If that PC does not answer, the launcher exits with an
+    error, and the lock handles that as any failed start. Only ``stat`` calls,
+    because every poll with due cards asks.
     """
-    gate = Path.home() / ".config/systemd/user/tutor.service.d/failover.conf"
+    units = Path.home() / ".config/systemd/user"
     runtime = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
-    return gate.is_file() and not Path(runtime, "failover", "active").exists()
+    return (
+        (units / "tutor.service.d" / "failover.conf").is_file()
+        and not Path(runtime, "failover", "active").exists()
+        and not (units / "tutor-peer.service").exists()
+    )
 
 
 def find_tutor() -> str | None:
     """The tutor launcher's absolute path, or ``None``; spawns nothing.
 
     Same reason as :func:`find_opener`: the lock asks before it stands down. The
-    installed launcher is no answer while the tutor is on the other PC
+    installed launcher is no answer while only the other PC has the tutor
     (:func:`tutor_elsewhere`): it would wait 20 s and fail, and due cards would
     hide the problems with nothing to review them in. A check's fake still is.
     """

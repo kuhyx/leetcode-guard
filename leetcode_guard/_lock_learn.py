@@ -7,8 +7,10 @@ Chromium ``--app`` window, so it needs the grab down for keystrokes exactly as
 a browser does -- ``scripts/verify_study_grab.py`` proves both.
 
 The first step is Open's too: **find the launcher before touching the grab.**
-A missing ``tutor``, or one that runs on the other PC, leaves the lock fully asserted, logs a warning and puts
-the no-entry glyph on the button (``_view_phase.mark_learn_unavailable``).
+A missing ``tutor``, or one that only the other PC can open
+(:func:`~leetcode_guard._browser.tutor_elsewhere`), leaves the lock fully
+asserted, logs a warning and puts the no-entry glyph on the button
+(``_view_phase.mark_learn_unavailable``).
 Open stays on the same screen, so the lock still offers its way out.
 """
 

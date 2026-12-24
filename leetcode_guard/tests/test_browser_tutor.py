@@ -96,8 +96,15 @@ def test_the_tutor_of_the_other_pc_does_not_open_here(monkeypatch, tmp_path: Pat
     assert find_tutor() == "/fake/bin/tutor"
 
     (runtime / "failover").mkdir(parents=True)
-    (runtime / "failover" / "active").touch()  # this PC took over
+    active = runtime / "failover" / "active"
+    active.touch()  # this PC took over
     _home(monkeypatch, tmp_path, on_path=None)
+    assert find_tutor() == launcher
+
+    active.unlink()
+    assert find_tutor() is None
+    (gate.parent.parent / "tutor-peer.service").touch()  # opens it through ssh
+    assert not tutor_elsewhere()
     assert find_tutor() == launcher
 
 
