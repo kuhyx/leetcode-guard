@@ -3,7 +3,7 @@
 
 ``app/test/guard/golden/<module>.json`` holds inputs and Python's answers; the
 Dart test of the same module must give the same ones. Run it again after a
-change to a ported Python module.
+change to a ported Python module. It runs ``dart_parity_study.py`` too.
 """
 
 from __future__ import annotations
@@ -369,5 +369,11 @@ def main() -> int:
     return 0
 
 
+def study() -> int:
+    """Do the same for the study rules, which have a script of their own."""
+    script = Path(__file__).with_name("dart_parity_study.py")
+    return subprocess.run([sys.executable, str(script), *sys.argv[1:]]).returncode
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(max(main(), study()))

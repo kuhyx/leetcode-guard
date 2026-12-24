@@ -14,25 +14,67 @@ import 'package:crypto/crypto.dart';
 const defaultKeyPath = '/etc/workout-locker/hmac.key';
 
 /// [value] as `json.dumps(value, sort_keys=True, separators=(",", ":"))`.
-String canonicalJson(Object? value) => _ascii(jsonEncode(_sorted(value)));
+String canonicalJson(Object? value) =>
+    const _PythonJson(item: ',', colon: ':', sorted: true).write(value);
 
-/// [value] as `json.dumps(value, indent=2)`: how the state files are written.
+/// [value] as `json.dumps(value)`: how the small state files are written.
+String plainJson(Object? value) => const _PythonJson(item: ', ').write(value);
+
+/// [value] as `json.dumps(value, indent=2)`: how the ledger is written.
 String indentedJson(Object? value) =>
-    _ascii(const JsonEncoder.withIndent('  ').convert(value));
+    const _PythonJson(item: ',', indent: '  ').write(value);
 
-Object? _sorted(Object? value) => switch (value) {
-  final Map<String, Object?> map => {
-    for (final key in map.keys.toList()..sort()) key: _sorted(map[key]),
-  },
-  final List<Object?> list => [for (final item in list) _sorted(item)],
-  _ => value,
-};
+/// Python's JSON text, to the byte: a signature is over the text.
+class _PythonJson {
+  const new({
+    required this.item,
+    this.colon = ': ',
+    this.sorted = false,
+    this.indent,
+  });
 
-/// Python escapes all but printable ASCII; the line ends are the indent's.
-String _ascii(String json) => json.replaceAllMapped(
-  RegExp(r'[^\n -~]'),
-  (m) => '\\u${m[0]!.codeUnitAt(0).toRadixString(16).padLeft(4, '0')}',
-);
+  final String item;
+  final String colon;
+  final bool sorted;
+  final String? indent;
+
+  String write(Object? value, [int depth = 0]) => switch (value) {
+    final Map<String, Object?> map => _group('{', '}', [
+      for (final key in sorted ? (map.keys.toList()..sort()) : map.keys)
+        '${_text(key)}$colon${write(map[key], depth + 1)}',
+    ], depth),
+    final List<Object?> list => _group('[', ']', [
+      for (final item in list) write(item, depth + 1),
+    ], depth),
+    final String text => _text(text),
+    final double number => pythonFloat(number),
+    _ => jsonEncode(value),
+  };
+
+  String _group(String open, String close, List<String> parts, int depth) {
+    if (parts.isEmpty) return '$open$close';
+    if (indent case final indent?) {
+      final line = '\n${indent * depth}';
+      return '$open$line$indent${parts.join('$item$line$indent')}$line$close';
+    }
+    return '$open${parts.join(item)}$close';
+  }
+
+  /// Python escapes all but printable ASCII.
+  static String _text(String text) => jsonEncode(text).replaceAllMapped(
+    RegExp('[^ -~]'),
+    (m) => '\\u${m[0]!.codeUnitAt(0).toRadixString(16).padLeft(4, '0')}',
+  );
+}
+
+/// [number] as Python's `repr` writes it: the digits are the ones Dart finds,
+/// but Python turns to an exponent earlier, from 1e16 and below 0.0001.
+String pythonFloat(double number) {
+  final size = number.abs();
+  if (size == 0 || (size >= 1e-4 && size < 1e16)) return '$number';
+  final [digits, power] = number.toStringAsExponential().split('e');
+  return '${digits}e${power[0]}${power.substring(1).padLeft(2, '0')}';
+}
 
 /// The signing key. Null stands for "cannot be read" wherever one is passed:
 /// that is a broken installation, not a forgery, and must stay apart from it.

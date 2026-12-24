@@ -31,6 +31,15 @@ class GuardFiles {
   /// The signed difficulty of each problem.
   String get difficulty => '$_share/leetcode_guard/difficulty.json';
 
+  /// The problem pool, as last fetched.
+  String get pool => '$_share/leetcode_guard/pool_cache.json';
+
+  /// Which unit is current, signed for the tutor.
+  String get phase => '$_share/leetcode_guard/theory_phase.json';
+
+  /// The tutor's own folder.
+  String get tutor => '$_share/tutor';
+
   /// The free days all lockers share.
   String get freeDays => '$_share/freedays/free_days.json';
 

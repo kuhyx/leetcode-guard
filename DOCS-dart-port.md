@@ -8,7 +8,7 @@ Then we switch that part to Dart.
 | Part | Job | State |
 | --- | --- | --- |
 | 0 | Ledger, price, debt, off days | Dart has it, Python runs it |
-| 1 | Study, theory, tutor files | not yet |
+| 1 | Study, theory, tutor files | half done |
 | 2 | LeetCode client | not yet |
 | 3 | Web server | not yet |
 | 4 | Command line | not yet |

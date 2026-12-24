@@ -98,6 +98,15 @@ class Ledger {
           slug,
   };
 
+  /// Those of [solvedSlugs] that may count in his favour.
+  Set<String> get trustedSolvedSlugs => {
+    for (final entry in entries.values)
+      if ((entry.kind == Kind.credit || entry.kind == Kind.seen) &&
+          trusts(entry))
+        if (entry.detail['title_slug'] case final slug? when slug.isNotEmpty)
+          slug,
+  };
+
   /// Adds what is not there yet and says how many that was. An entry that is
   /// there stays as it is: a later run must not move a credit's day.
   int append(Iterable<LedgerEntry> added) {
