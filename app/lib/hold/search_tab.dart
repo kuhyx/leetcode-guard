@@ -11,40 +11,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:leetcode_guard/hold/hold_commands.dart';
+import 'package:leetcode_guard/src/search_sites.dart';
+
+export 'package:leetcode_guard/src/search_sites.dart';
 
 /// `WM_CLASS` of the extra tab. `_focus_sight.py` knows the same name.
 const kSearchClass = 'leetcode-search';
 
 const _kStart = 'https://duckduckgo.com/';
-
-/// What opens; a name covers its subdomains. kuhy said yes to this list on
-/// 2026-12-24: web search, Stack Overflow, MDN, Wikipedia, language docs.
-const kSearchSites = [
-  'duckduckgo.com',
-  'stackoverflow.com',
-  'challenges.cloudflare.com', // Stack Overflow's "are you human" box
-  'developer.mozilla.org',
-  'wikipedia.org',
-  // The official docs of the languages LeetCode takes.
-  'cppreference.com',
-  'dart.dev',
-  'dev.mysql.com',
-  'doc.rust-lang.org',
-  'docs.oracle.com',
-  'docs.python.org',
-  'docs.racket-lang.org',
-  'docs.ruby-lang.org',
-  'docs.scala-lang.org',
-  'docs.swift.org',
-  'erlang.org',
-  'go.dev',
-  'hexdocs.pm',
-  'kotlinlang.org',
-  'learn.microsoft.com',
-  'php.net',
-  'postgresql.org',
-  'typescriptlang.org',
-];
 
 const _kPolicy = <String, Object>{
   'URLBlocklist': ['*', 'chrome://*'],

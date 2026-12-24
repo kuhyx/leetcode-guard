@@ -54,6 +54,22 @@ class FakeWebController extends PlatformWebViewController {
   /// How many times `goBack` ran.
   int wentBack = 0;
 
+  /// Every script run in the page, in order.
+  final scripts = <String>[];
+
+  late void Function(JavaScriptMessage) _onMessage;
+
+  /// The page posts [text] to the app.
+  void post(String text) => _onMessage(JavaScriptMessage(message: text));
+
+  @override
+  Future<void> addJavaScriptChannel(JavaScriptChannelParams params) async =>
+      _onMessage = params.onMessageReceived;
+
+  @override
+  Future<void> runJavaScript(String javaScript) async =>
+      scripts.add(javaScript);
+
   @override
   Future<void> loadRequest(LoadRequestParams params) async =>
       loaded.add(params.uri);
@@ -84,6 +100,7 @@ class FakeNavigationDelegate extends PlatformNavigationDelegate {
 
   late NavigationRequestCallback _onRequest;
   late ProgressCallback _onProgress;
+  late PageEventCallback _onFinished;
 
   /// What the view decides for a navigation to [url].
   Future<NavigationDecision> decide(
@@ -94,6 +111,13 @@ class FakeNavigationDelegate extends PlatformNavigationDelegate {
 
   /// The page reports [percent] loaded.
   void progress(int percent) => _onProgress(percent);
+
+  /// The page at [url] is done loading.
+  void finished(String url) => _onFinished(url);
+
+  @override
+  Future<void> setOnPageFinished(PageEventCallback onPageFinished) async =>
+      _onFinished = onPageFinished;
 
   @override
   Future<void> setOnNavigationRequest(

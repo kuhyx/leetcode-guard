@@ -10,13 +10,16 @@ import 'package:material_ui/material_ui.dart';
 /// A [UrlOpener] that pushes [LeetcodeView] for a problem page.
 class InAppProblemOpener {
   /// Opens problems over [navigator], anything else through [fallback].
-  const new({required this.navigator, required this.fallback});
+  const new({required this.navigator, required this.fallback, this.coach});
 
   /// The app's navigator (MaterialApp.navigatorKey).
   final GlobalKey<NavigatorState> navigator;
 
   /// The opener for every link that is not a problem page.
   final UrlOpener fallback;
+
+  /// The coach's page, over an open problem.
+  final CoachPageBuilder? coach;
 
   /// Opens [uri]; false when nothing could (no navigator yet, or the
   /// fallback refused).
@@ -27,7 +30,8 @@ class InAppProblemOpener {
     nav.push(
       MaterialPageRoute<void>(
         settings: const RouteSettings(name: '/leetcode'),
-        builder: (_) => LeetcodeView(url: uri),
+        builder: (_) =>
+            LeetcodeView(url: uri, coach: coach, openOther: fallback),
       ),
     );
     return true;

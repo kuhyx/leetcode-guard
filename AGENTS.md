@@ -75,6 +75,8 @@ anything else means LOCKED. `verify_restart_study.py` proves it. No strip clock;
 the tutor until `_tutor_task.py` reads its unit as done ("cannot check" is not done). Off until
 i3 has the mode `exercise`; any failure opens the plain browser. After a change run
 `scripts/verify_lock_hold.py`, and `verify_search_tab.py` for the extra tab. `DOCS-unclosable-screen.md`.
+**The phone holds only what kuhy opened** (`app/lib/src/hold/`): never before LeetCode's first known reply,
+never without the 30 s press as a way out; a silent LeetCode lets go. `isLockTaskPermitted` false = not held, say so.
 
 **The suggestion list repaints live, and scrolls.** Rows are reconfigured, never rebuilt; Open
 buttons re-bound (`_view_update.py`). Scrolling and the nudge: `DOCS-scroll-and-nudge.md` first.

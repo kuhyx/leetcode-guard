@@ -75,7 +75,7 @@ You can look things up in a second tab. It takes the place of LeetCode.
 - You can take your time there. The lock counts it as time on the page.
 - The tutor does not have a second tab.
 
-The tab shows only the sites in `kSearchSites` (`app/lib/hold/search_tab.dart`).
+The tab shows only the sites in `kSearchSites` (`app/lib/src/search_sites.dart`).
 You can search the web there, and you can read about code.
 It does not show LeetCode, so you can not see how others did it.
 
@@ -84,6 +84,26 @@ It does not show LeetCode, so you can not see how others did it.
 | It is a Chromium with its own profile | Your own browser gets no new rules. The tab does not know your passwords |
 | A browser policy blocks each address that is not on the list | The sandbox puts the policy in place; without it Chromium does not start |
 | A small extension keeps it at one tab | A link that wants a new tab opens in the same tab |
+
+## The phone app can hold the screen too
+
+You start a LeetCode task in the phone app. Only then can the app hold the phone.
+
+- The app asks LeetCode what you solved. Only then does it hold the phone.
+- The home button and the list of apps do nothing while it holds.
+- You solve a task, and the phone is free. A green check shows it.
+- You press the lock for 30 seconds if you want to leave.
+- The search and the coach have a button each. You close them, and you see LeetCode again.
+
+| What happens | What the app does |
+|---|---|
+| You are not logged in to LeetCode | It does not hold the phone |
+| LeetCode says nothing for 5 minutes | It lets go of the phone |
+| Android does not let the app hold | The app shows a lock that is not shut |
+| The app dies | The phone is free when the app starts again |
+
+The app `focus-owner` says which apps may hold the phone (`lock_task_packages`).
+The app can not hold the phone without that list. The list has the phone calls and the clock too.
 
 ## Limits
 

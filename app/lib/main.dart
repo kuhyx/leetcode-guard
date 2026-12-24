@@ -28,6 +28,7 @@ import 'package:leetcode_guard/src/data/wrapper_url_opener.dart';
 import 'package:leetcode_guard/src/state/controller.dart';
 import 'package:leetcode_guard/src/sync/login_mirror_setup.dart';
 import 'package:leetcode_guard/src/ui/app.dart';
+import 'package:leetcode_guard/src/ui/coach_page.dart';
 import 'package:leetcode_guard/src/ui/problem_opener.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sync_settings_ui/sync_settings_ui.dart';
@@ -131,6 +132,8 @@ Future<void> main() async {
           : InAppProblemOpener(
               navigator: navigator,
               fallback: openExternally,
+              coach: (openUrl) =>
+                  CoachPage(status: status, coach: coach, openUrl: openUrl),
             ).call,
       settingsBuilder: kIsWeb
           ? null
