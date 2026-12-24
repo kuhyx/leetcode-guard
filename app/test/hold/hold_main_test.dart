@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leetcode_guard/hold/hold_commands.dart';
 import 'package:leetcode_guard/hold/hold_main.dart';
+import 'package:leetcode_guard/hold/hold_plan.dart';
 
 import 'fake_i3.dart';
 
@@ -30,6 +31,10 @@ void main() {
     log: log.add,
     i3: i3.client,
     start: (program, args) async {
+      if (args.contains('--route')) {
+        i3.open('Tutor', kTutorClass);
+        return FakeProcess();
+      }
       final coach = args.contains(kCoachClass);
       if (coach && !xterm) throw ProcessException(program, args, 'missing');
       i3.open(
@@ -69,6 +74,15 @@ void main() {
     expect(await code, 0);
     expect(i3.mode, 'default');
     expect(log.last, contains('stopped'));
+  });
+
+  test('--tutor holds the tutor alone', () async {
+    final code = run(['--tutor', '/learn/ts/arrays']);
+    await until(() => i3.full.isNotEmpty);
+    expect(i3.windows.single.wmClass, kTutorClass);
+    expect(i3.mode, kHoldMode);
+    await input.close();
+    expect(await code, 0);
   });
 
   test('ends on a signal, also on a second one', () async {

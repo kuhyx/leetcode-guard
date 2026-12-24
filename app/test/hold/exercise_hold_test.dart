@@ -143,4 +143,75 @@ void main() {
     expect(await bench.end, HoldEnd.noDesktop);
     expect(bench.log.last, contains('may still be held'));
   });
+
+  group('the tutor', () {
+    late FakeI3 i3;
+    late Completer<void> stop;
+    late int starts;
+    setUp(() {
+      i3 = FakeI3();
+      stop = Completer();
+      starts = 0;
+    });
+
+    Future<HoldEnd> hold(void Function() opened) => ExerciseHold.tutor(
+      i3: i3.client,
+      tutor: () async {
+        starts++;
+        opened();
+        return () {};
+      },
+      log: fail,
+      look: const Duration(milliseconds: 1),
+    ).run(stop.future);
+
+    Future<void> until(bool Function() met) async {
+      for (var i = 0; i < 2000 && !met(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+      expect(met(), true, reason: '${i3.commands.reversed.take(12)}');
+    }
+
+    test('fills the screen alone and opens again when closed', () async {
+      final end = hold(() => i3.open('Tutor', kTutorClass));
+      await until(() => i3.full.contains(i3.windows.firstOrNull?.id));
+      expect((starts, i3.workspace), (1, 'exercise'));
+      i3.close(i3.windows.single);
+      await until(() => starts == 2 && i3.full.isNotEmpty);
+      stop.complete();
+      expect(await end, HoldEnd.stopped);
+      expect((i3.mode, i3.full.length), ('default', 0));
+    });
+
+    test('an open tutor gets the route; the new window goes', () async {
+      final short = <Desktop>[];
+      final open = i3.open('Tutor', kTutorClass);
+      final end = hold(() => short.add(i3.open('Tutor', kTutorClass)));
+      await until(() => i3.full.isNotEmpty);
+      expect(starts, 1);
+      i3.close(short.single);
+      await until(() => i3.full.contains(open.id));
+      expect((starts, open.workspace), (1, 'exercise'));
+      stop.complete();
+      expect(await end, HoldEnd.stopped);
+    });
+
+    test('the new window can be the one that was held first', () async {
+      final open = i3.open('Tutor', kTutorClass);
+      Desktop? short;
+      final end = hold(() {
+        final added = short = i3.open('Tutor', kTutorClass);
+        // i3 lists the new one first when its workspace comes first.
+        i3.windows
+          ..remove(added)
+          ..insert(0, added);
+      });
+      await until(() => i3.full.contains(short?.id));
+      i3.close(short!);
+      await until(() => i3.full.contains(open.id));
+      expect(starts, 1);
+      stop.complete();
+      expect(await end, HoldEnd.stopped);
+    });
+  });
 }

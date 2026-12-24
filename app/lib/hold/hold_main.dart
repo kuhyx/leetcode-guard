@@ -12,7 +12,8 @@ import 'package:leetcode_guard/hold/i3_client.dart';
 /// Exit code for arguments that make no sense.
 const kUsage = 64;
 
-/// Runs `--check` (0 when i3 is set up for the hold) or `--url <address>`.
+/// Runs `--check` (0 when i3 is set up for the hold), `--url <address>` (the
+/// page and Claude) or `--tutor <route>`.
 ///
 /// The hold ends when [input] ends or [signals] fires. The lock keeps the
 /// other end of [input] open, so a lock that dies, however it dies, gives the
@@ -34,19 +35,25 @@ Future<int> holdMain(
                 ? HoldEnd.stopped
                 : HoldEnd.noMode)
             .code;
-      case ['--url', final url]:
+      case ['--url' || '--tutor', final target]:
         final stop = Completer<void>();
         void end([Object? _]) => stop.isCompleted ? null : stop.complete();
         final watching = [
           input.listen((_) {}, onDone: end, onError: end),
           signals.listen(end),
         ];
-        final hold = ExerciseHold(
-          i3: client,
-          page: _launcher(pageCommand(url, env), start, log),
-          coach: _launcher(coachCommand(url, env), start, log),
-          log: log,
-        );
+        final hold = args.first == '--tutor'
+            ? ExerciseHold.tutor(
+                i3: client,
+                tutor: _launcher(tutorCommand(target, env), start, log),
+                log: log,
+              )
+            : ExerciseHold(
+                i3: client,
+                page: _launcher(pageCommand(target, env), start, log),
+                coach: _launcher(coachCommand(target, env), start, log),
+                log: log,
+              );
         final result = await hold.run(stop.future);
         for (final subscription in watching) {
           await subscription.cancel();
@@ -54,7 +61,7 @@ Future<int> holdMain(
         log('the exercise screen ended: ${result.name}');
         return result.code;
       default:
-        log('usage: exercise_hold --check | --url <address>');
+        log('usage: exercise_hold --check | --url <address> | --tutor <route>');
         return kUsage;
     }
   } on I3Unreachable catch (error) {

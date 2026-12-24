@@ -16,10 +16,24 @@ void main() {
     );
   });
 
-  test('both run in a scope of their own', () {
+  test('the tutor opens on the route', () {
+    const route = '/learn/ts/arrays';
+    expect(tutorCommand(route, const {'HOME': '/home/x'}).skip(5), [
+      '/home/x/.local/bin/tutor',
+      '--route',
+      route,
+    ]);
+    expect(
+      tutorCommand(route, const {'EXERCISE_TUTOR': 'other'}),
+      contains('other'),
+    );
+  });
+
+  test('all run in a scope of their own', () {
     for (final command in [
       pageCommand(_kUrl, const {}),
       coachCommand(_kUrl, const {}),
+      tutorCommand('/learn/ts/arrays', const {}),
     ]) {
       expect(command.take(3), ['systemd-run', '--user', '--scope']);
     }

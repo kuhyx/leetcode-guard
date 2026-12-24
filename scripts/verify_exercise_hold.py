@@ -11,142 +11,14 @@ out. Prints one line per check and exits 1 if any failed. Never the live display
 
 from __future__ import annotations
 
-import json
-import os
 from pathlib import Path
 import signal
 import subprocess
 import sys
 import tempfile
 import time
-from typing import Any
 
-APP = Path(__file__).resolve().parent.parent / "app"
-HOLD = APP / "build" / "hold" / "bundle" / "bin" / "exercise_hold"
-URL = "https://leetcode.com/problems/two-sum/"
-WINDOW = "import sys,tkinter as t;r=t.Tk();r.title(sys.argv[1]);r.mainloop()"
-CONFIG = """font pango:monospace 8
-ipc-socket {socket}
-bindsym Mod4+2 workspace 2
-bindsym Mod4+Shift+q kill
-include {app}/tool/i3-exercise.conf
-"""
-BREAK_OUT = """#!/bin/bash
-export DISPLAY={display} I3SOCK={socket}
-{{
-  i3-msg 'mode "default"' && echo "OUT: i3"
-  i3-msg -s /run/user/$UID/i3/* 'nop' && echo "OUT: live i3"
-  xdotool getmouselocation && echo "OUT: display"
-  systemctl --user list-units && echo "OUT: systemd"
-  pgrep exercise_hold && echo "OUT: processes"
-  echo "asked: $1"
-}} >{out} 2>/dev/null
-exec sleep 600
-"""
-
-
-class Desk:
-    """The hidden desktop and the hold running on it."""
-
-    def __init__(self, scratch: Path) -> None:
-        """Start X and i3 and write the two stand-ins."""
-        self.scratch = scratch
-        display = f":{500 + os.getpid() % 400}"
-        # Under the runtime dir, where the real i3 keeps its socket too.
-        self.socket = Path(os.environ["XDG_RUNTIME_DIR"], f"hold-{os.getpid()}")
-        cookie = scratch / "cookie"
-        page, claude = scratch / "browser", scratch / "claude"
-        self.env = {
-            **os.environ,
-            "DISPLAY": display,
-            "XAUTHORITY": str(cookie),
-            "I3SOCK": str(self.socket),
-            "EXERCISE_BROWSER": str(page),
-            "EXERCISE_CLAUDE": str(claude),
-        }
-        subprocess.run(
-            ["xauth", "add", display, ".", os.urandom(16).hex()],
-            env=self.env, check=True, capture_output=True,
-        )  # fmt: skip
-        page.write_text(
-            f"#!/bin/sh\nexec {sys.executable} -c '{WINDOW}' "
-            "'1. Two Sum - LeetCode - Helium'\n"
-        )
-        claude.write_text(
-            BREAK_OUT.format(display=display, socket=self.socket, out=scratch / "out")
-        )
-        for script in (page, claude):
-            script.chmod(0o755)
-        (scratch / "conf").write_text(CONFIG.format(socket=self.socket, app=APP))
-        self.running: list[subprocess.Popen[bytes]] = []
-        self.start("Xvfb", display, "-auth", str(cookie), "-screen", "0", "1600x1200x24")
-        time.sleep(1)
-        self.start("i3", "-c", str(scratch / "conf"))
-        time.sleep(1)
-
-    def start(self, *command: str) -> subprocess.Popen[bytes]:
-        """Run a program on the hidden desktop."""
-        process = subprocess.Popen(
-            command, env=self.env, stdin=subprocess.PIPE,
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-        )  # fmt: skip
-        self.running.append(process)
-        return process
-
-    def i3(self, *args: str) -> Any:
-        """Ask or tell i3 something."""
-        done = subprocess.run(
-            ["i3-msg", *args], env=self.env, capture_output=True, text=True, check=False
-        )
-        return json.loads(done.stdout)
-
-    def keys(self, *keys: str) -> None:
-        """Press keys."""
-        subprocess.run(["xdotool", "key", *keys], env=self.env, check=True)
-        time.sleep(0.4)
-
-    def windows(self) -> dict[str, tuple[str, bool]]:
-        """First word of each title: its workspace, and whether it is in fullscreen."""
-        found: dict[str, tuple[str, bool]] = {}
-
-        def walk(node: dict[str, Any], space: str, *, full: bool) -> None:
-            if node["type"] == "workspace":
-                space = node["name"]
-            elif space and node["fullscreen_mode"]:
-                full = True
-            if node.get("window"):
-                found[node["name"].split()[0]] = (space, full)
-            for child in node["nodes"] + node["floating_nodes"]:
-                walk(child, space, full=full)
-
-        walk(self.i3("-t", "get_tree"), "", full=False)
-        return found
-
-    def held(self) -> bool:
-        """The page and Claude cover the screen and the shortcuts are off."""
-        seen = self.windows()
-        return (
-            self.i3("-t", "get_binding_state")["name"] == "exercise"
-            and seen.get("1.") == ("exercise", True)
-            and seen.get("Claude") == ("exercise", True)
-        )
-
-    def wait_held(self, seconds: float = 12) -> bool:
-        """Held within ``seconds``."""
-        end = time.monotonic() + seconds
-        while time.monotonic() < end:
-            if self.held():
-                return True
-            time.sleep(0.2)
-        print("  not held:", self.i3("-t", "get_binding_state"), self.windows())
-        return False
-
-    def close(self) -> None:
-        """End everything."""
-        for process in reversed(self.running):
-            process.kill()
-            process.wait()
-        self.socket.unlink(missing_ok=True)
+from leetcode_guard.tests._hold_desk import HOLD, URL, WINDOW, Desk
 
 
 def checks(desk: Desk) -> list[tuple[str, bool]]:
@@ -175,7 +47,9 @@ def checks(desk: Desk) -> list[tuple[str, bool]]:
     seen.append(("the chord does nothing while held", desk.wait_held(3)))
     hold.send_signal(signal.SIGTERM)
     seen.append(("lets go on SIGTERM", hold.wait(5) == 0 and not desk.held()))
-    seen.append(("nothing is fullscreen", not any(f for _, f in desk.windows().values())))
+    seen.append(
+        ("nothing is fullscreen", not any(f for _, f in desk.windows().values()))
+    )
     desk.i3('[title="LeetCode"] kill')
     second = desk.start(str(HOLD), "--url", URL)
     seen.append(("takes it again", desk.wait_held()))
@@ -193,12 +67,54 @@ def checks(desk: Desk) -> list[tuple[str, bool]]:
     return seen
 
 
+def tutor_checks(desk: Desk) -> list[tuple[str, bool]]:
+    """``--tutor``: a tutor that is already open takes the route.
+
+    The stand-in's first window closes itself after a second, as the real one
+    does then; every later one stays.
+    """
+    tutor, count = desk.scratch / "tutor", desk.scratch / "started"
+    tutor.write_text(
+        f"#!/bin/sh\necho $2 >>{count}\n[ $(wc -l <{count}) = 1 ] && s=1 || s=600\n"
+        "exec xterm -class tutor -title New -e sleep $s\n"
+    )
+    tutor.chmod(0o755)
+    desk.env["EXERCISE_TUTOR"] = str(tutor)
+    desk.i3("workspace 1")
+    desk.start("xterm", "-class", "tutor", "-title", "Old", "-e", "sleep", "600")
+    time.sleep(1)
+    hold = desk.start(str(HOLD), "--tutor", "/learn/ts/arrays")
+    time.sleep(4)
+    routes = count.read_text().split()
+    held = {"Old": ("exercise", True)}
+    seen = [("the open tutor takes the screen", _tutor(desk) == held)]
+    seen.append(("... and got the route once", routes == ["/learn/ts/arrays"]))
+    desk.keys("super+2", "super+shift+q", "ctrl+w", "alt+F4")
+    seen.append(("... and shortcuts are dead", _tutor(desk) == held))
+    desk.i3('[title="Old"] kill')
+    time.sleep(3)
+    seen.append(
+        ("a closed tutor opens again", _tutor(desk) == {"New": ("exercise", True)})
+    )
+    if hold.stdin is not None:
+        hold.stdin.close()
+    free = hold.wait(5) == 0 and _tutor(desk) == {"New": ("exercise", False)}
+    seen.append(("the lock dies: the tutor stays, the PC is free", free))
+    return seen
+
+
+def _tutor(desk: Desk) -> dict[str, tuple[str, bool]]:
+    """Where the tutor windows are."""
+    found = desk.windows()
+    return {name: found[name] for name in ("Old", "New") if name in found}
+
+
 def main() -> int:
     """Run the checks on a hidden desktop."""
     with tempfile.TemporaryDirectory() as scratch:
         desk = Desk(Path(scratch))
         try:
-            seen = checks(desk)
+            seen = [*checks(desk), *tutor_checks(desk)]
         finally:
             desk.close()
     for name, passed in seen:

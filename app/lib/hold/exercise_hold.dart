@@ -35,16 +35,21 @@ enum HoldEnd {
 /// Starts one of the two programs and returns how to end it.
 typedef Launch = Future<void Function()> Function();
 
-/// One of the two windows: whether it is there, and when it was last started.
+/// One of the windows: whether it is there, and when it was last started.
 class _Slot {
   new(
     this.launch, {
+    required this.fits,
     required this.patience,
     required this.tries,
     this.quickEnd = Duration.zero,
+    this.shared = false,
   });
 
   final Launch launch;
+
+  /// Whether a window is the one this slot waits for.
+  final bool Function(I3Window) fits;
 
   /// How long a start may take before it counts as failed.
   final Duration patience;
@@ -55,6 +60,10 @@ class _Slot {
   /// A window gone sooner than this counts as a failed start. Zero for the
   /// page: closing it twice in a row must not end the hold.
   final Duration quickEnd;
+
+  /// Whether a window from before the hold may be the one. The tutor hands its
+  /// route to the window that is already open, and the new one closes itself.
+  final bool shared;
 
   int? id;
   int failed = 0;
@@ -76,36 +85,76 @@ class _Slot {
   }
 
   /// Follows the window: gone means due again, found means it worked.
-  void follow(I3Scene scene, Duration now, bool Function(I3Window) fits) {
-    if (id != null && scene.window(id) == null) {
+  void follow(I3Scene scene, Duration now, Set<int> before) {
+    // Before the start, a window that fits has not been given the route yet.
+    if (started == null || scene.window(id) != null) return;
+    final lost = id != null;
+    id = _find(scene, before);
+    if (id != null) {
+      found = now;
+    } else if (lost) {
       failed = now - found < quickEnd ? failed + 1 : 0;
-      id = null;
       started = null;
     }
-    if (id != null) return;
-    id = scene.windows.where(fits).firstOrNull?.id;
-    if (id != null) found = now;
   }
+
+  int? _find(I3Scene scene, Set<int> before) => scene.windows
+      .where((it) => fits(it) && (shared || !before.contains(it.id)))
+      .firstOrNull
+      ?.id;
 }
 
 /// The screen; [run] returns when it is over.
 class ExerciseHold {
-  /// Holds with [_i3], starting the page and the coach with the two launchers.
+  /// Holds with [i3], starting the page and the coach with the two launchers.
   new({
-    required this._i3,
+    required I3Client i3,
     required Launch page,
     required Launch coach,
-    required this._log,
+    required void Function(String line) log,
     Duration Function()? now,
-    this._look = const Duration(milliseconds: 500),
-  }) : _now = now ?? _clock(),
-       _page = _Slot(page, patience: const Duration(seconds: 30), tries: 2),
-       _coach = _Slot(
-         coach,
-         patience: const Duration(seconds: 10),
-         tries: 3,
-         quickEnd: const Duration(seconds: 5),
+    Duration look = _kLook,
+  }) : this._(
+         i3,
+         log,
+         look,
+         now ?? _clock(),
+         _Slot(page, fits: isExercise, patience: _kPatience, tries: 2),
+         _Slot(
+           coach,
+           fits: (window) => window.wmClass == kCoachClass,
+           patience: const Duration(seconds: 10),
+           tries: 3,
+           quickEnd: const Duration(seconds: 5),
+         ),
        );
+
+  /// Holds the tutor alone; [tutor] starts it.
+  new tutor({
+    required I3Client i3,
+    required Launch tutor,
+    required void Function(String line) log,
+    Duration Function()? now,
+    Duration look = _kLook,
+  }) : this._(
+         i3,
+         log,
+         look,
+         now ?? _clock(),
+         _Slot(
+           tutor,
+           fits: (window) => window.wmClass == kTutorClass,
+           patience: _kPatience,
+           tries: 2,
+           shared: true,
+         ),
+         null,
+       );
+
+  new _(this._i3, this._log, this._look, this._now, this._page, this._coach);
+
+  static const _kLook = Duration(milliseconds: 500);
+  static const _kPatience = Duration(seconds: 30);
 
   /// i3 may miss this many looks in a row before it counts as gone.
   static const _kMisses = 5;
@@ -115,7 +164,7 @@ class ExerciseHold {
   final Duration _look;
   final Duration Function() _now;
   final _Slot _page;
-  final _Slot _coach;
+  final _Slot? _coach;
   var _before = const <int>{};
 
   static Duration Function() _clock() {
@@ -161,29 +210,21 @@ class ExerciseHold {
   Future<void> _step() async {
     final scene = await _i3.scene();
     final now = _now();
-    _page.follow(
-      scene,
-      now,
-      (window) => !_before.contains(window.id) && isExercise(window),
-    );
-    _coach.follow(
-      scene,
-      now,
-      (window) => !_before.contains(window.id) && window.wmClass == kCoachClass,
-    );
-    final steps = holdSteps(scene, page: _page.id, coach: _coach.id);
+    _page.follow(scene, now, _before);
+    _coach?.follow(scene, now, _before);
+    final steps = holdSteps(scene, page: _page.id, coach: _coach?.id);
     if (steps.isNotEmpty) await _i3.command(steps);
     // Only on the held workspace, so both windows open where they belong.
     if (scene.workspace != kHoldWorkspace) return;
     await _page.tend(now);
-    if (_page.id != null) await _coach.tend(now);
+    if (_page.id != null) await _coach?.tend(now);
   }
 
   Future<void> _release() async {
-    _coach.end?.call();
+    _coach?.end?.call();
     try {
       final scene = await _i3.scene();
-      await _i3.command(releaseSteps(scene, page: _page.id, coach: _coach.id));
+      await _i3.command(releaseSteps(scene, page: _page.id, coach: _coach?.id));
     } on I3Unreachable catch (error) {
       _log('the PC may still be held: $error');
     }

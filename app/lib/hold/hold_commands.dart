@@ -1,8 +1,11 @@
-/// The two programs on the exercise screen: the page and the coach.
+/// The programs on the held screen: the page and the coach, or the tutor.
 library;
 
 /// `WM_CLASS` of the coach's window. `_focus_sight.py` knows the same name.
 const kCoachClass = 'leetcode-coach';
+
+/// `WM_CLASS` of the tutor's window (`--class=tutor` in its `run.sh`).
+const kTutorClass = 'tutor';
 
 /// Both get their own scope, as in `_browser.py`: stopping the lock's service
 /// must not close the page being solved in, and that service may not swap.
@@ -17,6 +20,14 @@ List<String> pageCommand(String url, Map<String, String> env) => [
   env['EXERCISE_BROWSER'] ?? 'helium-browser',
   '--new-window',
   url,
+];
+
+/// The tutor on [route], through its own launcher.
+List<String> tutorCommand(String route, Map<String, String> env) => [
+  ..._kOwnScope,
+  env['EXERCISE_TUTOR'] ?? '${env['HOME'] ?? ''}/.local/bin/tutor',
+  '--route',
+  route,
 ];
 
 /// Claude with `/leetcode <url>` in a terminal, in a sandbox.
