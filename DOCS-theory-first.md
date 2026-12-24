@@ -21,18 +21,25 @@ unit back in `theory`.
 
 ## Inputs, and why each is trusted
 
-- **Theory done**: verified rows of the tutor's `module_state.json` (C2), the
-  latest per (subject, module) by `at`, then file order. No row = not done.
-  One row that fails its signature makes the whole file "cannot check":
-  dropping it could only un-do a module and pay theory again (e2e,
-  2026-11-22). The tutor's `DOCS-contract-module-state.md` "Reader rules"
-  states the same rule. While it holds, the last signed phase stays, no
-  theory credit mints, solves still pay, and the lock keeps its Open rows,
-  hatch and break-glass. The tutor never writes an unsigned row, so the fix
-  is to delete the bad row by hand. Unverified C1 rows are just dropped:
-  that only pays less.
-  The tutor's unsigned `log.jsonl`/`cards.json` never decide (`_theory` is
-  banned from every decider, `test_display_only_imports.py`).
+- The tutor signs `module_state.json`, and that file says which modules you have done.
+  - The guard takes the last good row of each module.
+  - You have not done a module that has no row.
+  - One bad row makes the guard trust no row in the file.
+  - The guard may skip a bad row in one case only.
+  - The same module must have a good row with a later `at`.
+  - The bad row then has no say.
+  - A new PC has a new key.
+  - That key makes the old rows bad.
+  - The tutor then signs each module again on that PC.
+  - You find the same rule in `DOCS-contract-module-state.md` of the tutor.
+- The guard keeps the last signed phase when it can not check that file.
+  - The tutor then pays nothing, but solves still pay.
+  - The lock keeps its rows, its hatch and its `break-glass`.
+  - You can take the bad row out by hand.
+  - The tutor signs each row that it writes.
+- The guard drops bad rows of `ledger.json`, because that can only pay less.
+- The guard shows `log.jsonl` and `cards.json`, but they do not set the phase.
+  - `test_display_only_imports.py` checks that.
 - **Solved**: trusted `credit` and `seen` rows in the guard ledger.
 - **A unit's Easy set**: the pool cache split by `claim_order`, premium
   problems left out (a premium Easy can never be opened, so the unit could

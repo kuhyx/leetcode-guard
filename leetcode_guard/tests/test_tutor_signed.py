@@ -7,6 +7,8 @@ import json
 import logging
 from typing import TYPE_CHECKING
 
+import pytest
+
 from leetcode_guard import _tutor_signed
 from leetcode_guard._tutor_minutes import teaching_minutes
 from leetcode_guard._tutor_signed import module_done, signed_rows
@@ -19,8 +21,6 @@ from leetcode_guard.tests._tutor_fixtures import (
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-    import pytest
 
 NOON = datetime(2026, 11, 22, 12, 0).astimezone()
 DAY = NOON.date()
@@ -149,3 +149,61 @@ def test_teaching_minutes_follow_earned_times_rules(hmac_key: Path):
 def test_the_scratch_tutor_dir_is_in_force(tmp_path: Path):
     """The suite never reads the live tutor's files."""
     assert tmp_path / "tutor" == _tutor_signed.TUTOR_DIR
+
+
+def _other_pc(hmac_key: Path) -> Path:
+    """The key of the PC that ran the tutor before."""
+    other = hmac_key.with_name("other-pc.key")
+    other.write_bytes(b"another key")
+    return other
+
+
+def test_an_older_row_of_another_pc_is_skipped(
+    hmac_key: Path, caplog: pytest.LogCaptureFixture
+):
+    """The tutor signed the module again here: the file is readable, quietly."""
+    write_tutor(
+        "module_state.json",
+        [
+            state_row("arrays", done=True, at=100, key_file=_other_pc(hmac_key)),
+            state_row("arrays", done=False, at=200, key_file=hmac_key, n=2),
+        ],
+    )
+
+    with caplog.at_level(logging.WARNING):
+        rows = signed_rows("module_state.json", key_file=hmac_key, strict=True)
+
+    assert rows is not None
+    assert module_done(rows) == {(ALGO, "arrays"): False}
+    assert "unverified" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("module", "at"), [("arrays", 200), ("arrays", 300), ("dp", 1)]
+)
+def test_a_row_that_could_change_the_answer_is_cannot_check(
+    hmac_key: Path, caplog: pytest.LogCaptureFixture, module: str, at: float
+):
+    """As new as the verified row, newer, or the only one of its module."""
+    write_tutor(
+        "module_state.json",
+        [
+            state_row("arrays", done=True, at=200, key_file=hmac_key),
+            state_row(module, done=False, at=at, key_file=_other_pc(hmac_key)),
+            state_row("arrays", done=False, at=100, key_file=_other_pc(hmac_key)),
+        ],
+    )
+
+    with caplog.at_level(logging.WARNING):
+        rows = signed_rows("module_state.json", key_file=hmac_key, strict=True)
+
+    assert rows is None
+    assert "1 unverified rows: cannot check" in caplog.text
+
+
+def test_a_row_that_is_no_state_row_is_cannot_check(hmac_key: Path):
+    """Only ``module_state`` rows have an order; anything else is unknown."""
+    good = state_row("arrays", done=True, at=200, key_file=hmac_key)
+    for bad in ("text", {**good, "kind": "review_due"}):
+        write_tutor("module_state.json", [good, bad])
+        assert signed_rows("module_state.json", key_file=hmac_key, strict=True) is None

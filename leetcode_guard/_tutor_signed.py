@@ -96,6 +96,23 @@ _VERDICTS: ContentMemo[_Verdict] = ContentMemo()
 tutor ledger ran on the Tk thread every poll (c890f31a); now once per change."""
 
 
+def _superseded(bad: list[object], kept: list[Row]) -> int:
+    """How many ``bad`` rows a verified row of the same module already replaces.
+
+    The tutor moves between PCs with its files, and each PC has its own key: the
+    rows of the other PC never verify here, and the tutor signs every module
+    again when it starts (kuhy, 2026-12-24). A row older than a verified one of
+    its module could not change the latest state even if it were genuine, so skipping it
+    is no more than deleting it. Only ``module_state`` rows have such an order.
+    """
+    latest = module_states(kept)
+    states = [_state(row) for row in bad if isinstance(row, dict)]
+    return sum(
+        state is not None and state[0] in latest and state[1] < latest[state[0]][0]
+        for state in states
+    )
+
+
 def _judge(
     document: object, path: Path, *, strict: bool, key_file: Path | None
 ) -> _Verdict:
@@ -106,13 +123,17 @@ def _judge(
     if document is MISSING or not isinstance(rows, list):
         log.warning("tutor file %s missing or malformed: cannot check", path)
         return _Verdict(None, tuple(warnings))
-    kept = [row for row in rows if _verified(row, key_file, log)]
-    if len(kept) != len(rows):
+    kept: list[Row] = []
+    bad: list[object] = []
+    for row in rows:
+        (kept if _verified(row, key_file, log) else bad).append(row)
+    if bad:
         if strict:
-            log.warning(
-                "%s: %d unverified rows: cannot check", path, len(rows) - len(kept)
-            )
-            return _Verdict(None, tuple(warnings))
+            unknown = len(bad) - _superseded(bad, kept)
+            if unknown:
+                log.warning("%s: %d unverified rows: cannot check", path, unknown)
+                return _Verdict(None, tuple(warnings))
+            return _Verdict(tuple(kept), tuple(warnings))
         log.warning("%s: %d unverified rows ignored", path, len(rows) - len(kept))
     return _Verdict(tuple(kept), tuple(warnings))
 
@@ -139,7 +160,8 @@ def signed_rows(
     warning per read; it can never be counted, and dropping it never raises.
     ``strict`` (C2) makes such a row "cannot check" instead: a dropped minutes
     row can only pay less, but a dropped state row can un-do a module, which
-    would pay theory again. ``reasons`` (a per-poll reader that logs once itself)
+    would pay theory again. One that a verified row replaces is only skipped
+    (:func:`_superseded`). ``reasons`` (a per-poll reader that logs once itself)
     logs nothing and collects each message there instead.
 
     The verdict is remembered by the digest of the file's bytes and the key's
