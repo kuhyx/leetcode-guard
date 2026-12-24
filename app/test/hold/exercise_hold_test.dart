@@ -239,16 +239,18 @@ void main() {
       starts = 0;
     });
 
-    Future<HoldEnd> hold(void Function() opened) => ExerciseHold.tutor(
-      i3: i3.client,
-      tutor: () async {
-        starts++;
-        opened();
-        return () {};
-      },
-      log: fail,
-      look: const Duration(milliseconds: 1),
-    ).run(stop.future);
+    Future<HoldEnd> hold(void Function() opened, {bool adopt = false}) =>
+        ExerciseHold.tutor(
+          i3: i3.client,
+          tutor: () async {
+            starts++;
+            opened();
+            return () {};
+          },
+          log: fail,
+          adopt: adopt,
+          look: const Duration(milliseconds: 1),
+        ).run(stop.future);
 
     Future<void> until(bool Function() met) async {
       for (var i = 0; i < 2000 && !met(); i++) {
@@ -277,6 +279,25 @@ void main() {
       i3.close(short.single);
       await until(() => i3.full.contains(open.id));
       expect((starts, open.workspace), (1, 'exercise'));
+      stop.complete();
+      expect(await end, HoldEnd.stopped);
+    });
+
+    test('the home page takes an open tutor as it is', () async {
+      final open = i3.open('Tutor', kTutorClass);
+      final end = hold(() => i3.open('Tutor', kTutorClass), adopt: true);
+      await until(() => i3.full.contains(open.id));
+      expect((starts, i3.windows.length), (0, 1));
+      i3.close(open);
+      await until(() => starts == 1 && i3.full.isNotEmpty);
+      stop.complete();
+      expect(await end, HoldEnd.stopped);
+    });
+
+    test('the home page without an open tutor starts one', () async {
+      final end = hold(() => i3.open('Tutor', kTutorClass), adopt: true);
+      await until(() => i3.full.isNotEmpty);
+      expect(starts, 1);
       stop.complete();
       expect(await end, HoldEnd.stopped);
     });

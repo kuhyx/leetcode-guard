@@ -141,6 +141,24 @@ void main() {
     expect(find.byType(LeetcodeView), findsNothing);
   });
 
+  testWidgets('a phone without animations does not cut the 30 s short', (
+    tester,
+  ) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await open(tester);
+    await says(tester, _before);
+    final press = await tester.startGesture(
+      tester.getCenter(find.byKey(kLetGoKey)),
+    );
+    await tester.pump();
+    await tester.pump(kLetGoPress - const Duration(seconds: 1));
+    await tester.pump();
+    expect(phone.on, isTrue);
+    await press.up();
+  });
+
   testWidgets('a phone that can not be held says so and lets him out', (
     tester,
   ) async {

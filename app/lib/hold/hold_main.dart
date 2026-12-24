@@ -49,6 +49,7 @@ Future<int> holdMain(
                 i3: client,
                 tutor: _launcher(tutorCommand(target, env), start, log),
                 log: log,
+                adopt: target == kTutorHome,
               )
             : ExerciseHold(
                 i3: client,

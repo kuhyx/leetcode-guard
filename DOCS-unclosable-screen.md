@@ -58,6 +58,11 @@ The learn button and the row with due cards hold the tutor in the same way, with
 | The lock can not read the tutor's files: the tutor stays, and `Back to lock` works | `task_done` |
 | The chat that adds cards has no end: only `Back to lock` ends it | `tutor_task` |
 
+The tutor has its own lock (`gate_hold.py` in that repo). That lock starts this program too:
+
+- The lock starts it as `exercise_hold --tutor /`.
+- The program takes the tutor window you have. It starts a new one only if you have none.
+
 - If you close the page (a middle click on its tab does that), the hold opens it again.
 - Claude runs in a sandbox: it can not reach i3, systemd, the display or other processes.
 - `Ctrl+Alt+F2` does nothing while the screen is held.
@@ -93,6 +98,7 @@ You start a LeetCode task in the phone app. Only then can the app hold the phone
 - The home button and the list of apps do nothing while it holds.
 - You solve a task, and the phone is free. A green check shows it.
 - You press the lock for 30 seconds if you want to leave.
+  Android can turn off all things that move. The app still waits the full 30 seconds.
 - The search and the coach have a button each. You close them, and you see LeetCode again.
 
 | What happens | What the app does |
@@ -110,6 +116,8 @@ A call or the clock rang, and you saw no button for it. Now each one shows its o
 
 - The app `com.kuhy.phone` shows you the call at once.
 - The app hears the clock ring, and it brings the clock up. Then you can stop the sound.
+  The app does this too if the clock rang before the hold.
+- The app knows only the clock `com.kuhy.clock`. You can not stop any other clock.
 
 You must not use `LOCK_TASK_FEATURE_NOTIFICATIONS` for this. Android wants the home button with it.
 We ran a test on Android 16. The home button then took us out of the task.

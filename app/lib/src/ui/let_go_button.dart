@@ -26,11 +26,16 @@ class LetGoButton extends StatefulWidget {
 
 class _LetGoButtonState extends State<LetGoButton>
     with SingleTickerProviderStateMixin {
+  // `preserve`: with animations off in Android, Flutter runs the others at a
+  // twentieth of their time, and 30 s took 1.5 s (found 2026-12-24).
   late final AnimationController _ring =
-      AnimationController(vsync: this, duration: kLetGoPress)
-        ..addStatusListener((status) {
-          if (status == AnimationStatus.completed) widget.onLetGo();
-        });
+      AnimationController(
+        vsync: this,
+        duration: kLetGoPress,
+        animationBehavior: AnimationBehavior.preserve,
+      )..addStatusListener((status) {
+        if (status == AnimationStatus.completed) widget.onLetGo();
+      });
 
   @override
   void dispose() {

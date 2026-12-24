@@ -23,21 +23,32 @@ class MainActivity : FlutterActivity() {
     /**
      * A held screen shows no notifications, and an alarm shows itself as one
      * while the phone is in use: it would ring with no way to stop it. So when
-     * an alarm sounds, the clock comes up; focus-owner lists it.
+     * an alarm sounds, the clock comes up. By name, because it is the one clock
+     * focus-owner lists: with a second one, Android would ask which to open.
      */
     private val alarms = object : AudioManager.AudioPlaybackCallback() {
         private var sounding = false
 
         override fun onPlaybackConfigChanged(configs: List<AudioPlaybackConfiguration>) {
             val before = sounding
-            sounding = configs.any { it.audioAttributes.usage == AudioAttributes.USAGE_ALARM }
-            if (before || !sounding || !isHeld()) return
-            try {
-                startActivity(Intent(AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            } catch (e: RuntimeException) {
-                // No clock app, or one that is not listed.
-                Log.w("LeetGuard", "the clock did not open", e)
-            }
+            sounding = hasAlarm(configs)
+            if (!before && sounding && isHeld()) showClock()
+        }
+    }
+
+    private fun hasAlarm(configs: List<AudioPlaybackConfiguration>): Boolean =
+        configs.any { it.audioAttributes.usage == AudioAttributes.USAGE_ALARM }
+
+    private fun showClock() {
+        try {
+            startActivity(
+                Intent(AlarmClock.ACTION_SHOW_ALARMS)
+                    .setPackage("com.kuhy.clock")
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        } catch (e: RuntimeException) {
+            // Not installed, or not listed.
+            Log.w("LeetGuard", "the clock did not open", e)
         }
     }
 
@@ -99,7 +110,12 @@ class MainActivity : FlutterActivity() {
             Log.w("LeetGuard", "startLockTask refused", e)
             return done(false)
         }
-        settle(true, SETTLE_TRIES, done)
+        settle(true, SETTLE_TRIES) { held ->
+            // One that rang before the hold is hidden by it just the same.
+            val audio = getSystemService(AudioManager::class.java)
+            if (held && hasAlarm(audio.activePlaybackConfigurations)) showClock()
+            done(held)
+        }
     }
 
     private fun endHold(done: (Boolean) -> Unit) {

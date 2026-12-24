@@ -66,11 +66,13 @@ class ExerciseHold {
          ),
        );
 
-  /// Holds the tutor alone; [tutor] starts it.
+  /// Holds the tutor alone; [tutor] starts it. With [adopt], a tutor window
+  /// that is already open is taken as it is.
   new tutor({
     required I3Client i3,
     required Launch tutor,
     required void Function(String line) log,
+    bool adopt = false,
     Duration Function()? now,
     Duration look = _kLook,
   }) : this._(
@@ -84,6 +86,7 @@ class ExerciseHold {
            patience: _kPatience,
            tries: 2,
            shared: true,
+           adopt: adopt,
          ),
          null,
          null,

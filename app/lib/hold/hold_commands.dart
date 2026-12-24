@@ -8,6 +8,10 @@ const kCoachClass = 'leetcode-coach';
 /// `WM_CLASS` of the tutor's window (`--class=tutor` in its `run.sh`).
 const kTutorClass = 'tutor';
 
+/// The tutor's home page. Its launcher hands the lesson routes to the window
+/// that is open, but opens a second one for this.
+const kTutorHome = '/';
+
 /// Both get their own scope, as in `_browser.py`: stopping the lock's service
 /// must not close the page being solved in, and that service may not swap.
 const kOwnScope = ['systemd-run', '--user', '--scope', '--collect', '--quiet'];

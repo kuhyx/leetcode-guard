@@ -94,6 +94,15 @@ void main() {
     expect(await code, 0);
   });
 
+  test("the tutor's home page is taken from an open tutor", () async {
+    final open = i3.open('Tutor', kTutorClass);
+    final code = run(['--tutor', kTutorHome]);
+    await until(() => i3.full.contains(open.id));
+    expect(i3.windows.single, open);
+    signals.add(null);
+    expect(await code, 0);
+  });
+
   test('a line on the pipe turns to the extra tab', () async {
     final code = run(['--url', _kUrl]);
     await until(() => i3.held);

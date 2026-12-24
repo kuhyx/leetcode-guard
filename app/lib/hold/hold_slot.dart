@@ -16,6 +16,7 @@ class HoldSlot {
     required this.tries,
     this.quickEnd = Duration.zero,
     this.shared = false,
+    this.adopt = false,
   });
 
   /// Starts the program.
@@ -37,6 +38,10 @@ class HoldSlot {
   /// Whether a window from before the hold may be the one. The tutor hands its
   /// route to the window that is already open, and the new one closes itself.
   final bool shared;
+
+  /// Whether such a window will do as it is, without a start. For the tutor's
+  /// home page: a start with that route would open a second window.
+  final bool adopt;
 
   /// The window, once it is there.
   int? id;
@@ -73,7 +78,7 @@ class HoldSlot {
   /// Follows the window: gone means due again, found means it worked.
   void follow(I3Scene scene, Duration now, Set<int> before) {
     // Before the start, a window that fits has not been given the route yet.
-    if (started == null || scene.window(id) != null) return;
+    if ((started == null && !adopt) || scene.window(id) != null) return;
     final lost = id != null;
     id = _find(scene, before);
     if (id != null) {
