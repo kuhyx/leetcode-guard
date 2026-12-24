@@ -10,6 +10,7 @@ grep passes while a violation arrives through ``_ledger_io``.
 from __future__ import annotations
 
 import ast
+from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -62,7 +63,8 @@ SNAPSHOT_SIDE = (
 )
 
 
-def _imports(name: str) -> set[str]:
+@cache
+def _imports(name: str) -> frozenset[str]:
     """Every ``leetcode_guard`` module ``name`` imports, TYPE_CHECKING included."""
     tree = ast.parse((PACKAGE / f"{name}.py").read_text(encoding="utf-8"))
     found: set[str] = set()
@@ -79,7 +81,7 @@ def _imports(name: str) -> set[str]:
                 for alias in node.names
                 if alias.name.startswith("leetcode_guard.")
             )
-    return {item for item in found if (PACKAGE / f"{item}.py").exists()}
+    return frozenset(item for item in found if (PACKAGE / f"{item}.py").exists())
 
 
 def _closure(roots: tuple[str, ...]) -> set[str]:

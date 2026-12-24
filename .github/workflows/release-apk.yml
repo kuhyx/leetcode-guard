@@ -8,6 +8,13 @@ on:
     # still leave it monotonic.
     paths:
       - 'app/**'
+      # The PC programs and the tests are not in the APK: main.dart imports none
+      # of them. Take a line out here before main.dart imports from it.
+      - '!app/bin/**'
+      - '!app/lib/desktop/**'
+      - '!app/lib/hold/**'
+      - '!app/test/**'
+      - '!app/tool/**'
       - 'app/.fvmrc'
       - '.github/workflows/release-apk.yml'
   # Lets a release be rebuilt from the current main without a dummy commit.
