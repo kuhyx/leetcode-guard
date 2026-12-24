@@ -21,7 +21,9 @@ main() {
     # Prefer the local (worktree) copy so every worktree shares one consistent
     # gate-stamp location regardless of which worktree stamped; fall back to
     # the shared tool otherwise.
-    if [[ -x "$LOCAL_GATE" ]]; then
+    # `check` is always the shared one: it tests the pushed changes when there is
+    # no stamp, within the 10 s a push may take. Both use the same stamp file.
+    if [[ -x "$LOCAL_GATE" && ! ( "${1:-}" == check && -x "$SHARED_GATE" ) ]]; then
         exec bash "$LOCAL_GATE" "$@"
     fi
 
