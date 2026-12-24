@@ -12,12 +12,18 @@ cd "$(git rev-parse --show-toplevel)"
 CHANGED=()
 while IFS= read -r f; do
     [[ -n "$f" && -e "$f" ]] && CHANGED+=("$f")
-done < <({ git diff --name-only HEAD 2>/dev/null || true; git ls-files --others --exclude-standard; } | sort -u)
+done < <({ git diff --name-only "${TEST_CHANGED_BASE:-HEAD}" 2>/dev/null || true; git ls-files --others --exclude-standard; } | sort -u)
 
+# The venv of this folder, else of the main checkout: a linked worktree has none.
 pytest_run() {
-    if [[ -f uv.lock ]]; then uv run pytest "$@"
-    elif [[ -f poetry.lock ]]; then poetry run pytest "$@"
-    else python3 -m pytest "$@"; fi
+    local py=python3 dir main venv
+    main="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
+    for dir in "$main" "$PWD"; do
+        for venv in .ci-mirror-venv venv .venv; do
+            [[ -x "$dir/$venv/bin/python" ]] && py="$dir/$venv/bin/python"
+        done
+    done
+    "$py" -m pytest "$@"
 }
 
 if grep -qs testmon pyproject.toml requirements*.txt; then
