@@ -15,6 +15,8 @@ Environment=XAUTHORITY=%h/.Xauthority
 # that takes (gatelock.wait_for_x_server, unbounded). A fixed delay is either
 # too short on a slow boot or wasted on a fast one.
 ExecStart=/usr/bin/python3 -m leetcode_guard --production
+# If the exercise screen was killed with the lock, i3's shortcuts are still off.
+ExecStopPost=-/usr/bin/i3-msg mode default
 # Never swapped (2026-11-22, perf.slow tk.mainloop c890f31a, up to 1.7 s).
 # The idle lock had 57 MB in swap; with zram full its pages went to the disk
 # swapfiles, and under build load every Tk tick waited on swap-in. Only the

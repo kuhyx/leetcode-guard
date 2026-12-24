@@ -11,7 +11,8 @@ still one press (the 2026-08-05 rule).
 * Then :data:`AWAY_LIMIT_S` away in total. Time on the exercise earns it back at
   :data:`REFILL` per second; a new Open does not, or pressing it would be the
   new bypass.
-* ``UNKNOWN`` and another lock on the screen count nothing (``_focus_sight``).
+* ``UNKNOWN``, another lock on the screen and Claude on a held exercise screen
+  (``_hold``) count nothing (``_focus_sight``).
 
 It decides no credit, charge or settled day: only which of its two states an
 unpaid lock is in.
@@ -26,12 +27,14 @@ from typing import TYPE_CHECKING, Any, Final, Protocol
 from gatelock import stronger_claims
 
 from leetcode_guard._focus_sight import FocusWatch, Sight
+from leetcode_guard._hold import screen_held
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from gatelock import Arbiter
 
+    from leetcode_guard._lock_deps import GuardDeps
     from leetcode_guard._lock_state import RunState
 
 _logger: Final = logging.getLogger(__name__)
@@ -74,6 +77,7 @@ class LeashHost(Protocol):
 
     root: Any
     run_state: RunState
+    deps: GuardDeps
 
     def back_to_lock(self) -> None:
         """End study mode for a real reason and re-assert the lock."""
@@ -105,7 +109,10 @@ class StudyLeash:
         self.budget.opened()
         if self.watch is not None:
             return
-        self.watch = FocusWatch(lambda: bool(stronger_claims(self._arbiter)))
+        self.watch = FocusWatch(
+            lambda: bool(stronger_claims(self._arbiter)),
+            lambda: screen_held(self._host.deps),
+        )
         self.watch.start()
         self._last = self._now()
         self._job = self._host.root.after(TICK_MS, self.tick)

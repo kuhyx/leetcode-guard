@@ -46,7 +46,7 @@ def watch_exit(
         try:
             status = poll()
         except Exception:  # pylint: disable=broad-exception-caught
-            _logger.exception("could not poll the tutor launcher; no longer watching")
+            _logger.exception("could not poll the launcher; no longer watching")
             return
         if status is None:
             after(WATCH_MS, tick)

@@ -108,7 +108,7 @@ def test_a_poll_that_raises_stops_the_watch_and_is_logged(
         assert loop.run() == 1
 
     assert failed == []
-    assert "could not poll the tutor launcher" in caplog.text
+    assert "could not poll the launcher" in caplog.text
 
 
 def test_a_status_that_is_not_an_int_is_not_a_failure():

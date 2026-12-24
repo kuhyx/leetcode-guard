@@ -1,7 +1,9 @@
 # Can i3 hold a screen that you can not close? (2026-12-24)
 
-Yes. This was a test on a hidden screen (Xvfb, i3 4.25.1), and no code uses it yet.
-It is the first step of the new lock screen: LeetCode on the left, Claude on the right.
+Yes. The first test ran on a hidden screen (Xvfb, i3 4.25.1).
+Now the lock can use it: LeetCode on the left, Claude on the right.
+**It is off** until the i3 config has the mode from `app/tool/i3-exercise.conf`.
+Without that mode, `Open` works as before.
 The lock of today grabs the keyboard, so you can not type in a browser.
 This way needs no grab.
 
@@ -36,10 +38,32 @@ i3 says `success` in the first two cases and does nothing. Read the state back e
 | Reload, or fullscreen turned off | back within 1 s |
 | The page process is killed | the screen stays, but the page is gone |
 
-## Not covered yet
+## How the lock uses it
 
-- The mouse can still close the browser tab, so the lock must open the page again.
-- Whoever can run `i3-msg` or kill the guard can end the lock. That includes a Claude session with a shell on the right.
-- Ctrl+Alt+F2 (text console) was not part of the test.
-- Helium ran with an empty profile. The logged-in one was not tried.
-- The test had one monitor, as this PC has now. Fullscreen covers one monitor only.
+| Step | Where |
+|---|---|
+| `Open` asks if i3 has the mode; if not, the plain browser opens | `ScreenHold.ready` in `_hold.py` |
+| The Dart program opens the page and Claude, and holds them | `app/bin/exercise_hold.dart` |
+| `Back to lock`, a solve or a restart of the lock ends the hold | `release_screen` |
+| The hold dies: the plain browser opens, and the lock does not try the hold again | `OpenButton` in `_lock_open.py` |
+| The lock dies: its pipe closes, and the hold gives the PC back | stdin of the Dart program |
+
+- If you close the page (a middle click on its tab does that), the hold opens it again.
+- Claude runs in a sandbox: it can not reach i3, systemd, the display or other processes.
+- `Ctrl+Alt+F2` does nothing while the screen is held.
+- The page opens in the browser you use every day, so you are logged in.
+- The way out if both programs are dead: `Super+Ctrl+Shift+Escape`.
+- The hold asks the i3 of its own display. So a test on a hidden screen never holds the real one.
+
+## Limits
+
+- After a restart of the lock, study mode goes on without the hold. The time away still counts (`DOCS-study-leash.md`).
+- Fullscreen covers one monitor only. This PC has one now.
+- The strip lies over the top of the Claude window.
+
+## Checks on a real i3
+
+Build first: `cd app && dart build cli -t bin/exercise_hold.dart -o build/hold`.
+
+- `scripts/verify_exercise_hold.py`: the Dart program alone.
+- `scripts/verify_lock_hold.py`: the real lock with it.

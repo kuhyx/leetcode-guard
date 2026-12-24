@@ -157,6 +157,10 @@ class SuspendStepsMixin:
         mark_vt(self.lock, disabled=False)
         steps.append("vt-restored")
 
+    def free_vt(self) -> None:
+        """The exercise screen ended early: plain study mode has VT switching."""
+        self._restore_vt([])
+
     def _withdraw_surfaces(self, steps: list[str]) -> None:
         """Hide every lock surface, remembering how to bring it back.
 

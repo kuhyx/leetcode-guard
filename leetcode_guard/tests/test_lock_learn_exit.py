@@ -127,7 +127,7 @@ def test_no_watch_when_the_lock_could_not_stand_down(
     """A refused suspend spawns nothing, so there is nothing to watch."""
     guard = _guard(tmp_path, hmac_key)
     monkeypatch.setattr(
-        guard.session(), "suspend", lambda: MagicMock(ok=False, reason="no")
+        guard.session(), "suspend", lambda **_: MagicMock(ok=False, reason="no")
     )
 
     assert guard.open_learn(LEARN)

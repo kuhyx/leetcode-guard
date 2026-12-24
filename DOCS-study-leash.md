@@ -42,6 +42,7 @@ If it did, you could press it all day and skip the work.
 |---|---|
 | No python-xlib, an X error, or no window manager | "cannot check" is not "away"; the first two are logged once |
 | Another lock (diet, workout) is on the screen | counting stops until it is gone |
+| Claude, on the held exercise screen only (`DOCS-unclosable-screen.md`) | the page is next to it, and asking for help is fine |
 | A frozen or sleeping PC | one tick counts 2 s at most |
 | The demo | the leash never starts |
 

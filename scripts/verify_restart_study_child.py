@@ -22,7 +22,7 @@ from types import SimpleNamespace
 from typing import Any, Final
 from unittest.mock import patch
 
-from leetcode_guard import _cli, _lock_study
+from leetcode_guard import _cli, _lock_open
 from leetcode_guard._auth import AuthState
 from leetcode_guard._daycost import local_today
 from leetcode_guard._ledger_entries import bootstrap_entry
@@ -52,9 +52,9 @@ def _stubs() -> list[tuple[object, str, object]]:
         *quiet_cli(client),
         (_cli, "wait_for_x_server", lambda **_k: None),
         (_cli, "resolve_pool", lambda *_a, **_k: empty_pool),
-        (_lock_study, "find_opener", lambda: "/bin/true"),
+        (_lock_open, "find_opener", lambda: "/bin/true"),
         (
-            _lock_study,
+            _lock_open,
             "launch",
             lambda _url: SimpleNamespace(ok=True, reason="", command=()),
         ),

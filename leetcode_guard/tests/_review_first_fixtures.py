@@ -45,9 +45,9 @@ def install_tutor(monkeypatch: pytest.MonkeyPatch) -> list[str]:
         return MagicMock(ok=True, reason="opened")
 
     monkeypatch.setattr("leetcode_guard._lock_learn.launch_tutor", launch_tutor)
-    monkeypatch.setattr("leetcode_guard._lock_study.find_opener", lambda: "/x/open")
+    monkeypatch.setattr("leetcode_guard._lock_open.find_opener", lambda: "/x/open")
     monkeypatch.setattr(
-        "leetcode_guard._lock_study.launch",
+        "leetcode_guard._lock_open.launch",
         lambda url: pytest.fail(f"the browser was asked to open {url}"),
     )
     return launched

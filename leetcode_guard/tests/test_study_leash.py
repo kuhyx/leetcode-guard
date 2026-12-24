@@ -74,6 +74,19 @@ def test_look(fake, expected):
     assert look(fake, GoneError) is expected
 
 
+@pytest.mark.parametrize(
+    ("held", "expected"), [(True, Sight.COACH), (False, Sight.AWAY)]
+)
+def test_claude_counts_only_on_the_held_screen(held, expected):
+    """Anyone can give a terminal that class; the hold is what makes it safe."""
+    fake = display(title=b"Claude")
+    fake.create_resource_object().get_wm_class.return_value = (
+        "xterm",
+        "leetcode-coach",
+    )
+    assert look(fake, GoneError, held=held) is expected
+
+
 def spend(budget: AwayBudget, sight: Sight, seconds: float) -> bool:
     """Spend whole seconds one tick at a time; whether it ran out."""
     ran_out = False
@@ -108,7 +121,7 @@ def test_a_new_open_does_not_refill_but_work_does():
     assert budget.away == pytest.approx(2)
 
 
-@pytest.mark.parametrize("sight", [Sight.UNKNOWN, Sight.OTHER_LOCK])
+@pytest.mark.parametrize("sight", [Sight.UNKNOWN, Sight.OTHER_LOCK, Sight.COACH])
 def test_what_cannot_be_blamed_is_not_counted(sight):
     """No answer, or another lock on the screen, never re-locks."""
     assert not spend(AwayBudget(), sight, 500)
@@ -137,6 +150,9 @@ def test_the_lock_comes_back_by_itself(leash):
     strap.start()
     strap.start()  # a second Open while studying: still one loop
     host.root.after.assert_called_once()
+    other_lock, held = _study_leash.FocusWatch.call_args.args
+    assert not other_lock()
+    assert held()  # a MagicMock host holds its screen
     strap.watch.sight = Sight.AWAY
     ticks = 0
     while not host.back_to_lock.called:
@@ -169,7 +185,7 @@ def test_the_watch_reports_then_fails_to_unknown(monkeypatch):
     """While X answers, the sight is live; after an error it is UNKNOWN."""
     seen, others = [], iter([True, False])
     watch = FocusWatch(lambda: next(others))
-    monkeypatch.setattr(_focus_sight, "look", lambda *_: Sight.ON_TASK)
+    monkeypatch.setattr(_focus_sight, "look", lambda *_, **__: Sight.ON_TASK)
     monkeypatch.setattr(_focus_sight, "xlib_failures", lambda _: (OSError,))
 
     def wait(_seconds):

@@ -29,6 +29,7 @@ _logger: Final = logging.getLogger(__name__)
 LOOK_EVERY_S: Final = 1.0
 
 _TUTOR_CLASS: Final = "tutor"  # tutor/run.sh: --class=tutor
+_COACH_CLASS: Final = "leetcode-coach"  # app/lib/hold/hold_commands.dart
 _EXERCISE_TITLE: Final = re.compile(
     r"^leetcode\.com/|\S - LeetCode(?: [-\u2014] [^-\u2014]+)?$"
 )
@@ -42,6 +43,7 @@ class Sight(Enum):
 
     ON_TASK = "on task"
     AWAY = "away"
+    COACH = "Claude, on the held exercise screen"
     UNKNOWN = "cannot check"
     OTHER_LOCK = "another lock is up"
 
@@ -95,8 +97,12 @@ def _text(window: _Window, atom: int) -> str:
     return raw.decode("utf-8", "replace") if isinstance(raw, bytes) else str(raw)
 
 
-def look(display: _Display, gone: type[Exception]) -> Sight:
-    """What is focused now. No focused window (the page was closed) is away."""
+def look(display: _Display, gone: type[Exception], *, held: bool = False) -> Sight:
+    """What is focused now. No focused window (the page was closed) is away.
+
+    ``held``: only then is Claude's window part of the exercise screen. The hold
+    keeps the page beside it on LeetCode (``hold_plan.dart``).
+    """
     root = display.screen().root
     if (
         root.get_full_property(display.intern_atom("_NET_SUPPORTING_WM_CHECK"), 0)
@@ -109,18 +115,26 @@ def look(display: _Display, gone: type[Exception]) -> Sight:
     window = display.create_resource_object("window", active.value[0])
     with contextlib.suppress(gone):  # closed while we looked: away
         title = _text(window, display.intern_atom("_NET_WM_NAME"))
-        if is_exercise(tuple(window.get_wm_class() or ()), title):
+        wm_class = tuple(window.get_wm_class() or ())
+        if is_exercise(wm_class, title):
             return Sight.ON_TASK
+        if held and _COACH_CLASS in wm_class:
+            return Sight.COACH
     return Sight.AWAY
 
 
 class FocusWatch:
     """Keeps :attr:`sight` current from its own thread."""
 
-    def __init__(self, other_lock: Callable[[], bool]) -> None:
-        """``other_lock`` says whether a stronger lock owns the screen."""
+    def __init__(
+        self,
+        other_lock: Callable[[], bool],
+        held: Callable[[], bool] = lambda: False,
+    ) -> None:
+        """Whether a stronger lock owns the screen, and whether ``_hold`` holds it."""
         self.sight = Sight.UNKNOWN
         self._other_lock = other_lock
+        self._held = held
         self._stop = threading.Event()
 
     def start(self) -> bool:
@@ -146,7 +160,7 @@ class FocusWatch:
                     self.sight = (
                         Sight.OTHER_LOCK
                         if self._other_lock()
-                        else look(display, xerror.XError)
+                        else look(display, xerror.XError, held=self._held())
                     )
                     self._stop.wait(LOOK_EVERY_S)
         except xlib_failures(xerror) as exc:

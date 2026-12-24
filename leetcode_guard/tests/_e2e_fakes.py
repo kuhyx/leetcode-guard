@@ -81,6 +81,7 @@ def quiet_cli(client: Client) -> list[Patch]:
         (_cli, "defer_for_evening_lockdown", lambda _now: None),
         (_cli, "refresh_progress", lambda *_a, **_k: None),
         (_cli, "NUDGE_PORT", None),
+        (_cli, "ScreenHold", lambda: None),
         (_cli, "sync_quietly", lambda *_a, **_k: None),
         (lock_module, "sync_quietly", lambda *_a, **_k: None),
     ]

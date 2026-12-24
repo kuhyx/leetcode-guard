@@ -158,14 +158,14 @@ def test_a_launcher_that_raises_never_strands_the_machine_unlocked(
     machine. `launch` promises not to raise; this asserts the caller does not
     depend on that promise being kept."""
     monkeypatch.setattr(
-        "leetcode_guard._lock_study.find_opener", lambda: "/usr/bin/xdg-open"
+        "leetcode_guard._lock_open.find_opener", lambda: "/usr/bin/xdg-open"
     )
 
     def exploding_launch(_url):
         message = "embedded null byte"
         raise ValueError(message)
 
-    monkeypatch.setattr("leetcode_guard._lock_study.launch", exploding_launch)
+    monkeypatch.setattr("leetcode_guard._lock_open.launch", exploding_launch)
     guard = locked_guard(tmp_path, hmac_key, demo_mode=False)
 
     with caplog.at_level(logging.ERROR):

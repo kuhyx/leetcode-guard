@@ -60,7 +60,7 @@ def test_no_browser_means_the_lock_is_never_weakened(
     tmp_path: Path, hmac_key: Path, monkeypatch
 ):
     """The common failure -- nothing installed -- must not cost the grab."""
-    monkeypatch.setattr("leetcode_guard._lock_study.find_opener", lambda: None)
+    monkeypatch.setattr("leetcode_guard._lock_open.find_opener", lambda: None)
     guard = locked_guard(tmp_path, hmac_key)
 
     guard.open_problem(URL)
@@ -90,10 +90,10 @@ def test_a_failed_launch_after_suspend_puts_the_lock_back(
 ):
     """Rollback: never leave the machine open with nothing to study on."""
     monkeypatch.setattr(
-        "leetcode_guard._lock_study.find_opener", lambda: "/usr/bin/xdg-open"
+        "leetcode_guard._lock_open.find_opener", lambda: "/usr/bin/xdg-open"
     )
     monkeypatch.setattr(
-        "leetcode_guard._lock_study.launch",
+        "leetcode_guard._lock_open.launch",
         lambda _url: MagicMock(ok=False, reason="vanished", command=()),
     )
     guard = locked_guard(tmp_path, hmac_key, demo_mode=False)

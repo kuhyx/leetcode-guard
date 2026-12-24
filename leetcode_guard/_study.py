@@ -142,8 +142,10 @@ class StudySession(ResumeMixin, SuspendStepsMixin):
             return 0.0
         return self._now() - self._started
 
-    def suspend(self) -> SuspendOutcome:
+    def suspend(self, *, held: bool = False) -> SuspendOutcome:
         """Release the grab and hide the surfaces.
+
+        ``held``: ``_hold`` takes the screen, so VT switching stays off.
 
         Returns:
             The outcome. A failure here leaves the lock fully asserted -- the
@@ -155,7 +157,7 @@ class StudySession(ResumeMixin, SuspendStepsMixin):
 
         steps: list[str] = []
         try:
-            return self._suspend(steps)
+            return self._suspend(steps, held=held)
         except Exception as exc:  # pylint: disable=broad-exception-caught
             # The steps below catch ``tk.TclError``, which is what window calls
             # actually raise. This is the net under that: anything else -- a
@@ -171,7 +173,7 @@ class StudySession(ResumeMixin, SuspendStepsMixin):
                 steps=tuple(steps),
             )
 
-    def _suspend(self, steps: list[str]) -> SuspendOutcome:
+    def _suspend(self, steps: list[str], *, held: bool) -> SuspendOutcome:
         """The transition proper. See :meth:`suspend` for the safety net."""
         stopped = self._stop_watchers(steps)
         if stopped is not None:
@@ -187,7 +189,8 @@ class StudySession(ResumeMixin, SuspendStepsMixin):
             return self._rollback_suspend(exc, steps)
         steps.append("grab-released")
 
-        self._restore_vt(steps)
+        if not held:
+            self._restore_vt(steps)
         self._withdraw_surfaces(steps)
 
         self._state = StudyState.STUDYING

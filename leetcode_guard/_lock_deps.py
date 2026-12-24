@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from leetcode_guard._auth import AuthState
+    from leetcode_guard._hold import ScreenHold
     from leetcode_guard._leetcode import PostFn
     from leetcode_guard._netcheck import NetworkDiagnosis
     from leetcode_guard._phase_view import PhaseView
@@ -57,6 +58,12 @@ class GuardSeams:
 
     The caller must then enter study (``_study_restart.resume_study``), which
     arms the grab itself if that fails."""
+
+    hold: ScreenHold | None = None
+    """Holds the exercise on the screen while study mode is on (``_hold``).
+
+    ``None`` opens a plain browser, so no test ever takes a real desktop; the
+    CLI sets it for the production lock."""
 
     diagnose: Callable[[], NetworkDiagnosis] | None = None
     """Network classifier. ``None`` means use the real one."""

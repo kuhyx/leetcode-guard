@@ -34,7 +34,7 @@ import sickdays
 
 from leetcode_guard import _browser as browser
 from leetcode_guard import _focus, _gate
-from leetcode_guard import _lock_study as lock_study
+from leetcode_guard import _lock_open as lock_open
 from leetcode_guard._auth import AuthState
 from leetcode_guard._constants import POOL_CACHE_FILE
 from leetcode_guard._gatelock_internals import surface_map
@@ -205,8 +205,8 @@ def main() -> int:
     guard = _build_production_guard(workdir, SOLVE if rework else THEORY)
     # "Launch" without starting anything real: this harness is about the grab.
     spawn = _Recorder()
-    lock_study.find_opener = lambda: "/bin/true"
-    lock_study.launch = lambda url: browser.launch(url, spawn=spawn)
+    lock_open.find_opener = lambda: "/bin/true"
+    lock_open.launch = lambda url: browser.launch(url, spawn=spawn)
 
     results: list[bool] = []
     try:

@@ -35,6 +35,7 @@ from typing import TYPE_CHECKING, Any, Final, Protocol
 
 from leetcode_guard._daycost import local_today
 from leetcode_guard._gatelock_internals import start_stepback
+from leetcode_guard._hold import release_screen
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -143,6 +144,7 @@ class _Resumable(Protocol):
     """What :func:`resume_study` and :func:`wind_down_study` need from the lock."""
 
     lock: Any
+    deps: GuardDeps
     remembers_study: bool
     run_state: RunState
 
@@ -201,6 +203,7 @@ def wind_down_study(guard: _Resumable) -> None:
     evening, nothing remembered) the old behaviour: put the lock back.
     """
     if guard.session().active and guard.remembers_study and not guard.run_state.demo:
+        release_screen(guard.deps)
         guard.drop_strip()
         return
     guard.relock_study()

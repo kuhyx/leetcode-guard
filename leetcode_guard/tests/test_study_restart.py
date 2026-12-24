@@ -16,7 +16,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from leetcode_guard import _lock_study as lock_study
+from leetcode_guard import _lock_open as lock_open
 from leetcode_guard import _study_restart as restart
 from leetcode_guard._gatelock_internals import arming, set_arming, start_stepback
 from leetcode_guard.tests._guard_factories import create_guard, probe_of
@@ -85,9 +85,9 @@ def test_a_failed_launch_rolls_back_without_a_marker(
 ):
     """Nothing to study with means the lock comes back; nothing to resume to."""
     guard = locked_guard(tmp_path, hmac_key, demo_mode=False)
-    monkeypatch.setattr(lock_study, "find_opener", lambda: "/bin/true")
+    monkeypatch.setattr(lock_open, "find_opener", lambda: "/bin/true")
     monkeypatch.setattr(
-        lock_study, "launch", lambda _url: SimpleNamespace(ok=False, reason="gone")
+        lock_open, "launch", lambda _url: SimpleNamespace(ok=False, reason="gone")
     )
 
     guard.open_problem(URL)

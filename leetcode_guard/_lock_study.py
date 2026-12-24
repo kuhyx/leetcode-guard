@@ -3,10 +3,8 @@
 Split out of ``_lock.py``: the whole "let them actually reach a problem" surface
 (the 2026-08-05 fix) in one place.
 
-The ordering that matters is in :meth:`StudyMixin.open_problem`: **find the
-browser before touching the grab.** Discovering there is none after standing the
-lock down would leave the machine unguarded for nothing: a lock weakened for a
-browser that never starts is strictly worse than one that says it could not open.
+What Open launches, and the "browser first, grab second" order, is in
+``_lock_open``; what the learn button launches is in ``_lock_learn``.
 """
 
 from __future__ import annotations
@@ -15,9 +13,10 @@ import logging
 from typing import TYPE_CHECKING, Any, Final
 
 from leetcode_guard import _glyphs as g
-from leetcode_guard._browser import find_opener, launch
 from leetcode_guard._earned_today import strip_counts
+from leetcode_guard._hold import release_screen
 from leetcode_guard._lock_learn import LearnButton, rework_route_for
+from leetcode_guard._lock_open import OpenButton
 from leetcode_guard._study import StudySession
 from leetcode_guard._study_restart import forget_study, remember_study
 from leetcode_guard._study_strip import build_strip, pick_primary_rect
@@ -72,22 +71,12 @@ class StudyMixin:
     # -- entering ---------------------------------------------------------
 
     def open_problem(self, url: str) -> None:
-        """Open one problem (or the review row's tutor route), standing the lock down.
-
-        Order is deliberate and each step can refuse: 1. resolve a browser
-        **without spawning** (none: no suspend); 2. suspend (a failure leaves the
-        lock fully asserted); 3. spawn for real (a failure rolls the suspend
-        back), then the strip. The review row's failed launch falls open.
-        """
+        """Open one problem, or the review row's tutor route (which falls open)."""
         if is_review_route(url):  # the review row: the tutor, not a browser
             if not self.open_learn(url):
                 self.fall_open_review()
             return
-        if find_opener() is None:
-            self._say("no browser launcher found", url=url)
-            _logger.warning("no browser to open %s with; the lock is unchanged", url)
-            return
-        self.enter_study(lambda: self._spawn(url))
+        OpenButton(self, self._say).open_problem(url)
 
     def open_learn(self, route: str) -> bool:
         """The theory card's learn button; ``False``: the launcher failed."""
@@ -98,12 +87,13 @@ class StudyMixin:
         if (route := rework_route_for(self.model.screen.rework, slug)) is not None:
             self.open_learn(route)
 
-    def enter_study(self, spawn: Callable[[], bool]) -> None:
-        """Steps 2-4 of :meth:`open_problem`, shared with the learn button.
+    def enter_study(self, spawn: Callable[[], bool], *, held: bool = False) -> None:
+        """Suspend, launch, show the strip; shared by Open and the learn button.
 
-        The caller has already resolved its launcher without spawning (step 1).
+        The caller has already resolved its launcher without spawning.
         ``spawn`` launches for real and reports success; a failure rolls the
-        suspend back, because there is nothing to study with.
+        suspend back, because there is nothing to study with. ``held``: the
+        launch holds the screen, so the text consoles stay off too.
         """
         session = self.session()
         if session.active:
@@ -112,7 +102,7 @@ class StudyMixin:
             self.leash.start()
             return
 
-        outcome = session.suspend()
+        outcome = session.suspend(held=held)
         if not outcome.ok:
             self._say(f"could not stand the lock down ({outcome.reason})")
             return
@@ -125,22 +115,6 @@ class StudyMixin:
         remember_study(self)
         self.leash.start()
         self._show_strip()
-
-    def _spawn(self, url: str) -> bool:
-        """Launch the browser, reporting failure on the surface.
-
-        Guarded though :func:`launch` promises not to raise: the grab is down, so
-        anything escaping skips the rollback and leaves the machine open.
-        """
-        try:
-            result = launch(url)
-        except Exception:  # pylint: disable=broad-exception-caught
-            _logger.exception("the browser launcher raised; treating as a failure")
-            self._say("the browser launcher raised", url=url)
-            return False
-        if not result.ok:
-            self._say(f"could not open a browser ({result.reason})", url=url)
-        return result.ok
 
     def _show_strip(self) -> None:
         """Put the study strip up on the primary output, if there is one."""
@@ -210,6 +184,7 @@ class StudyMixin:
         if not session.active:
             return False
         self.leash.stop()
+        release_screen(self.deps)
         self.drop_strip()
         outcome = session.resume()
         if not outcome.ok:

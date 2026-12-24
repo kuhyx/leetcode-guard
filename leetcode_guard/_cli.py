@@ -43,6 +43,7 @@ from leetcode_guard._evening import (
 from leetcode_guard._gate import apply_decision
 from leetcode_guard._gate_today import decide_today
 from leetcode_guard._harvest import SeedStamp, needs_seeding, seed_ledger
+from leetcode_guard._hold import ScreenHold
 from leetcode_guard._instance import acquire as acquire_instance
 from leetcode_guard._ledger_io import load_ledger, solved_slugs
 from leetcode_guard._lock import LeetcodeGuard
@@ -203,6 +204,7 @@ def _run_lock(*, demo_mode: bool, evening: bool) -> int:
                 # Read once per poll (``_lock_phase``), never on the paint path.
                 phase=unit_view(ledger_path),
                 resume_study=resume,
+                hold=None if demo_mode else ScreenHold(),
             ),
         ),
     )

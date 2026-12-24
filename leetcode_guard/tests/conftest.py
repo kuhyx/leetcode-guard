@@ -228,14 +228,14 @@ def no_spawn(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     """
     launched: list[str] = []
     monkeypatch.setattr(
-        "leetcode_guard._lock_study.find_opener", lambda: "/usr/bin/xdg-open"
+        "leetcode_guard._lock_open.find_opener", lambda: "/usr/bin/xdg-open"
     )
 
     def fake_launch(url: str) -> MagicMock:
         launched.append(url)
         return MagicMock(ok=True, reason="opened", command=())
 
-    monkeypatch.setattr("leetcode_guard._lock_study.launch", fake_launch)
+    monkeypatch.setattr("leetcode_guard._lock_open.launch", fake_launch)
     return launched
 
 

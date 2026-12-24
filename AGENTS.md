@@ -71,6 +71,9 @@ mode** (`_study_restart.py`): a marker under `$XDG_RUNTIME_DIR`, never ledger st
 only by Back to lock, a landed solve or a tutor launcher that exits non-zero (`_launch_watch.py`; SIGTERM
 keeps it), read by `_cli._run_lock` after `decide_today` and every deferral; a valid marker arms grab-free,
 anything else means LOCKED. `verify_restart_study.py` proves it. No strip clock; its dots are display-only.
+**Open can hold the screen** (`_hold.py` + Dart `app/lib/hold/`: page and Claude, i3 shortcuts off). Off until
+i3 has the mode `exercise`; any failure opens the plain browser. After a change run
+`scripts/verify_lock_hold.py`. `DOCS-unclosable-screen.md`.
 
 **The suggestion list repaints live, and scrolls.** Rows are reconfigured, never rebuilt; Open
 buttons re-bound (`_view_update.py`). Scrolling and the nudge: `DOCS-scroll-and-nudge.md` first.
