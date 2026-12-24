@@ -181,10 +181,12 @@ class _LeetcodeViewState extends State<LeetcodeView> {
         appBar: AppBar(
           leading: _watch.held
               ? LetGoButton(onLetGo: () => unawaited(_watch.letGo()))
-              : IconButton(
-                  key: kLeetcodeCloseKey,
-                  icon: const Icon(Icons.close, semanticLabel: 'Close'),
-                  onPressed: () => Navigator.of(context).pop(),
+              : Center(
+                  child: IconButton(
+                    key: kLeetcodeCloseKey,
+                    icon: const Icon(Icons.close, semanticLabel: 'Close'),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
                 ),
           title: _mark(context),
           actions: [

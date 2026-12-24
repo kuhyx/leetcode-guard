@@ -30,9 +30,11 @@ class CoachPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      leading: IconButton(
-        icon: const Icon(Icons.close, semanticLabel: 'Back to the problem'),
-        onPressed: () => Navigator.of(context).pop(),
+      leading: Center(
+        child: IconButton(
+          icon: const Icon(Icons.close, semanticLabel: 'Back to the problem'),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
       ),
     ),
     body: ListenableBuilder(
