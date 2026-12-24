@@ -22,6 +22,7 @@ class FakeHold:
         self.is_ready, self.starts = ready, starts
         self.process: MagicMock | None = None
         self.urls: list[str] = []
+        self.task: object = None
         self.gave_up = 0
 
     @property
@@ -39,9 +40,14 @@ class FakeHold:
         self.process = MagicMock(**{"poll.return_value": None}) if self.starts else None
         return self.process
 
+    def start_tutor(self, route: str, task: object) -> MagicMock | None:
+        """Hold the tutor, or fail to."""
+        self.task = task
+        return self.start(route)
+
     def stop(self) -> None:
         """Let go."""
-        self.process = None
+        self.process = self.task = None
 
     def give_up(self) -> None:
         """Let go for good."""

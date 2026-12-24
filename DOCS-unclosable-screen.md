@@ -45,8 +45,17 @@ i3 says `success` in the first two cases and does nothing. Read the state back e
 | `Open` asks if i3 has the mode; if not, the plain browser opens | `ScreenHold.ready` in `_hold.py` |
 | The Dart program opens the page and Claude, and holds them | `app/bin/exercise_hold.dart` |
 | `Back to lock`, a solve or a restart of the lock ends the hold | `release_screen` |
-| The hold dies: the plain browser opens, and the lock does not try the hold again | `OpenButton` in `_lock_open.py` |
+| The hold dies: the plain browser opens, and the lock does not try the hold again | `enter_held` in `_lock_open.py` |
 | The lock dies: its pipe closes, and the hold gives the PC back | stdin of the Dart program |
+
+The learn button and the row with due cards hold the tutor in the same way, without Claude:
+
+| Step | Where |
+|---|---|
+| The tutor alone is in fullscreen; a tutor window that is already open is used | `exercise_hold --tutor` |
+| All cards of the unit are done, or no card is due: the lock comes back by itself | `_tutor_task.py`, on each poll |
+| The lock can not read the tutor's files: the tutor stays, and `Back to lock` works | `task_done` |
+| The chat that adds cards has no end: only `Back to lock` ends it | `tutor_task` |
 
 - If you close the page (a middle click on its tab does that), the hold opens it again.
 - Claude runs in a sandbox: it can not reach i3, systemd, the display or other processes.

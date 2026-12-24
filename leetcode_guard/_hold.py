@@ -2,7 +2,8 @@
 
 Study mode used to leave the whole PC open beside the LeetCode page. The Dart
 program ``exercise_hold`` (``app/bin/exercise_hold.dart``) opens the page and
-Claude side by side in fullscreen and keeps them there, with i3's shortcuts off.
+Claude side by side in fullscreen and keeps them there, with i3's shortcuts off;
+the learn button and the review row get the tutor alone in the same way.
 This module starts and stops it.
 
 **Off until the i3 config has the mode** ``exercise`` (``app/tool/i3-exercise.conf``):
@@ -23,6 +24,7 @@ from typing import TYPE_CHECKING, Final
 
 if TYPE_CHECKING:
     from leetcode_guard._lock_deps import GuardDeps
+    from leetcode_guard._tutor_task import TutorTask
 
 _logger: Final = logging.getLogger(__name__)
 
@@ -41,6 +43,8 @@ class ScreenHold:
         """Nothing runs until :meth:`start`."""
         self._program = program
         self._broken = False
+        self.task: TutorTask | None = None
+        """What the held tutor is for; ``None`` with a page or the rework chat."""
         self.process: subprocess.Popen[bytes] | None = None
         """The hold in charge; ``None`` after :meth:`stop` and :meth:`give_up`."""
 
@@ -57,11 +61,22 @@ class ScreenHold:
         return _run(str(self._program), "--check") == 0
 
     def start(self, url: str) -> subprocess.Popen[bytes] | None:
-        """Hold the screen for ``url``, in place of any hold before it."""
+        """Hold LeetCode's ``url`` and Claude, in place of any hold before it."""
+        return self._start("--url", url)
+
+    def start_tutor(
+        self, route: str, task: TutorTask | None
+    ) -> subprocess.Popen[bytes] | None:
+        """Hold the tutor on ``route``; ``task`` stays in :attr:`task`."""
+        process = self._start("--tutor", route)
+        self.task = task
+        return process
+
+    def _start(self, *what: str) -> subprocess.Popen[bytes] | None:
         self.stop()
         try:
             self.process = subprocess.Popen(
-                [str(self._program), "--url", url],
+                [str(self._program), *what],
                 stdin=subprocess.PIPE,
                 env=_own_display(),
             )
@@ -72,7 +87,7 @@ class ScreenHold:
 
     def stop(self) -> None:
         """Let go of the screen. Idempotent; never waits (the Tk thread)."""
-        process, self.process = self.process, None
+        process, self.process, self.task = self.process, None, None
         if process is None:
             return
         if process.stdin is not None:

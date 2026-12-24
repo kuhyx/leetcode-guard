@@ -15,10 +15,12 @@ Open stays on the same screen, so the lock still offers its way out.
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any, Final, Protocol
+from typing import TYPE_CHECKING, Final, Protocol
 
 from leetcode_guard._browser import find_tutor, launch_tutor
 from leetcode_guard._launch_watch import watch_exit
+from leetcode_guard._lock_open import HoldHost, enter_held
+from leetcode_guard._tutor_task import tutor_task
 from leetcode_guard._view_phase import mark_learn_unavailable
 from leetcode_guard._viewmodel_phase import is_review_route, rework_route
 
@@ -26,29 +28,18 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from leetcode_guard._browser import LaunchResult
-    from leetcode_guard._lock_state import RunState
-    from leetcode_guard._study import StudySession
     from leetcode_guard._view_group import FrameGroup
+    from leetcode_guard._viewmodel import ViewModel
 
 _logger: Final = logging.getLogger(__name__)
 
 
-class LearnHost(Protocol):
+class LearnHost(HoldHost, Protocol):
     """What the learn button needs from the lock (``StudyMixin``)."""
 
     frames: FrameGroup
-    run_state: RunState
-    lock: Any
+    model: ViewModel
     fall_open_review: Callable[[], None]
-
-    def enter_study(self, spawn: Callable[[], bool]) -> None:
-        """Suspend, spawn, roll back on a failed spawn, raise the strip."""
-
-    def session(self) -> StudySession:
-        """The study session (``active``, ``generation``)."""
-
-    def back_to_lock(self) -> None:
-        """End study mode for a real reason: forget it, re-assert the lock."""
 
 
 class LearnButton:
@@ -79,16 +70,25 @@ class LearnButton:
             )
             self._cannot_open("no tutor launcher found")
             return False
-        self._host.enter_study(lambda: self._spawn_tutor(route))
-        session = self._host.session()
-        if not self._launch_failed and session.active:
-            generation = session.generation
-            watch_exit(
-                self._host.lock.root.after,
-                self._process,
-                lambda status: self._exited(route, status, generation),
-            )
+        task = tutor_task(self._host.model.screen)
+        enter_held(
+            self._host,
+            lambda hold: hold.start_tutor(route, task),
+            lambda: self._open_plain(route),
+        )
         return not self._launch_failed
+
+    def _open_plain(self, route: str) -> bool:
+        """The tutor as an ordinary window, with its launcher watched."""
+        if not self._spawn_tutor(route):
+            return False
+        generation = self._host.session().generation
+        watch_exit(
+            self._host.lock.root.after,
+            self._process,
+            lambda status: self._exited(route, status, generation),
+        )
+        return True
 
     def _exited(self, route: str, status: int, generation: int) -> None:
         """The launcher exited ``status`` (non-zero): no window opened.

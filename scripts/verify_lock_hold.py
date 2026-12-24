@@ -25,12 +25,13 @@ from typing import TYPE_CHECKING
 from Xlib import X
 from Xlib import display as xdisplay
 
-from leetcode_guard import _lock_open
+from leetcode_guard import _lock_learn, _lock_open
 from leetcode_guard._auth import AuthState
 from leetcode_guard._hold import ScreenHold
 from leetcode_guard._leetcode import GraphQLResult
 from leetcode_guard._lock import LeetcodeGuard
 from leetcode_guard._lock_deps import GuardDeps, GuardSeams
+from leetcode_guard._lock_phase import demo_phase
 from leetcode_guard._pool_resolve import PoolResolution
 from leetcode_guard._submissions import ProbeStatus, SolveProbe
 from leetcode_guard.tests._e2e_fakes import ordinary_day
@@ -44,6 +45,7 @@ PLAIN = "PLAIN-BROWSER"
 
 def _guard(workdir: Path) -> LeetcodeGuard:
     """A real production lock that writes only to ``workdir``."""
+    pool = PoolResolution(problems=(), source="cache", notes=())
     signed_out = AuthState(cookies=None, note="Not signed in.")
     return LeetcodeGuard(
         demo_mode=False,
@@ -53,13 +55,14 @@ def _guard(workdir: Path) -> LeetcodeGuard:
             post=lambda _q, _v: GraphQLResult(data={"recentAcSubmissionList": []}),
             username="kuchy",
             auth=signed_out,
-            pool=PoolResolution(problems=(), source="cache", notes=()),
+            pool=pool,
             probe=SolveProbe(status=ProbeStatus.OK, submissions=(), reason="none"),
             write_ledger=False,
             seams=GuardSeams(
                 incident_path=workdir / "incidents.json",
                 wait_turn=False,
                 hold=ScreenHold(),
+                phase=lambda: demo_phase("theory", pool),
             ),
         ),
     )
@@ -98,7 +101,7 @@ def _child(workdir: Path) -> int:
     for target, name, value in ordinary_day():
         setattr(target, name, value)
     opened: list[str] = []
-    _lock_open.find_opener = lambda: "/bin/true"
+    _lock_open.find_opener = _lock_learn.find_tutor = lambda: "/bin/true"
     _lock_open.launch = lambda url: (
         opened.append(url) or SimpleNamespace(ok=True, reason="", command=())
     )
@@ -110,6 +113,13 @@ def _child(workdir: Path) -> int:
         match sys.stdin.readline().strip():
             case "open":
                 guard.open_problem(URL)
+            case "learn":
+                guard.open_learn("/learn/ts/arrays")
+            case "poll":
+                guard.repaint(guard.deps.probe)
+            case "learnt":
+                guard.deps.seams.phase = lambda: demo_phase("solve", guard.deps.pool)
+                guard.repaint(guard.deps.probe)
             case "back":
                 guard.back_to_lock()
             case "":
@@ -166,6 +176,26 @@ def _free(desk: Desk) -> bool:
     """I3's shortcuts work again and nothing covers the screen."""
     mode = desk.i3("-t", "get_binding_state")["name"]
     return mode == "default" and not any(full for _, full in desk.windows().values())
+
+
+def tutor_checks(desk: Desk) -> list[tuple[str, bool]]:
+    """The learn button holds the tutor until the module is learnt."""
+    tutor = desk.scratch / "tutor"
+    tutor.write_text("#!/bin/sh\nexec xterm -class tutor -title Tutor -e sleep 600\n")
+    tutor.chmod(0o755)
+    desk.env["EXERCISE_TUTOR"] = str(tutor)
+    lock = Lock(desk, "third")
+    lock.ask("learn")
+    held = {"Tutor": ("exercise", True)}
+    seen = [("learn holds the tutor", _until(lambda: desk.windows() == held, 12))]
+    seen.append(("the tutor is on task", _until(lambda: lock.ask()[2] == "ON_TASK")))
+    lock.ask("poll")
+    time.sleep(1)
+    seen.append(("a poll with cards left changes nothing", desk.windows() == held))
+    answer = lock.ask("learnt")
+    seen.append(("learnt: the lock is back", answer[:2] == ["False", "lock"]))
+    seen.append(("... and i3 is free", _until(lambda: _free(desk))))
+    return seen
 
 
 def checks(desk: Desk, shots: Path | None) -> list[tuple[str, bool]]:
@@ -227,6 +257,9 @@ def main() -> int:
         desk = Desk(Path(scratch))
         try:
             seen = checks(desk, shots)
+            desk.i3('[title="LeetCode"] kill')
+            desk.i3('[class="leetcode-coach"] kill')
+            seen += tutor_checks(desk)
         finally:
             desk.close()
             for log in Path(scratch).glob("*.log"):

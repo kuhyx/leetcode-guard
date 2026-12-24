@@ -13,6 +13,7 @@ import pytest
 
 from leetcode_guard import _hold
 from leetcode_guard._hold import ScreenHold, release_screen, screen_held
+from leetcode_guard._tutor_task import TutorTask
 
 
 def program(tmp_path: Path, body: str) -> Path:
@@ -78,6 +79,21 @@ def test_a_second_exercise_replaces_the_first(tmp_path):
     second.wait()
     assert not hold.active
     hold.stop()
+
+
+def test_the_tutor_is_held_with_its_task(tmp_path):
+    """The task lives as long as its hold: a page after it has none."""
+    out = tmp_path / "out"
+    hold = ScreenHold(program(tmp_path, f'echo "$@" >>{out}\nexec cat'))
+    task = TutorTask("prefix-sums", review=False)
+    first = hold.start_tutor("/learn/s/m", task)
+    assert hold.task == task
+    while not out.exists() or not out.read_text(encoding="utf-8"):
+        assert first.poll() is None
+    hold.start("https://x/")
+    assert hold.task is None
+    hold.stop()
+    assert out.read_text(encoding="utf-8").startswith("--tutor /learn/s/m\n")
 
 
 def test_a_program_that_does_not_start_is_not_tried_again(tmp_path, caplog):
