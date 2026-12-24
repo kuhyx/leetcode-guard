@@ -64,7 +64,8 @@ break-glass command on the surface.
 `test_scenarios.py::test_a_freshly_seeded_lock_offers_a_way_out_at_t0` pins it.
 
 **Study mode genuinely unlocks the machine, on purpose.** `_study.py` releases the X global grab so a
-browser gets keystrokes; no timeout, until a solve lands or "Back to lock" (`DOCS-incident-2026-08-05.md`).
+browser gets keystrokes (`DOCS-incident-2026-08-05.md`), until a solve lands, "Back to lock", or the exercise
+is left for too long (`_study_leash.py`, `DOCS-study-leash.md`; "cannot check" never re-locks).
 `verify_study_grab.py` proves the grab drops; a mock reports success either way. **A restart keeps study
 mode** (`_study_restart.py`): a marker under `$XDG_RUNTIME_DIR`, never ledger state, set on entry, cleared
 only by Back to lock, a landed solve or a tutor launcher that exits non-zero (`_launch_watch.py`; SIGTERM

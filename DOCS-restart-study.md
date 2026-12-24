@@ -14,6 +14,7 @@ study flag in the ledger is the deferral shape that bought free days.
 |---|---|
 | Open or learn succeeds (`StudyMixin.enter_study`, after the spawn) | written |
 | "Back to lock", or a solve that clears the day (`_end_study`) | removed |
+| time away runs out (`DOCS-study-leash.md`) | removed |
 | `on_close` / SIGTERM (`wind_down_study`) | kept; nothing is re-locked or grabbed on the way out |
 | failed spawn rollback, demo lock, evening lock | never written |
 

@@ -14,7 +14,7 @@ That invariant has one stated exception. **No window is the bypass while the
 lock is asserted** -- but :mod:`leetcode_guard._lock_study` stands the assertion
 down on request (Open, learn, a SOLVE row's ``?``), releasing the grab: until
 2026-08-05 the lock demanded a solve its grabbed browser could not type. Study
-mode is explicit, no timeout; both transitions log at warning with elapsed time.
+mode is explicit and lasts while the exercise is in use (``_study_leash``).
 """
 
 from __future__ import annotations
@@ -53,6 +53,7 @@ from leetcode_guard._lock_study import StudyMixin
 from leetcode_guard._network_incident import build_tracker as build_incident_tracker
 from leetcode_guard._poller import PollerSettings, SolvePoller
 from leetcode_guard._stall_watchdog import watching
+from leetcode_guard._study_leash import StudyLeash
 from leetcode_guard._study_restart import arm_input, wind_down_study
 from leetcode_guard._sync import sync_quietly
 from leetcode_guard._view import build_guard_view
@@ -143,8 +144,6 @@ class LeetcodeGuard(
         self.model = self.build_model(deps.probe)
         self.start_reveal()
         self.on_reveal(unit_rows(self.model, changed=True))
-        # StudyMixin builds ``_study``/``_strip`` lazily: they need the LockWindow.
-
         arbiter = Arbiter(
             "leetcode_guard",
             RANK_LEETCODE_GUARD,
@@ -157,6 +156,7 @@ class LeetcodeGuard(
             # with nothing on screen. Never exits: higher rank is "later", not "skip".
             wait_for_turn(arbiter)
         arbiter.acquire_holder()
+        self.leash = StudyLeash(self, arbiter)
 
         self.lock = LockWindow(
             self.root, self.run_state.config, hooks=self, arbiter=arbiter
@@ -219,10 +219,10 @@ class LeetcodeGuard(
 
     def on_close(self) -> None:
         """Runs on every exit path, including SIGTERM."""
-        # First: study mode restored VT switching directly and cleared
-        # gatelock's own ``_vt_disabled`` flag to match. Resuming here puts both
-        # back, so ``LockWindow.close``'s restore is not skipped and the
-        # machine does not exit with VT switching still disabled.
+        # First: study mode restored VT switching and cleared gatelock's own
+        # ``_vt_disabled`` flag. Resuming puts both back, or the machine
+        # would exit with VT switching still disabled.
+        self.leash.stop()
         wind_down_study(self)  # not _end_study: a restart resumes study
         self._stop_carrot_watch()
         self.stop_nudges()

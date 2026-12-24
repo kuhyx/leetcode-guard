@@ -63,6 +63,9 @@ unfixable = []
 # set to its own server (PLC0415).
 "scripts/verify_strip_compositor.py" = ["PLC0415", "S607", "T201"]
 "scripts/verify_strip_xstall.py" = ["PLC0415", "S607", "T201"]
+# The study leash on a real i3: same shape as the two above, plus Tk windows it
+# starts itself with a fixed argv (S603).
+"scripts/verify_study_leash.py" = ["PLC0415", "S603", "S607", "T201"]
 # The VT re-assert stall check: PASS/FAIL lines ARE its output (T201); it
 # drives gatelock's one private seam, ``RecoveryLoop._reassert_vt``, because
 # the tick that calls it needs a full lock window (SLF001).

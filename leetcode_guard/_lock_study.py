@@ -33,6 +33,7 @@ if TYPE_CHECKING:
     from leetcode_guard._ledger_io import Ledger
     from leetcode_guard._lock_deps import GuardDeps
     from leetcode_guard._lock_state import RunState
+    from leetcode_guard._study_leash import StudyLeash
     from leetcode_guard._study_strip import StudyStrip
     from leetcode_guard._view_group import FrameGroup
     from leetcode_guard._viewmodel import ViewModel
@@ -57,6 +58,7 @@ class StudyMixin:
     deps: GuardDeps
     model: ViewModel
     lock: Any
+    leash: StudyLeash
     ledger: Ledger
     nudge_verifying: bool
     nudge_down: bool
@@ -105,9 +107,9 @@ class StudyMixin:
         """
         session = self.session()
         if session.active:
-            # A second problem while already studying is a legitimate thing to
-            # want. Nothing to tear down; the session keeps running.
+            # A second problem while studying is legitimate; nothing to tear down.
             spawn()
+            self.leash.start()
             return
 
         outcome = session.suspend()
@@ -121,15 +123,14 @@ class StudyMixin:
             return
 
         remember_study(self)
+        self.leash.start()
         self._show_strip()
 
     def _spawn(self, url: str) -> bool:
         """Launch the browser, reporting failure on the surface.
 
-        Guarded even though :func:`launch` promises not to raise: this is called
-        with the grab already released, so anything escaping here skips the
-        rollback and leaves the machine open. A promise one module makes is not
-        a guarantee the caller of a *lock* should bet the screen on.
+        Guarded though :func:`launch` promises not to raise: the grab is down, so
+        anything escaping skips the rollback and leaves the machine open.
         """
         try:
             result = launch(url)
@@ -144,9 +145,7 @@ class StudyMixin:
     def _show_strip(self) -> None:
         """Put the study strip up on the primary output, if there is one."""
         rect = self.primary_rect()
-        if rect is None:
-            # Zero live outputs: nothing to place it on. The poller still runs
-            # and a real solve still unlocks: degraded, not broken.
+        if rect is None:  # a real solve still unlocks: degraded, not broken
             _logger.warning("no output to place the study strip on")
             return
         self._strip_counts = None
@@ -210,6 +209,7 @@ class StudyMixin:
         session = self.session()
         if not session.active:
             return False
+        self.leash.stop()
         self.drop_strip()
         outcome = session.resume()
         if not outcome.ok:

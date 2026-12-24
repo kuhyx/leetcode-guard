@@ -120,6 +120,8 @@ lands or `Back to lock` is pressed. A lock that cannot be satisfied is worse
 than one that can be walked away from. Both transitions log at warning with
 elapsed time, so the journal always says how long the machine was unguarded.
 
+`DOCS-study-leash.md` (`2026-12-24`) gives this mode an end.
+
 **2. Seeding no longer arms an unsatisfiable gate.** The run that *creates* the
 ledger now returns without arming; the next one gates normally. Seeding itself
 writes no charge and no credit.

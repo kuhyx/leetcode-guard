@@ -74,6 +74,8 @@ def fake_gatelock_widgets(monkeypatch: pytest.MonkeyPatch, fake: MagicMock) -> N
     # python-xlib, or every scheduled strip starts a thread on the live display.
     cover = importlib.import_module("leetcode_guard._strip_cover")
     monkeypatch.setattr(cover, "load_xlib", lambda *_names: None, raising=True)
+    sight = importlib.import_module("leetcode_guard._focus_sight")
+    monkeypatch.setattr(sight, "load_xlib", lambda *_names: None, raising=True)
 
 
 TK_MODULES = (

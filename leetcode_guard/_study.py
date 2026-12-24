@@ -14,11 +14,10 @@ back. The gate keeps watching for a solve throughout, and a verified submission
 still unlocks for real.
 
 **This is the largest deliberate weakening in the package, and it is not
-hidden.** Between suspend and resume the machine is genuinely unguarded, with no
-timeout -- press Open and walk away and it stays that way. That was chosen
-knowingly: a lock that cannot be satisfied is worse than one that can be
-walked away from. Both transitions log at warning with elapsed time, so the
-journal always says how long the machine was open.
+hidden.** Between suspend and resume the machine is genuinely unguarded. Until
+2026-12-24 that had no end; now ``_study_leash`` calls the way back once the
+exercise has been left for too long. Both transitions log at warning with
+elapsed time, so the journal always says how long the machine was open.
 
 Ordering, in gatelock's own terms
 ---------------------------------
