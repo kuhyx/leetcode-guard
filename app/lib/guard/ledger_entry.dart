@@ -42,6 +42,9 @@ abstract final class Source {
 
   /// The network was down.
   static const networkIncident = 'network-incident';
+
+  /// Time with the tutor.
+  static const theory = 'tutor-theory';
 }
 
 /// Which device writes here; only its own rows count without a readable key.

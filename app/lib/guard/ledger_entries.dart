@@ -59,6 +59,15 @@ class EntryMaker {
     {'seeded': '$seeded', 'source': Source.seed},
   );
 
+  /// One credit for time with the tutor; [detail] says what for.
+  LedgerEntry theory(String id, Day day, Map<String, String> detail) => _entry(
+    id,
+    Kind.credit,
+    day,
+    {'source': Source.theory, ...detail},
+    amount: 1,
+  );
+
   /// What [day] took. [source] says how it was settled; the escape hatch and
   /// an outage charge too, and may push the balance below zero. The debt's
   /// [surcharge] is part of the amount, and named for a human reader.

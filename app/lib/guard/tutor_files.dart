@@ -12,6 +12,7 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:leetcode_guard/guard/ledger.dart';
 import 'package:leetcode_guard/guard/signed_json.dart';
@@ -54,9 +55,9 @@ class TutorFiles {
   /// The shared key.
   final HmacKey? key;
 
-  /// The text of the file [name], or null (logged). A pipe put in its place
+  /// The bytes of the file [name], or null (logged). A pipe put in its place
   /// must not make the lock wait, so only a plain file is opened.
-  String? read(String name, {void Function(String line)? log}) {
+  Uint8List? readBytes(String name, {void Function(String line)? log}) {
     final say = log ?? guardLog;
     final path = '$folder/$name';
     final info = FileStat.statSync(path);
@@ -69,19 +70,22 @@ class TutorFiles {
       return null;
     }
     try {
-      return utf8.decode(File(path).readAsBytesSync());
-    } on Exception catch (error) {
+      return File(path).readAsBytesSync();
+    } on FileSystemException catch (error) {
       say('cannot read tutor file $path: $error');
       return null;
     }
   }
 
+  /// Whether the file [name] is there.
+  bool has(String name) => File('$folder/$name').existsSync();
+
   /// The JSON in the file [name], or null (logged).
   Object? readJson(String name, {void Function(String line)? log}) {
-    final text = read(name, log: log);
-    if (text == null) return null;
+    final bytes = readBytes(name, log: log);
+    if (bytes == null) return null;
     try {
-      return jsonDecode(text);
+      return jsonDecode(utf8.decode(bytes));
     } on FormatException catch (error) {
       (log ?? guardLog)('tutor file $folder/$name is no JSON: $error');
       return null;
@@ -155,6 +159,12 @@ class TutorFiles {
       },
     } =>
       ((subject, module), ModuleState(at: at.toDouble(), done: done, row: row)),
+    _ => null,
+  };
+
+  /// What [row] says of the module [key]; null when it is of another one.
+  static ModuleState? stateOf(Row row, ModuleKey key) => switch (_state(row)) {
+    (final found, final state) when found == key => state,
     _ => null,
   };
 

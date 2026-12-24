@@ -37,6 +37,13 @@ class GuardFiles {
   /// Which unit is current, signed for the tutor.
   String get phase => '$_share/leetcode_guard/theory_phase.json';
 
+  /// Which units are finished, signed for the tutor.
+  String get unitFinish => '$_share/leetcode_guard/unit_finish.json';
+
+  /// One unit, signed so that the tutor tries its post-mortem.
+  String get postmortemPreview =>
+      '$_share/leetcode_guard/postmortem_dry_run.json';
+
   /// The tutor's own folder.
   String get tutor => '$_share/tutor';
 

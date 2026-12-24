@@ -38,32 +38,68 @@ class _PythonJson {
   final bool sorted;
   final String? indent;
 
-  String write(Object? value, [int depth = 0]) => switch (value) {
-    final Map<String, Object?> map => _group('{', '}', [
-      for (final key in sorted ? (map.keys.toList()..sort()) : map.keys)
-        '${_text(key)}$colon${write(map[key], depth + 1)}',
-    ], depth),
-    final List<Object?> list => _group('[', ']', [
-      for (final item in list) write(item, depth + 1),
-    ], depth),
-    final String text => _text(text),
-    final double number => pythonFloat(number),
-    _ => jsonEncode(value),
-  };
-
-  String _group(String open, String close, List<String> parts, int depth) {
-    if (parts.isEmpty) return '$open$close';
-    if (indent case final indent?) {
-      final line = '\n${indent * depth}';
-      return '$open$line$indent${parts.join('$item$line$indent')}$line$close';
-    }
-    return '$open${parts.join(item)}$close';
+  String write(Object? value) {
+    final out = StringBuffer();
+    _write(out, value, 0);
+    return out.toString();
   }
 
+  void _write(StringBuffer out, Object? value, int depth) {
+    switch (value) {
+      case final Map<String, Object?> map:
+        final keys = sorted ? (map.keys.toList()..sort()) : map.keys;
+        _group(out, '{}', keys, depth, (key) {
+          _text(out, key);
+          out.write(colon);
+          _write(out, map[key], depth + 1);
+        });
+      case final List<Object?> list:
+        _group(out, '[]', list, depth, (one) => _write(out, one, depth + 1));
+      case final String text:
+        _text(out, text);
+      case final double number:
+        out.write(pythonFloat(number));
+      default:
+        out.write(jsonEncode(value));
+    }
+  }
+
+  void _group<T>(
+    StringBuffer out,
+    String brackets,
+    Iterable<T> parts,
+    int depth,
+    void Function(T part) writePart,
+  ) {
+    if (parts.isEmpty) return out.write(brackets);
+    final line = indent == null ? '' : '\n${indent! * depth}';
+    final inner = indent == null ? '' : '$line$indent';
+    out.write(brackets[0]);
+    var first = true;
+    for (final part in parts) {
+      if (!first) out.write(item);
+      first = false;
+      out.write(inner);
+      writePart(part);
+    }
+    out
+      ..write(line)
+      ..write(brackets[1]);
+  }
+
+  /// Printable ASCII without the two signs JSON escapes: nearly every text.
+  static final _plain = RegExp(r'^[ !#-\[\]-~]*$');
+  static final _escaped = RegExp('[^ -~]');
+
   /// Python escapes all but printable ASCII.
-  static String _text(String text) => jsonEncode(text).replaceAllMapped(
-    RegExp('[^ -~]'),
-    (m) => '\\u${m[0]!.codeUnitAt(0).toRadixString(16).padLeft(4, '0')}',
+  static void _text(StringBuffer out, String text) => out.write(
+    _plain.hasMatch(text)
+        ? '"$text"'
+        : jsonEncode(text).replaceAllMapped(
+            _escaped,
+            (m) =>
+                '\\u${m[0]!.codeUnitAt(0).toRadixString(16).padLeft(4, '0')}',
+          ),
   );
 }
 

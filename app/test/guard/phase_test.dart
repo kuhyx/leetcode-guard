@@ -102,14 +102,18 @@ void main() {
     final tutor = TutorFiles(folder, goldenKey);
     expect(tutor.signedRows('none.json'), isNull);
     Directory('$folder/folder.json').createSync();
-    expect(tutor.read('folder.json'), isNull);
+    expect(tutor.readBytes('folder.json'), isNull);
     File('$folder/big.json').openSync(mode: FileMode.write)
       ..truncateSync(TutorFiles.maxBytes + 1)
       ..closeSync();
-    expect(tutor.read('big.json'), isNull);
+    expect(tutor.readBytes('big.json'), isNull);
     expect(log.last, contains('larger'));
+    put('$folder/locked.json', '{}');
+    Process.runSync('chmod', ['000', '$folder/locked.json']);
+    expect(tutor.readBytes('locked.json'), isNull);
+    expect(log.last, startsWith('cannot read'));
     File('$folder/bytes.json').writeAsBytesSync([0xff, 0xfe]);
-    expect(tutor.read('bytes.json'), isNull);
+    expect(tutor.readJson('bytes.json'), isNull);
     put('$folder/text.json', '{');
     expect(tutor.readJson('text.json'), isNull);
     expect(TutorFiles(folder, null).signedRows('text.json'), isNull);
