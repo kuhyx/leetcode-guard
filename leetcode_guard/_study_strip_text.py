@@ -25,6 +25,8 @@ class StripText:
     """The browser reported an Accepted verdict and LeetCode is being asked."""
     fast_path_down: bool = False
     """The browser doorbell is closed: a solve waits for the regular poll."""
+    extra_tab: bool = False
+    """LeetCode is held (``_hold``): the strip offers the extra tab."""
 
     @property
     def title(self) -> str:

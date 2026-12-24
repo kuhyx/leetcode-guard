@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leetcode_guard/hold/exercise_hold.dart';
 import 'package:leetcode_guard/hold/hold_commands.dart';
+import 'package:leetcode_guard/hold/hold_plan.dart';
+import 'package:leetcode_guard/hold/search_tab.dart';
 
 import 'fake_i3.dart';
 
@@ -10,7 +12,12 @@ const _kPage = 'Two Sum - LeetCode - Helium';
 
 /// A hold on a fake i3; every look is one second of its clock.
 class Bench {
-  new({this.pageTitle = _kPage, this.coachComes = true, this.clock = true}) {
+  new({
+    this.pageTitle = _kPage,
+    this.coachComes = true,
+    this.extraComes = true,
+    this.clock = true,
+  }) {
     hold = ExerciseHold(
       i3: i3.client,
       page: () async {
@@ -23,6 +30,11 @@ class Bench {
         if (coachComes) i3.open('Claude', kCoachClass);
         return () => coachEnded++;
       },
+      extra: () async {
+        extras++;
+        if (extraComes) i3.open('DuckDuckGo', kSearchClass);
+        return () => extraEnded++;
+      },
       log: log.add,
       now: clock ? () => Duration(seconds: seconds++) : null,
       look: const Duration(milliseconds: 1),
@@ -31,6 +43,7 @@ class Bench {
 
   final String? pageTitle;
   final bool coachComes;
+  final bool extraComes;
   final bool clock;
   final i3 = FakeI3();
   final log = <String>[];
@@ -41,6 +54,8 @@ class Bench {
   int pages = 0;
   int coaches = 0;
   int coachEnded = 0;
+  int extras = 0;
+  int extraEnded = 0;
 
   void run() => end = hold.run(stop.future);
 
@@ -142,6 +157,76 @@ void main() {
     bench.i3.down = true;
     expect(await bench.end, HoldEnd.noDesktop);
     expect(bench.log.last, contains('may still be held'));
+  });
+
+  group('the extra tab', () {
+    const ctrlT =
+        '{"change":"run","binding":'
+        '{"command":"nop","event_state_mask":["ctrl"],"symbol":"t"}}';
+
+    /// Whether [front] is held next to Claude and [behind] waits aside.
+    bool turned(Bench bench, String front, String behind) =>
+        bench.i3.held &&
+        bench.i3.windows.any((window) => window.wmClass == front) &&
+        bench.named(front).workspace == kHoldWorkspace &&
+        bench.named(behind).workspace == kAsideWorkspace &&
+        bench.i3.focused == bench.named(front).id &&
+        bench.i3.windows.indexOf(bench.named(front)) <
+            bench.i3.windows.indexOf(bench.named(kCoachClass));
+
+    test('Ctrl+T opens it once, then turns between the two', () async {
+      final bench = Bench()..run();
+      await bench.until(() => bench.i3.held);
+      expect(bench.extras, 0);
+      for (var round = 0; round < 3; round++) {
+        bench.i3.events.say(ctrlT);
+        await bench.until(() => turned(bench, kSearchClass, 'Helium'));
+        bench.i3.events.say(ctrlT);
+        await bench.until(() => turned(bench, 'Helium', kSearchClass));
+      }
+      expect(bench.extras, 1);
+      bench.hold.turnTab();
+      await bench.until(() => turned(bench, kSearchClass, 'Helium'));
+      bench.stop.complete();
+      await bench.end;
+      expect(bench.extraEnded, 1);
+      expect(bench.named('Helium').workspace, kHoldWorkspace);
+    });
+
+    test('closing it brings LeetCode back; the next press opens it', () async {
+      final bench = Bench()..run();
+      await bench.until(() => bench.i3.held);
+      for (var round = 1; round < 3; round++) {
+        bench.hold.turnTab();
+        await bench.until(() => turned(bench, kSearchClass, 'Helium'));
+        expect(bench.extras, round);
+        final (tab, page) = (bench.named(kSearchClass), bench.named('Helium'));
+        bench.i3.close(tab);
+        await bench.until(
+          () =>
+              bench.i3.held &&
+              page.workspace == kHoldWorkspace &&
+              bench.i3.windows.first == page,
+        );
+      }
+      expect(bench.pages, 1);
+      bench.stop.complete();
+      await bench.end;
+    });
+
+    test('it does not open: said once, and LeetCode stays', () async {
+      final bench = Bench(extraComes: false)..run();
+      await bench.until(() => bench.i3.held);
+      for (var round = 1; round < 3; round++) {
+        bench.hold.turnTab();
+        await bench.until(() => bench.log.length == round);
+        expect(bench.extras, round);
+        expect(bench.log.last, contains('extra tab did not open'));
+        expect(bench.i3.held, true);
+      }
+      bench.stop.complete();
+      await bench.end;
+    });
   });
 
   group('the tutor', () {

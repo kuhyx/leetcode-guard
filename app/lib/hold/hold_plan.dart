@@ -8,6 +8,7 @@
 library;
 
 import 'package:leetcode_guard/hold/i3_scene.dart';
+import 'package:leetcode_guard/hold/search_tab.dart';
 
 /// The binding mode in the i3 config; it holds only `nop` keys.
 const kHoldMode = 'exercise';
@@ -36,10 +37,23 @@ bool isExercise(I3Window window) => _exerciseTitle.hasMatch(window.title);
 /// [page] and [coach] are container ids, null while they are not there. With
 /// no page yet, unknown windows stay: a browser names its window late, and
 /// the page must not be sent away for that.
-List<String> holdSteps(I3Scene scene, {int? page, int? coach}) {
+///
+/// [page] is the tab in front: LeetCode or the extra one. [behind] is the
+/// other of the two; it waits aside, and coming to the front swaps them, so
+/// the new one lands in the same place next to Claude.
+List<String> holdSteps(I3Scene scene, {int? page, int? coach, int? behind}) {
   final pageWindow = scene.window(page);
   final coachWindow = scene.window(coach);
+  final behindWindow = scene.window(behind);
   final ours = [?pageWindow, ?coachWindow];
+  if (pageWindow != null && behindWindow?.workspace == kHoldWorkspace) {
+    return [
+      '[con_id=$page] swap container with con_id $behind',
+      if (pageWindow.workspace == kHoldWorkspace)
+        '[con_id=$behind] move container to workspace $kAsideWorkspace',
+      '[con_id=$page] focus',
+    ];
+  }
   final moves = [
     if (pageWindow != null)
       for (final window in scene.windows)
@@ -47,9 +61,12 @@ List<String> holdSteps(I3Scene scene, {int? page, int? coach}) {
             !ours.contains(window) &&
             !_isPopup(window, pageWindow))
           '[con_id=${window.id}] move container to workspace $kAsideWorkspace',
-    for (final window in ours)
-      if (window.workspace != kHoldWorkspace)
-        '[con_id=${window.id}] move container to workspace $kHoldWorkspace',
+    if (ours.any((window) => window.workspace != kHoldWorkspace)) ...[
+      ..._uncover(scene),
+      for (final window in ours)
+        if (window.workspace != kHoldWorkspace)
+          '[con_id=${window.id}] move container to workspace $kHoldWorkspace',
+    ],
   ];
   return [
     if (scene.mode != kHoldMode) 'mode "$kHoldMode"',
@@ -61,12 +78,21 @@ List<String> holdSteps(I3Scene scene, {int? page, int? coach}) {
   ];
 }
 
-/// The commands that give the PC back. The page stays open as a plain window.
-List<String> releaseSteps(I3Scene scene, {int? page, int? coach}) => [
+/// The commands that give the PC back. The page stays open as a plain window,
+/// in sight also when the extra tab was in front of it.
+List<String> releaseSteps(I3Scene scene, {int? page}) => [
   'mode "default"',
+  ..._uncover(scene),
+  if (scene.window(page)?.workspace == kAsideWorkspace)
+    '[con_id=$page] move container to workspace $kHoldWorkspace',
+];
+
+/// Ends every fullscreen on the held workspace. i3 lets no window in while one
+/// there has the keyboard, and answers "success" all the same.
+List<String> _uncover(I3Scene scene) => [
   for (final id in {
-    ?scene.window(page)?.covered,
-    ?scene.window(coach)?.covered,
+    for (final window in scene.windows)
+      if (window.workspace == kHoldWorkspace) ?window.covered,
   })
     '[con_id=$id] fullscreen disable',
 ];
@@ -103,6 +129,13 @@ List<String> _layout(I3Scene scene, I3Window? page, I3Window? coach) {
         '[con_id=${page.id}] focus',
       ];
     }
+    // A page that opened again lands to the right of Claude.
+    if (scene.windows.indexOf(page) > scene.windows.indexOf(coach)) {
+      return [
+        '[con_id=${page.id}] swap container with con_id ${coach.id}',
+        '[con_id=${coach.id}] resize set 35 ppt',
+      ];
+    }
   } else if (main.covered == null) {
     return [
       '[con_id=${main.id}] fullscreen enable',
@@ -111,7 +144,8 @@ List<String> _layout(I3Scene scene, I3Window? page, I3Window? coach) {
   }
   // Another site in the page gets the keyboard, or it could run beside a
   // focused Claude, which the lock does not count as time away.
-  final strayed = page != null && !isExercise(page);
+  final strayed =
+      page != null && page.wmClass != kSearchClass && !isExercise(page);
   final focusIsFine = scene.windows.any(
     (window) =>
         window.focused &&

@@ -1,4 +1,5 @@
-/// The programs on the held screen: the page and the coach, or the tutor.
+/// The programs on the held screen: the page and the coach, or the tutor. The
+/// extra tab is in `search_tab.dart`.
 library;
 
 /// `WM_CLASS` of the coach's window. `_focus_sight.py` knows the same name.
@@ -9,14 +10,14 @@ const kTutorClass = 'tutor';
 
 /// Both get their own scope, as in `_browser.py`: stopping the lock's service
 /// must not close the page being solved in, and that service may not swap.
-const _kOwnScope = ['systemd-run', '--user', '--scope', '--collect', '--quiet'];
+const kOwnScope = ['systemd-run', '--user', '--scope', '--collect', '--quiet'];
 
 /// Opens [url] in a window of its own in kuhy's everyday, logged-in browser.
 ///
 /// With the browser already running this hands the address over to it, and
 /// the new window opens on the workspace in front (measured 2026-12-24).
 List<String> pageCommand(String url, Map<String, String> env) => [
-  ..._kOwnScope,
+  ...kOwnScope,
   env['EXERCISE_BROWSER'] ?? 'helium-browser',
   '--new-window',
   url,
@@ -24,7 +25,7 @@ List<String> pageCommand(String url, Map<String, String> env) => [
 
 /// The tutor on [route], through its own launcher.
 List<String> tutorCommand(String route, Map<String, String> env) => [
-  ..._kOwnScope,
+  ...kOwnScope,
   env['EXERCISE_TUTOR'] ?? '${env['HOME'] ?? ''}/.local/bin/tutor',
   '--route',
   route,
@@ -42,7 +43,7 @@ List<String> coachCommand(String url, Map<String, String> env) {
   final home = env['HOME'] ?? '/';
   final runtime = env['XDG_RUNTIME_DIR'];
   return [
-    ..._kOwnScope,
+    ...kOwnScope,
     'xterm',
     ...['-class', kCoachClass, '-title', 'Claude'],
     ...['-fa', 'DejaVu Sans Mono', '-fs', '11', '-bg', '#1a1a1a'],

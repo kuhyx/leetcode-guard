@@ -23,11 +23,10 @@ import logging
 import tkinter as tk
 from typing import TYPE_CHECKING, Final
 
-from leetcode_guard import _glyphs as g
 from leetcode_guard._constants import STUDY_STRIP_TICK_MS, STUDY_STRIP_WIDTH_PX
+from leetcode_guard._strip_buttons import StripButtons
 from leetcode_guard._strip_cover import CoverWatch
 from leetcode_guard._strip_dots import DotPainter
-from leetcode_guard._tooltip import add_tooltip
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -60,11 +59,13 @@ class StudyStrip:
         dots: DotPainter,
         *,
         title: StripTitle | None = None,
+        buttons: StripButtons | None = None,
         tick_ms: int = STUDY_STRIP_TICK_MS,
     ) -> None:
         """Wrap an already-built strip window."""
         self.window = window
         self._title = title
+        self._buttons = buttons
         self._headline_label = headline_label
         self._dots = dots
         self._headline_shown = ""
@@ -96,6 +97,8 @@ class StudyStrip:
                     title.label.configure(text=look[0], fg=look[1])
             self._show_headline(text.headline)
             self._dots.paint(text.filled, text.hollow)
+            if self._buttons is not None:
+                self._buttons.offer_tab(wanted=text.extra_tab)
             if self._covered:
                 self._covered = False
                 self.window.lift()
@@ -150,12 +153,13 @@ def build_strip(
     *,
     rect: OutputRect,
     on_back: Callable[[], None],
+    on_tab: Callable[[], None] = lambda: None,
 ) -> StudyStrip:
     """Create the strip on ``rect``, showing ``text`` at once (never blank).
 
     ``rect`` is the *primary surface's*, not the whole X screen, which on a
     multi-monitor desk spans every display and would park this on the far one.
-    ``on_back`` is the "Back to lock" button.
+    ``on_back`` is the "Back to lock" button, ``on_tab`` the extra tab's.
     """
     window = tk.Toplevel(root)
     # Creation order, matching gatelock's own: override-redirect must be set
@@ -203,26 +207,14 @@ def build_strip(
     )
     canvas.pack(pady=(config.space("xs"), 0))
 
-    back = tk.Button(
-        window,
-        text=g.BACK,
-        font=config.font("body"),
-        width=3,
-        # accent, not danger: returning to the lock is the ordinary path, not a
-        # destructive one. danger belongs to the escape hatch.
-        fg=config.palette.on_fill,
-        bg=config.palette.accent,
-        command=on_back,
-        relief="flat",
-    )
-    add_tooltip(back, "relock")
-    back.pack(pady=(config.space("xs"), config.space("sm")))
+    buttons = StripButtons(window, config, on_back=on_back, on_tab=on_tab)
 
     strip = StudyStrip(
         window,
         headline_label,
         dots,
         title=StripTitle(title, config.palette.fg, config.palette.warning),
+        buttons=buttons,
     )
     strip.tick(text)
     return strip

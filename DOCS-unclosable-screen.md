@@ -16,7 +16,7 @@ This way needs no grab.
 
 ## The traps
 
-i3 says `success` in the first two cases and does nothing. Read the state back each time.
+`i3-msg` can say `success` and do nothing. So you must read the state again each time.
 
 | Trap | What to do |
 |---|---|
@@ -24,6 +24,7 @@ i3 says `success` in the first two cases and does nothing. Read the state back e
 | A workspace can not be fullscreen | `focus parent; splitv` first, then make the new container fullscreen; check `fullscreen_mode` in the tree |
 | A new window opens inside the screen and takes the keyboard | The guard moves it to a workspace out of sight on the `new` event |
 | `i3-msg reload` turns the mode off | The guard turns it on again on the `reload` event |
+| No window can go into a workspace if a fullscreen window has the focus | End the fullscreen first, then move the window |
 | Fullscreen gets turned off by a command | The guard turns it on again on the `fullscreen_mode` event |
 | Ctrl+W, Ctrl+Q, Ctrl+T, Ctrl+N, F11 are keys of the browser | Add them to the mode as `nop` |
 
@@ -64,6 +65,26 @@ The learn button and the row with due cards hold the tutor in the same way, with
 - The way out if both programs are dead: `Super+Ctrl+Shift+Escape`.
 - The hold asks the i3 of its own display. So a test on a hidden screen never holds the real one.
 
+## You can have one more tab
+
+You can look things up in a second tab. It takes the place of LeetCode.
+
+- The keys `Ctrl+T` show it. The `⇄` button on the strip does the same.
+- You press the keys again to see LeetCode.
+- You close the second tab, and LeetCode comes back too.
+- You can take your time there. The lock counts it as time on the page.
+- The tutor does not have a second tab.
+
+The tab shows only the sites in `kSearchSites` (`app/lib/hold/search_tab.dart`).
+You can search the web there, and you can read about code.
+It does not show LeetCode, so you can not see how others did it.
+
+| Part | How it works |
+|---|---|
+| It is a Chromium with its own profile | Your own browser gets no new rules. The tab does not know your passwords |
+| A browser policy blocks each address that is not on the list | The sandbox puts the policy in place; without it Chromium does not start |
+| A small extension keeps it at one tab | A link that wants a new tab opens in the same tab |
+
 ## Limits
 
 - After a restart of the lock, study mode goes on without the hold. The time away still counts (`DOCS-study-leash.md`).
@@ -76,3 +97,4 @@ Build first: `cd app && dart build cli -t bin/exercise_hold.dart -o build/hold`.
 
 - `scripts/verify_exercise_hold.py`: the Dart program alone.
 - `scripts/verify_lock_hold.py`: the real lock with it.
+- `scripts/verify_search_tab.py`: it checks the second tab with a real browser. You need the web for it.

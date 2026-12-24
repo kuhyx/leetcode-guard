@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leetcode_guard/hold/hold_plan.dart';
 import 'package:leetcode_guard/hold/i3_scene.dart';
+import 'package:leetcode_guard/hold/search_tab.dart';
 
 import 'fake_i3.dart';
 
@@ -156,12 +157,109 @@ void main() {
   test('release ends the mode and every fullscreen once', () {
     expect(
       releaseSteps(
-        scene([window(covered: 10), coach(covered: 10)]),
+        scene([
+          window(covered: 10),
+          coach(covered: 10),
+          window(id: 6, title: 'Film', workspace: '4', covered: 6),
+        ]),
         page: 1,
-        coach: 2,
       ),
       ['mode "default"', '[con_id=10] fullscreen disable'],
     );
     expect(releaseSteps(scene([])), ['mode "default"']);
+  });
+
+  group('the extra tab', () {
+    I3Window tab({String workspace = kHoldWorkspace, int? covered}) => window(
+      id: 3,
+      title: 'DuckDuckGo',
+      wmClass: kSearchClass,
+      workspace: workspace,
+      parentIsWorkspace: false,
+      covered: covered,
+    );
+    I3Window page({String workspace = kHoldWorkspace}) =>
+        window(parentIsWorkspace: false, workspace: workspace, covered: 10);
+    final claude = coach(parentIsWorkspace: false, covered: 10, focused: true);
+
+    test('takes the place of the page, which goes aside', () {
+      expect(
+        holdSteps(scene([page(), claude, tab()]), page: 3, coach: 2, behind: 1),
+        [
+          '[con_id=3] swap container with con_id 1',
+          '[con_id=1] move container to workspace held',
+          '[con_id=3] focus',
+        ],
+      );
+    });
+
+    test('a swap is enough when the other one waits aside', () {
+      expect(
+        holdSteps(
+          scene([tab(covered: 10), claude, page(workspace: kAsideWorkspace)]),
+          page: 1,
+          coach: 2,
+          behind: 3,
+        ),
+        ['[con_id=1] swap container with con_id 3', '[con_id=1] focus'],
+      );
+    });
+
+    test('in front it is no other site: Claude keeps the keyboard', () {
+      expect(
+        holdSteps(
+          scene([tab(covered: 10), claude, page(workspace: kAsideWorkspace)]),
+          page: 3,
+          coach: 2,
+          behind: 1,
+        ),
+        isEmpty,
+      );
+    });
+
+    test('the end brings the page back in sight', () {
+      expect(
+        releaseSteps(
+          scene([tab(covered: 10), claude, window(workspace: kAsideWorkspace)]),
+          page: 1,
+        ),
+        [
+          'mode "default"',
+          '[con_id=10] fullscreen disable', // or i3 does not let the page in
+          '[con_id=1] move container to workspace exercise',
+        ],
+      );
+    });
+
+    test('closed: the page comes back in beside a covered Claude', () {
+      expect(
+        holdSteps(
+          scene([claude, window(workspace: kAsideWorkspace)]),
+          page: 1,
+          coach: 2,
+        ),
+        [
+          '[con_id=10] fullscreen disable',
+          '[con_id=1] move container to workspace exercise',
+        ],
+      );
+    });
+  });
+
+  test('a page that opened again goes to the left of Claude', () {
+    expect(
+      holdSteps(
+        scene([
+          coach(parentIsWorkspace: false, covered: 10),
+          window(parentIsWorkspace: false, covered: 10, focused: true),
+        ]),
+        page: 1,
+        coach: 2,
+      ),
+      [
+        '[con_id=1] swap container with con_id 2',
+        '[con_id=2] resize set 35 ppt',
+      ],
+    );
   });
 }

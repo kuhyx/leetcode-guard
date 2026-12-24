@@ -50,6 +50,7 @@ class Desk:
         self.socket = Path(os.environ["XDG_RUNTIME_DIR"], f"hold-{os.getpid()}")
         cookie = scratch / "cookie"
         page, claude = scratch / "browser", scratch / "claude"
+        search = scratch / "search"
         self.env = {
             **os.environ,
             "DISPLAY": display,
@@ -57,6 +58,8 @@ class Desk:
             "I3SOCK": str(self.socket),
             "EXERCISE_BROWSER": str(page),
             "EXERCISE_CLAUDE": str(claude),
+            "EXERCISE_SEARCH": str(search),
+            "XDG_STATE_HOME": str(scratch / "state"),
         }
         subprocess.run(
             ["xauth", "add", display, ".", os.urandom(16).hex()],
@@ -69,16 +72,31 @@ class Desk:
         claude.write_text(
             BREAK_OUT.format(display=display, socket=self.socket, out=scratch / "out")
         )
-        for script in (page, claude):
+        search.write_text(
+            "#!/bin/sh\nexec xterm -class leetcode-search -title Search -e sleep 600\n"
+        )
+        for script in (page, claude, search):
             script.chmod(0o755)
         (scratch / "conf").write_text(CONFIG.format(socket=self.socket, app=APP))
         self.running: list[subprocess.Popen[Any]] = []
         self.start(
             "Xvfb", display, "-auth", str(cookie), "-screen", "0", "1600x1200x24"
         )
-        time.sleep(1)
+        self._answers("xdotool", "getmouselocation")
         self.start("i3", "-c", str(scratch / "conf"))
-        time.sleep(1)
+        self._answers("i3-msg", "-t", "get_version")
+
+    def _answers(self, *question: str) -> None:
+        """Wait for X or i3 to be up: on a busy PC that takes longer than 1 s."""
+        end = time.monotonic() + 20
+        while subprocess.run(
+            question, env=self.env, capture_output=True, check=False
+        ).returncode:
+            if time.monotonic() > end:
+                self.close()
+                message = f"the hidden desktop did not start: {question[0]}"
+                raise TimeoutError(message)
+            time.sleep(0.1)
 
     def start(self, *command: str) -> subprocess.Popen[bytes]:
         """Run a program on the hidden desktop."""
@@ -139,7 +157,9 @@ class Desk:
 
     def close(self) -> None:
         """End everything."""
-        for process in reversed(self.running):
+        for process in reversed(self.running[1:]):
             process.kill()
             process.wait()
+        self.running[0].terminate()  # killed, X would leave its lock file
+        self.running[0].wait()
         self.socket.unlink(missing_ok=True)

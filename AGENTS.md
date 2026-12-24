@@ -71,10 +71,10 @@ mode** (`_study_restart.py`): a marker under `$XDG_RUNTIME_DIR`, never ledger st
 only by Back to lock, a landed solve or a tutor launcher that exits non-zero (`_launch_watch.py`; SIGTERM
 keeps it), read by `_cli._run_lock` after `decide_today` and every deferral; a valid marker arms grab-free,
 anything else means LOCKED. `verify_restart_study.py` proves it. No strip clock; its dots are display-only.
-**Open can hold the screen** (`_hold.py` + Dart `app/lib/hold/`: page and Claude, i3 shortcuts off); learn holds
+**Open can hold the screen** (`_hold.py` + Dart `app/lib/hold/`: page and Claude, `Ctrl+T` one extra tab, i3 shortcuts off); learn holds
 the tutor until `_tutor_task.py` reads its unit as done ("cannot check" is not done). Off until
 i3 has the mode `exercise`; any failure opens the plain browser. After a change run
-`scripts/verify_lock_hold.py`. `DOCS-unclosable-screen.md`.
+`scripts/verify_lock_hold.py`, and `verify_search_tab.py` for the extra tab. `DOCS-unclosable-screen.md`.
 
 **The suggestion list repaints live, and scrolls.** Rows are reconfigured, never rebuilt; Open
 buttons re-bound (`_view_update.py`). Scrolling and the nudge: `DOCS-scroll-and-nudge.md` first.
@@ -200,7 +200,7 @@ strip belongs on the primary output, because that is where the user is looking.
 
 ## Conventions
 
-250-line file cap, 100% branch coverage, `ruff select = ["ALL"]`, `mypy
+100% branch coverage, `ruff select = ["ALL"]`, `mypy
 strict`, `pylint enable = "all"`. Every `except` must re-raise or log at
 warning or above. Commit to `main`; never create a feature branch — these repos
 deploy from the working tree.

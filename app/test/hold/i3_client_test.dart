@@ -62,11 +62,20 @@ void main() {
         return process;
       },
     )..close(); // nothing runs yet: no harm
-    final seen = (await client.events()).take(2).toList();
+    final seen = (await client.events()).take(4).toList();
+    Map<String, Object> key(String symbol) => {
+      'change': 'run',
+      'binding': {
+        'symbol': symbol,
+        'event_state_mask': ['ctrl'], // i3's own spelling, measured
+      },
+    };
     process
       ..say(jsonEncode({'change': 'new'}))
+      ..say(jsonEncode(key('w')))
+      ..say(jsonEncode(key('t')))
       ..say(jsonEncode({'change': 'close'}));
-    expect(await seen, hasLength(2));
+    expect(await seen, [false, false, true, false]); // true: Ctrl+T
     expect(started, containsAll(['i3-msg', 'subscribe', '-m']));
     client.close();
     expect(process.killed, true);

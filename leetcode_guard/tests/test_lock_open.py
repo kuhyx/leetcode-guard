@@ -24,11 +24,21 @@ class FakeHold:
         self.urls: list[str] = []
         self.task: object = None
         self.gave_up = 0
+        self.turned = 0
 
     @property
     def active(self) -> bool:
         """Whether it holds."""
         return self.process is not None
+
+    @property
+    def has_tab(self) -> bool:
+        """An extra tab comes with the page."""
+        return self.active and self.task is None
+
+    def turn_tab(self) -> None:
+        """Count the presses."""
+        self.turned += 1
 
     def ready(self) -> bool:
         """What the test said."""

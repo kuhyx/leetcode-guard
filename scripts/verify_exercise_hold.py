@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from typing import Any
 
 from leetcode_guard.tests._hold_desk import HOLD, URL, WINDOW, Desk
 
@@ -43,6 +44,7 @@ def checks(desk: Desk) -> list[tuple[str, bool]]:
         desk.i3(f'[title="{title}"] kill')
         time.sleep(0.5)
         seen.append((f"{title} opens again", desk.wait_held()))
+    seen += tab_checks(desk)
     desk.keys("super+ctrl+shift+Escape")
     seen.append(("the chord does nothing while held", desk.wait_held(3)))
     hold.send_signal(signal.SIGTERM)
@@ -53,9 +55,16 @@ def checks(desk: Desk) -> list[tuple[str, bool]]:
     desk.i3('[title="LeetCode"] kill')
     second = desk.start(str(HOLD), "--url", URL)
     seen.append(("takes it again", desk.wait_held()))
+    desk.keys("ctrl+t")
+    time.sleep(3)
+    behind = desk.windows().get("1.") == ("held", False)
     if second.stdin is not None:
         second.stdin.close()
     seen.append(("lets go when the lock dies", second.wait(5) == 0 and not desk.held()))
+    time.sleep(1)
+    now = desk.windows()
+    back = behind and now["1."] == ("exercise", False) and "Search" not in now
+    seen.append(("... the page is in sight again, the extra tab is gone", back))
     desk.i3('[title="LeetCode"] kill')
     third = desk.start(str(HOLD), "--url", URL)
     desk.wait_held()
@@ -101,6 +110,41 @@ def tutor_checks(desk: Desk) -> list[tuple[str, bool]]:
     free = hold.wait(5) == 0 and _tutor(desk) == {"New": ("exercise", False)}
     seen.append(("the lock dies: the tutor stays, the PC is free", free))
     return seen
+
+
+def tab_checks(desk: Desk) -> list[tuple[str, bool]]:
+    """Ctrl+T turns between LeetCode and the extra tab, left of Claude."""
+    seen = [("the page is left of Claude", _left(desk) == "1.")]
+    for front, back in (("Search", "1."), ("1.", "Search"), ("Search", "1.")):
+        desk.keys("ctrl+t")
+        time.sleep(3)
+        now = desk.windows()
+        passed = (
+            [now.get(name) for name in (front, "Claude", back)]
+            == [("exercise", True), ("exercise", True), ("held", False)]
+        ) and _left(desk) == front
+        seen.append((f"Ctrl+T: {front} in front", passed))
+        if not passed:
+            print("  not turned:", now, _left(desk))
+    desk.i3('[title="Search"] kill')
+    time.sleep(1)
+    back_again = desk.wait_held(3) and _left(desk) == "1."
+    return [*seen, ("the extra tab is closed: LeetCode is back", back_again)]
+
+
+def _left(desk: Desk) -> str:
+    """First word of the title at the left edge of the held screen."""
+    found: list[tuple[int, str]] = []
+
+    def walk(node: dict[str, Any], *, held: bool) -> None:
+        held = held or (node["type"], node["name"]) == ("workspace", "exercise")
+        if held and node.get("window"):
+            found.append((node["rect"]["x"], node["name"].split()[0]))
+        for child in node["nodes"]:
+            walk(child, held=held)
+
+    walk(desk.i3("-t", "get_tree"), held=False)
+    return min(found)[1]
 
 
 def _tutor(desk: Desk) -> dict[str, tuple[str, bool]]:

@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any, Final
 
 from leetcode_guard import _glyphs as g
 from leetcode_guard._earned_today import strip_counts
-from leetcode_guard._hold import release_screen
+from leetcode_guard._hold import release_screen, tab_offered, turn_tab
 from leetcode_guard._lock_learn import LearnButton, rework_route_for
 from leetcode_guard._lock_open import OpenButton
 from leetcode_guard._study import StudySession
@@ -129,6 +129,7 @@ class StudyMixin:
             self.strip_text(),
             rect=rect,
             on_back=self.back_to_lock,
+            on_tab=lambda: turn_tab(self.deps),
         )
         self.strip.schedule(self.strip_text)
 
@@ -154,6 +155,7 @@ class StudyMixin:
             earned=earned,
             verifying=self.nudge_verifying,
             fast_path_down=self.nudge_down,
+            extra_tab=tab_offered(self.deps),
         )
 
     def refresh_strip(self) -> None:

@@ -89,6 +89,7 @@ TK_MODULES = (
     "leetcode_guard._study",
     "leetcode_guard._study_resume",
     "leetcode_guard._study_steps",
+    "leetcode_guard._strip_buttons",
     "leetcode_guard._study_strip",
     "leetcode_guard._tooltip",
     "leetcode_guard._x_probe",

@@ -75,15 +75,15 @@ def test_look(fake, expected):
 
 
 @pytest.mark.parametrize(
-    ("held", "expected"), [(True, Sight.COACH), (False, Sight.AWAY)]
+    ("held", "expected"), [(True, Sight.BESIDE), (False, Sight.AWAY)]
 )
-def test_claude_counts_only_on_the_held_screen(held, expected):
-    """Anyone can give a terminal that class; the hold is what makes it safe."""
+@pytest.mark.parametrize(
+    "wm_class", [("xterm", "leetcode-coach"), ("chromium", "leetcode-search")]
+)
+def test_claude_and_the_extra_tab_count_only_when_held(wm_class, held, expected):
+    """Anyone can give a window that class; the hold is what makes it safe."""
     fake = display(title=b"Claude")
-    fake.create_resource_object().get_wm_class.return_value = (
-        "xterm",
-        "leetcode-coach",
-    )
+    fake.create_resource_object().get_wm_class.return_value = wm_class
     assert look(fake, GoneError, held=held) is expected
 
 
@@ -121,7 +121,7 @@ def test_a_new_open_does_not_refill_but_work_does():
     assert budget.away == pytest.approx(2)
 
 
-@pytest.mark.parametrize("sight", [Sight.UNKNOWN, Sight.OTHER_LOCK, Sight.COACH])
+@pytest.mark.parametrize("sight", [Sight.UNKNOWN, Sight.OTHER_LOCK, Sight.BESIDE])
 def test_what_cannot_be_blamed_is_not_counted(sight):
     """No answer, or another lock on the screen, never re-locks."""
     assert not spend(AwayBudget(), sight, 500)

@@ -16,6 +16,7 @@ a lock that dies, however it dies, gives the PC back.
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import os
 from pathlib import Path
@@ -47,12 +48,26 @@ class ScreenHold:
         """What the held tutor is for; ``None`` with a page or the rework chat."""
         self.process: subprocess.Popen[bytes] | None = None
         """The hold in charge; ``None`` after :meth:`stop` and :meth:`give_up`."""
+        self._with_page = False
 
     @property
     def active(self) -> bool:
         """Whether the screen is held now. Any thread may ask."""
         process = self.process
         return process is not None and process.poll() is None
+
+    @property
+    def has_tab(self) -> bool:
+        """Whether there is an extra tab to turn to: LeetCode is held, not the tutor."""
+        return self._with_page and self.active
+
+    def turn_tab(self) -> None:
+        """LeetCode or the extra tab in front; Ctrl+T does the same."""
+        process = self.process
+        if process is None or process.stdin is None:
+            return
+        with contextlib.suppress(OSError):  # it just ended: nothing to turn
+            process.stdin.write(b"tab\n")  # ``kTurnTab``, ``hold_main.dart``
 
     def ready(self) -> bool:
         """Whether a hold can work here: built, never failed, and i3 is set up."""
@@ -62,12 +77,14 @@ class ScreenHold:
 
     def start(self, url: str) -> subprocess.Popen[bytes] | None:
         """Hold LeetCode's ``url`` and Claude, in place of any hold before it."""
+        self._with_page = True
         return self._start("--url", url)
 
     def start_tutor(
         self, route: str, task: TutorTask | None
     ) -> subprocess.Popen[bytes] | None:
         """Hold the tutor on ``route``; ``task`` stays in :attr:`task`."""
+        self._with_page = False
         process = self._start("--tutor", route)
         self.task = task
         return process
@@ -78,6 +95,7 @@ class ScreenHold:
             self.process = subprocess.Popen(
                 [str(self._program), *what],
                 stdin=subprocess.PIPE,
+                bufsize=0,  # a line that could not go out must not fail ``stop``
                 env=_own_display(),
             )
         except OSError, ValueError:
@@ -108,6 +126,18 @@ def screen_held(deps: GuardDeps) -> bool:
     """Whether this lock holds the screen now."""
     hold = deps.seams.hold
     return hold is not None and hold.active
+
+
+def tab_offered(deps: GuardDeps) -> bool:
+    """Whether the held screen has an extra tab to turn to."""
+    hold = deps.seams.hold
+    return hold is not None and hold.has_tab
+
+
+def turn_tab(deps: GuardDeps) -> None:
+    """The strip's button for the extra tab."""
+    if deps.seams.hold is not None:
+        deps.seams.hold.turn_tab()
 
 
 def release_screen(deps: GuardDeps) -> None:

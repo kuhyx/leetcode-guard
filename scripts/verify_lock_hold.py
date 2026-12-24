@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING
 from Xlib import X
 from Xlib import display as xdisplay
 
-from leetcode_guard import _lock_learn, _lock_open
+from leetcode_guard import _glyphs as g, _lock_learn, _lock_open
 from leetcode_guard._auth import AuthState
 from leetcode_guard._hold import ScreenHold
 from leetcode_guard._leetcode import GraphQLResult
@@ -95,6 +95,14 @@ def _topmost(guard: LeetcodeGuard) -> str:
         connection.close()
 
 
+def _press_tab(guard: LeetcodeGuard) -> None:
+    """The strip's button for the extra tab, if it is on the screen."""
+    rows = guard.strip.window.winfo_children() if guard.strip is not None else []
+    for button in (widget for row in rows for widget in row.winfo_children()):
+        if button.cget("text") == g.OTHER_TAB and button.winfo_ismapped():
+            button.invoke()
+
+
 def _child(workdir: Path) -> int:
     """The lock: obeys one word per line on stdin, answers one line on stdout."""
     logging.basicConfig(level=logging.WARNING, stream=sys.stderr)
@@ -120,6 +128,8 @@ def _child(workdir: Path) -> int:
             case "learnt":
                 guard.deps.seams.phase = lambda: demo_phase("solve", guard.deps.pool)
                 guard.repaint(guard.deps.probe)
+            case "tab":
+                _press_tab(guard)
             case "back":
                 guard.back_to_lock()
             case "":
@@ -172,6 +182,11 @@ def _until(condition: Callable[[], bool], seconds: float = 6) -> bool:
     return False
 
 
+def _front(desk: Desk) -> list[str]:
+    """The windows that cover the screen."""
+    return sorted(name for name, (_, full) in desk.windows().items() if full)
+
+
 def _free(desk: Desk) -> bool:
     """I3's shortcuts work again and nothing covers the screen."""
     mode = desk.i3("-t", "get_binding_state")["name"]
@@ -215,8 +230,14 @@ def checks(desk: Desk, shots: Path | None) -> list[tuple[str, bool]]:
     seen.append(("the strip is above them", _until(lambda: lock.ask()[1] == "strip")))
     seen.append(("the page is on task", _until(lambda: lock.ask()[2] == "ON_TASK")))
     desk.i3('[class="leetcode-coach"] focus')
-    seen.append(("Claude is seen as Claude", _until(lambda: lock.ask()[2] == "COACH")))
+    seen.append(("Claude is seen as Claude", _until(lambda: lock.ask()[2] == "BESIDE")))
     shot("held")
+    lock.ask("tab")
+    seen.append(("the strip's button opens the extra tab", _until(lambda: _front(desk) == ["Claude", "Search"])))  # fmt: skip
+    seen.append(("... which is not time away", _until(lambda: lock.ask()[2] == "BESIDE")))  # fmt: skip
+    shot("tab")
+    lock.ask("tab")
+    seen.append(("... and LeetCode back", _until(desk.held)))
     lock.ask("back")
     seen.append(("Back to lock frees i3", _until(lambda: _free(desk))))
     answer = lock.ask()

@@ -88,6 +88,11 @@ class FakeI3 {
   void close(Desktop window) {
     windows.remove(window);
     full.remove(window.id);
+    if (focused != window.id) return;
+    focused = windows
+        .where((other) => other.workspace == window.workspace)
+        .firstOrNull
+        ?.id;
   }
 
   /// Whether page and coach share the fullscreen and the shortcuts are off.
@@ -132,7 +137,23 @@ class FakeI3 {
       final id = int.parse(target[1]!);
       final window = windows.where((window) => window.id == id).firstOrNull;
       switch (target[2]!) {
+        case final swap when swap.startsWith('swap container with con_id'):
+          final other = windows.firstWhere(
+            (other) => other.id == int.parse(swap.split(' ').last),
+          );
+          final place = (window!.workspace, window.group);
+          window
+            ..workspace = other.workspace
+            ..group = other.group;
+          other
+            ..workspace = place.$1
+            ..group = place.$2;
+          final (at, to) = (windows.indexOf(window), windows.indexOf(other));
+          windows[at] = other;
+          windows[to] = window;
         case final move when move.startsWith('move container to workspace'):
+          // It says "success" either way.
+          if (_shut(move.split(' ').last)) continue;
           window!
             ..workspace = move.split(' ').last
             ..group = null;
@@ -152,6 +173,15 @@ class FakeI3 {
     }
     return '[{"success":true}]';
   }
+
+  /// i3 lets nothing into [name] while a fullscreen there has the keyboard.
+  bool _shut(String name) => windows.any(
+    (window) =>
+        window.id == focused &&
+        window.workspace == name &&
+        (full.contains(window.id) ||
+            (window.group != null && full.contains(window.group))),
+  );
 
   Map<String, Object?> _tree() {
     Map<String, Object?> node(Desktop window) => {

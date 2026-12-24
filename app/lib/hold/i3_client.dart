@@ -67,20 +67,29 @@ class I3Client {
     await _call([commands.join('; ')]);
   }
 
-  /// One item per window, workspace or mode event; ends when i3 goes away.
-  Future<Stream<void>> events() async {
+  /// One item per window, workspace or mode event and per key of the mode;
+  /// true for Ctrl+T. Ends when i3 goes away.
+  Future<Stream<bool>> events() async {
     final process = _events = await _start('i3-msg', const [
       '-t',
       'subscribe',
       '-m',
-      '["window","workspace","mode"]',
+      '["window","workspace","mode","binding"]',
     ]);
     unawaited(process.stderr.drain<void>());
     return process.stdout
         .transform(utf8.decoder)
         .transform(const LineSplitter())
-        .map((_) {});
+        .map(_isCtrlT);
   }
+
+  /// i3 reports a key of the mode although its command is `nop`.
+  static bool _isCtrlT(String line) =>
+      line.contains('"binding"') &&
+      switch (jsonDecode(line)) {
+        {'binding': {'symbol': 't', 'event_state_mask': ['ctrl']}} => true,
+        _ => false,
+      };
 
   /// Ends the event stream.
   void close() => _events?.kill();

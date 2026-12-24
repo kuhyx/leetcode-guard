@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leetcode_guard/hold/hold_commands.dart';
 import 'package:leetcode_guard/hold/hold_main.dart';
 import 'package:leetcode_guard/hold/hold_plan.dart';
+import 'package:leetcode_guard/hold/search_tab.dart';
 
 import 'fake_i3.dart';
 
@@ -15,8 +17,11 @@ void main() {
   late List<String> log;
   late StreamController<List<int>> input;
   late StreamController<void> signals;
+  late Directory scratch;
 
+  tearDown(() => scratch.deleteSync(recursive: true));
   setUp(() {
+    scratch = Directory.systemTemp.createTempSync('hold');
     i3 = FakeI3();
     log = [];
     input = StreamController();
@@ -25,7 +30,7 @@ void main() {
 
   Future<int> run(List<String> args, {bool xterm = true}) => holdMain(
     args,
-    env: const {'HOME': '/home/x'},
+    env: {'HOME': scratch.path},
     input: input.stream,
     signals: signals.stream,
     log: log.add,
@@ -33,6 +38,10 @@ void main() {
     start: (program, args) async {
       if (args.contains('--route')) {
         i3.open('Tutor', kTutorClass);
+        return FakeProcess();
+      }
+      if (args.contains('--class=$kSearchClass')) {
+        i3.open('DuckDuckGo', kSearchClass);
         return FakeProcess();
       }
       final coach = args.contains(kCoachClass);
@@ -82,6 +91,32 @@ void main() {
     expect(i3.windows.single.wmClass, kTutorClass);
     expect(i3.mode, kHoldMode);
     await input.close();
+    expect(await code, 0);
+  });
+
+  test('a line on the pipe turns to the extra tab', () async {
+    final code = run(['--url', _kUrl]);
+    await until(() => i3.held);
+    input.add(utf8.encode('other\n$kTurnTab\n'));
+    await until(
+      () =>
+          i3.held &&
+          i3.windows.first.wmClass == kSearchClass &&
+          i3.windows.last.workspace == kAsideWorkspace,
+    );
+    signals.add(null);
+    expect(await code, 0);
+  });
+
+  test('no place for its files: said, and no extra tab', () async {
+    File('${scratch.path}/.local').createSync();
+    final code = run(['--url', _kUrl]);
+    await until(() => i3.held);
+    input.add(utf8.encode('$kTurnTab\n'));
+    await until(() => log.isNotEmpty);
+    expect(log.single, contains('no extra tab'));
+    expect(i3.windows, hasLength(2));
+    signals.add(null);
     expect(await code, 0);
   });
 

@@ -12,7 +12,13 @@ from types import SimpleNamespace
 import pytest
 
 from leetcode_guard import _hold
-from leetcode_guard._hold import ScreenHold, release_screen, screen_held
+from leetcode_guard._hold import (
+    ScreenHold,
+    release_screen,
+    screen_held,
+    tab_offered,
+    turn_tab,
+)
 from leetcode_guard._tutor_task import TutorTask
 
 
@@ -132,6 +138,8 @@ def test_only_the_i3_of_its_own_display_is_asked(tmp_path, monkeypatch):
 def test_a_lock_without_a_hold(tmp_path):
     """Tests and the demo: nothing is held and nothing has to be released."""
     assert not screen_held(seams(None))
+    assert not tab_offered(seams(None))
+    turn_tab(seams(None))
     release_screen(seams(None))
     assert Path(_hold.PROGRAM).name == "exercise_hold"
 
@@ -144,3 +152,29 @@ def test_a_process_without_a_pipe_still_stops(tmp_path):
     hold.stop()
     assert process.wait(5) != 0
     pipe.close()
+
+
+def test_turning_the_tab_is_one_line_to_the_hold(tmp_path):
+    """The line ``hold_main.dart`` reads; after the end there is nothing to tell."""
+    out = tmp_path / "out"
+    hold = ScreenHold(program(tmp_path, f"read line\necho $line >{out}"))
+    assert not tab_offered(seams(hold))
+    turn_tab(seams(hold))
+    process = hold.start("https://x/")
+    assert tab_offered(seams(hold))
+    turn_tab(seams(hold))
+    assert process.wait(5) == 0
+    assert out.read_text(encoding="utf-8") == "tab\n"
+    assert not tab_offered(seams(hold))
+    turn_tab(seams(hold))  # the other end of the pipe is closed
+    hold.stop()
+
+
+def test_the_held_tutor_has_no_extra_tab(tmp_path):
+    """Its screen is the lesson alone."""
+    hold = ScreenHold(program(tmp_path, "exec cat"))
+    process = hold.start_tutor("/learn/s/m", None)
+    assert screen_held(seams(hold))
+    assert not tab_offered(seams(hold))
+    hold.stop()
+    process.wait(5)
