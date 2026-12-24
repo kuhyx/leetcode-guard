@@ -1,26 +1,25 @@
 #!/bin/bash
 # ============================================================================
-# ci_mirror.sh — run the exact CI gates locally before a push can leave.
+# ci_mirror.sh — the full gates, run before a push and by scripts/nightly.sh.
 #
 # Why: the installed pre-commit hook only checks *staged* files, and the local
-# dev environment already has every dependency installed. CI does neither — it
-# runs `pre-commit run --all-files` and installs a fresh environment from
-# requirements.txt. That gap is why green-locally repos went red in CI
-# (missing runtime deps, --all-files lint debt, order-dependent test flakes).
+# dev environment already has every dependency installed. A full run uses
+# `pre-commit run --all-files` and a fresh environment from requirements.txt,
+# which catches missing runtime deps, lint debt and order-dependent flakes.
 #
 # Usage: scripts/ci_mirror.sh <stage> [pytest args...]
-#   venv       a venv built ONLY from requirements.txt (mirrors the Tests
-#              workflow's install), rebuilt only when requirements.txt changes
+#   venv       a venv built ONLY from requirements.txt (CI_MIRROR_PYTHON
+#              picks its interpreter), rebuilt only when requirements.txt changes
 #              (hash-gated so day-to-day runs stay fast);
-#   precommit  `pre-commit run --all-files` (mirrors the pre-commit workflow);
+#   precommit  `pre-commit run --all-files`;
 #   python     run the clean venv's python with the given args (the Xvfb verify
 #              hooks use it: `language: system` python3 has no python-xlib)
 #   pytest     `python -m pytest -n auto --dist worksteal` in that clean venv
 #              (CI_MIRROR_WORKERS=6 under a 4 GiB cap: 24 workers get OOM-killed)
-#              (mirrors Tests; extra args are passed through);
-#   render     the real-Tk renders under Xvfb (mirrors the real-tk-render job).
+#              (extra args are passed through);
+#   render     the real-Tk renders under Xvfb.
 #              The suite mocks tkinter away, so without this a widget
-#              regression is green locally and red in CI;
+#              regression is green in the suite and broken on screen;
 #   flutter-test I/N  shard I of N of app/test (scripts/flutter_test_shard.sh;
 #              one ci-mirror-flutter-test-N hook each, not part of `all`);
 #   all        every stage above but flutter-test, in that order (the default).
@@ -50,7 +49,7 @@ log() { printf 'ci-mirror: %s\n' "$1" >&2; }
 
 fail() {
     log "FAILED — $1"
-    log "CI would be red. Fix the above before pushing."
+    log "Fix the above before pushing."
     exit 1
 }
 
@@ -67,9 +66,9 @@ require_file() {
 build_venv() {
     if command -v uv >/dev/null 2>&1; then
         # The interpreter `python3 -m venv` would use: a bare `--python python3`
-        # lets uv prefer its managed 3.15 (CI is 3.14; pylint --jobs=2 lost R0801).
+        # lets uv prefer its managed 3.15 (pylint pins 3.14; --jobs=2 lost R0801).
         local base
-        base="$(python3 -c 'import sys; print(sys.executable)')" \
+        base="${CI_MIRROR_PYTHON:-$(python3 -c 'import sys; print(sys.executable)')}" \
             || fail "python3 for the clean venv"
         uv venv --quiet --seed --python "$base" "$VENV_DIR" \
             || fail "uv venv for the clean venv"
@@ -99,7 +98,7 @@ ensure_venv() {
         return
     fi
 
-    log "requirements.txt changed — rebuilding clean venv (mirrors CI install)"
+    log "requirements.txt changed — rebuilding clean venv"
     rm -rf "$VENV_DIR"
     build_venv
     # Written last: an interrupted build leaves no hash, so the next run
@@ -109,7 +108,7 @@ ensure_venv() {
 }
 
 run_precommit_all_files() {
-    log "pre-commit run --all-files (mirrors the pre-commit workflow)"
+    log "pre-commit run --all-files"
     pre-commit run --all-files || fail "pre-commit --all-files"
 }
 
@@ -117,7 +116,7 @@ run_precommit_all_files() {
 # pyproject addopts, and pytest-cov merges the xdist workers' data.
 run_pytest_clean_venv() {
     ensure_venv
-    log "pytest in the clean venv (mirrors the Tests workflow)"
+    log "pytest in the clean venv"
     "$VENV_DIR/bin/python" -m pytest -n "${CI_MIRROR_WORKERS:-auto}" -q --dist worksteal "$@" \
         || fail "pytest (clean requirements.txt venv)"
 }
@@ -130,11 +129,11 @@ run_real_tk_render() {
         return
     fi
     if ! command -v xvfb-run >/dev/null 2>&1; then
-        log "xvfb-run not installed -- SKIPPING the real-Tk render that CI runs"
+        log "xvfb-run not installed -- SKIPPING the real-Tk render"
         return
     fi
     ensure_venv
-    log "real-Tk render under Xvfb (mirrors the real-tk-render job)"
+    log "real-Tk render under Xvfb"
     "$VENV_DIR/bin/python" -m pip install --quiet -e . --no-deps \
         || fail "editable install for the render check"
 
@@ -187,7 +186,7 @@ main() {
             run_precommit_all_files
             run_pytest_clean_venv "$@"
             run_real_tk_render
-            log "all CI gates passed locally — safe to push"
+            log "all gates passed — safe to push"
             ;;
         *) fail "unknown stage '$stage' (venv|precommit|pytest|render|python|flutter-test|all)" ;;
     esac

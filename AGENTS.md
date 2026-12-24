@@ -122,7 +122,7 @@ demo after any suggestion-list change.
 **With `overrideredirect=True` the root is a backdrop behind the surfaces:** a widget on it is
 invisible. **`EscapeTracker.validate` rejects a blank `onset`**, so a form without it never submits.
 
-**A `from scripts.x import y` breaks mypy, only in CI** ("Source file found twice"; a warm
+**A `from scripts.x import y` breaks mypy, only in a cold run** ("Source file found twice"; a warm
 `.mypy_cache` hides it). `scripts/` is not a package: duplicate the lines or import from
 `leetcode_guard/`. Reproduce with `rm -rf .mypy_cache`.
 
@@ -212,6 +212,7 @@ deploy from the working tree.
 - run: `python3 -m leetcode_guard._web_server`
 - deploy: `scripts/deploy.sh`
 - test: `python3 -m pytest -n auto -q --dist worksteal`
+- nightly: `scripts/nightly.sh`
 - test-changed: `scripts/test_changed.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)
 - coverage: n/a: dropped (kuhy, 2026-11-27)

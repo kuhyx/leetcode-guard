@@ -298,8 +298,8 @@ repos:
       # Runs WITHOUT --strict on purpose. Offline it degrades to the cached
       # answer and passes with a loud banner; `--no-verify` is banned here, so
       # a hook that hard-failed on a flaky connection would leave no way to
-      # commit at all. Local-only on purpose: CI skips this hook and has no
-      # freshness workflow, so an upstream release cannot turn CI red.
+      # commit at all. The nightly run skips this hook, so an
+      # upstream release cannot turn it red.
       - id: dependency-freshness
         name: dependencies on newest stable
         entry: scripts/check_dependency_freshness.sh
@@ -309,14 +309,13 @@ repos:
           (pubspec\.(yaml|lock)|pyproject\.toml|requirements.*\.txt|uv\.lock
           |package\.json|package-lock\.json|pnpm-lock\.yaml
           |Cargo\.(toml|lock)|go\.(mod|sum)
-          |\.fvmrc|\.nvmrc|\.python-version
-          |\.github/workflows/.*\.ya?ml)$
+          |\.fvmrc|\.nvmrc|\.python-version)$
 
   - repo: local
     hooks:
       # The only pre-push hook. Everything that used to run here is now
       # `stages: [manual]` -- run on demand with `scripts/check_gate_stamp.sh
-      # full`, and by CI on every push. finish_auto.sh stamps HEAD after its
+      # full`, and each night by scripts/nightly.sh. finish_auto.sh stamps HEAD after its
       # gate; a tree without that receipt cannot leave the machine.
       - id: gate-stamp
         name: pushed tree passed the local gate (stamp check)
