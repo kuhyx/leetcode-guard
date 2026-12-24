@@ -23,6 +23,8 @@ dependencies:
       url: https://github.com/kuhyx/utils
       ref: crdt_sync_flutter-v0.10.2
       path: crdt_sync_flutter
+  # HMAC of the guard's signed files (lib/guard), as Python signs them.
+  crypto: 3.0.8
   design_system:
     git:
       url: https://github.com/kuhyx/utils
@@ -73,6 +75,9 @@ dev_dependencies:
   flutter_launcher_icons: 0.14.4
   flutter_test:
     sdk: flutter
+  # Runs test/guard as plain Dart (`dart test test/guard`), in seconds. Held
+  # at the release whose test_api the Flutter SDK pins.
+  test: 1.32.0
   very_good_analysis: ^11.1.0
   # The fake WebView platform the LeetCode view's tests run on.
   webview_flutter_platform_interface: 2.15.1

@@ -14,6 +14,17 @@ exceptions:
       nothing this repo imports. Clears when freedays is released on 0.3.7.
     blocked_by: "transitive:freedays@0.4.6"
 
+  - ecosystem: pub
+    package: test
+    pinned: "1.32.0"
+    latest_known: "1.33.0"
+    reason: >-
+      test 1.33.0 needs a newer test_api than 0.7.14, which the Flutter SDK's
+      flutter_test pins exactly, so pub cannot resolve the two together. It runs
+      app/test/guard as plain Dart. Clears when Flutter pins a newer test_api.
+      2026-12-24.
+    blocked_by: "transitive:flutter_test@0.0.0"
+
   - ecosystem: toolchain
     package: python
     pinned: "3.14"

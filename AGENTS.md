@@ -75,6 +75,8 @@ anything else means LOCKED. `verify_restart_study.py` proves it. No strip clock;
 the tutor until `_tutor_task.py` reads its unit as done ("cannot check" is not done). Off until
 i3 has the mode `exercise`; any failure opens the plain browser. After a change run
 `scripts/verify_lock_hold.py`, and `verify_search_tab.py` for the extra tab. `DOCS-unclosable-screen.md`.
+**The rules are moving to Dart** (`app/lib/guard/`, no Flutter in it; `DOCS-dart-port.md`: what is done, how to
+check). Until a unit has switched, Python decides: change a ported rule in both, then run `scripts/dart_parity.py`.
 **The phone holds only what kuhy opened** (`app/lib/src/hold/`): never before LeetCode's first known reply,
 never without the 30 s press as a way out; a silent LeetCode lets go. `isLockTaskPermitted` false = not held, say so.
 
