@@ -11,8 +11,8 @@ absent verdict line leaves no gap and many dots wrap (``_strip_dots``).
 
 Staying on top is this window's own job: gatelock's ``RecoveryLoop`` is stopped
 (it would re-take the grab), so nothing else lifts anything. The strip lifts
-itself when X reports it covered (``<Visibility>``), never on a timer (an X
-stall froze Tk: c890f31a, ``scripts/verify_strip_xstall.py``). Deliberately
+itself when covered (``<Visibility>``; under a compositor ``_strip_cover``),
+never on a timer (c890f31a, ``scripts/verify_strip_xstall.py``). Deliberately
 *not* a second recovery loop: re-asserting the grab must not happen here.
 """
 
@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING, Final
 
 from leetcode_guard import _glyphs as g
 from leetcode_guard._constants import STUDY_STRIP_TICK_MS, STUDY_STRIP_WIDTH_PX
+from leetcode_guard._strip_cover import CoverWatch
 from leetcode_guard._strip_dots import DotPainter
 from leetcode_guard._tooltip import add_tooltip
 
@@ -73,10 +74,15 @@ class StudyStrip:
         self._tick_ms = tick_ms
         self._job: str | None = None
         self._destroyed = False
+        self._watch = CoverWatch(window.winfo_id(), self.mark_covered)
+
+    def mark_covered(self) -> None:
+        """Lift on the next tick. Called off the Tk thread: only set the flag."""
+        self._covered = True
 
     def _on_visibility(self, event: tk.Event[tk.Misc]) -> None:
-        """X says something now covers the strip."""
-        self._covered = event.state != "VisibilityUnobscured"
+        """X says something covers the strip; only the tick's lift clears it."""
+        self._covered = self._covered or event.state != "VisibilityUnobscured"
 
     def tick(self, text: StripText) -> None:
         """Refresh what changed; lift if covered. A steady tick sends X nothing."""
@@ -121,12 +127,14 @@ class StudyStrip:
                 self._job = self.window.after(self._tick_ms, run)
 
         self._job = self.window.after(self._tick_ms, run)
+        self._watch.start()
 
     def destroy(self) -> None:
         """Cancel the tick and tear the window down. Idempotent."""
         if self._destroyed:
             return
         self._destroyed = True
+        self._watch.stop()
         try:
             if self._job is not None:
                 self.window.after_cancel(self._job)
@@ -143,19 +151,11 @@ def build_strip(
     rect: OutputRect,
     on_back: Callable[[], None],
 ) -> StudyStrip:
-    """Create the strip on one output's rectangle.
+    """Create the strip on ``rect``, showing ``text`` at once (never blank).
 
-    Args:
-        root: The lock's Tk root, used as the parent.
-        config: Design tokens.
-        text: What to show immediately, so the strip is never blank.
-        rect: The output rectangle to sit on -- the *primary surface's*, not the
-            whole X screen, which on a multi-monitor desk spans every display
-            and would park this on the far one.
-        on_back: Invoked by the "Back to lock" button.
-
-    Returns:
-        The strip handle.
+    ``rect`` is the *primary surface's*, not the whole X screen, which on a
+    multi-monitor desk spans every display and would park this on the far one.
+    ``on_back`` is the "Back to lock" button.
     """
     window = tk.Toplevel(root)
     # Creation order, matching gatelock's own: override-redirect must be set

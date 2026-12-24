@@ -61,6 +61,7 @@ unfixable = []
 # The strip X-stall check (c890f31a): its max_wait_s line IS its output (T201);
 # it starts Xvfb/i3 by name (S607); the child imports Tk only once DISPLAY is
 # set to its own server (PLC0415).
+"scripts/verify_strip_compositor.py" = ["PLC0415", "S607", "T201"]
 "scripts/verify_strip_xstall.py" = ["PLC0415", "S607", "T201"]
 # The VT re-assert stall check: PASS/FAIL lines ARE its output (T201); it
 # drives gatelock's one private seam, ``RecoveryLoop._reassert_vt``, because

@@ -70,6 +70,10 @@ def fake_gatelock_widgets(monkeypatch: pytest.MonkeyPatch, fake: MagicMock) -> N
     # over a mocked parent: swap the class itself, like GateRoot.
     credit = importlib.import_module("leetcode_guard._view_credit")
     monkeypatch.setattr(credit, "KuhyCredit", fake.KuhyCredit, raising=True)
+    # The strip's cover watch opens its own X connection: as if without
+    # python-xlib, or every scheduled strip starts a thread on the live display.
+    cover = importlib.import_module("leetcode_guard._strip_cover")
+    monkeypatch.setattr(cover, "load_xlib", lambda *_names: None, raising=True)
 
 
 TK_MODULES = (

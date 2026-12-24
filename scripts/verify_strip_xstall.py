@@ -114,6 +114,7 @@ def main() -> int:
             stderr=subprocess.DEVNULL,
         )
         env = {**os.environ, "DISPLAY": display}
+        env.pop("I3SOCK", None)  # the live i3's socket: a second i3 refuses to start
         time.sleep(1)
         wm = subprocess.Popen(
             ["i3", "-c", str(config)], env=env, stdout=subprocess.DEVNULL
