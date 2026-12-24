@@ -1,0 +1,55 @@
+/// The two programs on the exercise screen: the page and the coach.
+library;
+
+/// `WM_CLASS` of the coach's window. `_focus_sight.py` knows the same name.
+const kCoachClass = 'leetcode-coach';
+
+/// Both get their own scope, as in `_browser.py`: stopping the lock's service
+/// must not close the page being solved in, and that service may not swap.
+const _kOwnScope = ['systemd-run', '--user', '--scope', '--collect', '--quiet'];
+
+/// Opens [url] in a window of its own in kuhy's everyday, logged-in browser.
+///
+/// With the browser already running this hands the address over to it, and
+/// the new window opens on the workspace in front (measured 2026-12-24).
+List<String> pageCommand(String url, Map<String, String> env) => [
+  ..._kOwnScope,
+  env['EXERCISE_BROWSER'] ?? 'helium-browser',
+  '--new-window',
+  url,
+];
+
+/// Claude with `/leetcode <url>` in a terminal, in a sandbox.
+///
+/// The skill runs a script to fetch the problem, so Claude needs a shell, and
+/// a shell could end the screen with one `i3-msg`. So the sandbox hides what
+/// that takes: i3's and systemd's sockets (the runtime dir), the display's
+/// key (`~/.Xauthority`) and every process outside it.
+///
+/// xterm, because it has no key that opens a second, free terminal.
+List<String> coachCommand(String url, Map<String, String> env) {
+  final home = env['HOME'] ?? '/';
+  final runtime = env['XDG_RUNTIME_DIR'];
+  return [
+    ..._kOwnScope,
+    'xterm',
+    ...['-class', kCoachClass, '-title', 'Claude'],
+    ...['-fa', 'DejaVu Sans Mono', '-fs', '11', '-bg', '#1a1a1a'],
+    ...['-fg', '#e0e0e0', '-e'],
+    ...['bwrap', '--dev-bind', '/', '/', '--unshare-pid', '--proc', '/proc'],
+    '--die-with-parent',
+    if (runtime != null) ...['--tmpfs', runtime],
+    ...['--tmpfs', '/tmp/.X11-unix'],
+    ...['--ro-bind', '/dev/null', env['XAUTHORITY'] ?? '$home/.Xauthority'],
+    for (final name in const [
+      'DISPLAY',
+      'XAUTHORITY',
+      'WAYLAND_DISPLAY',
+      'I3SOCK',
+      'DBUS_SESSION_BUS_ADDRESS',
+    ]) ...['--unsetenv', name],
+    ...['--chdir', env['EXERCISE_COACH_DIR'] ?? home],
+    env['EXERCISE_CLAUDE'] ?? '$home/.local/bin/claude',
+    '/leetcode $url',
+  ];
+}

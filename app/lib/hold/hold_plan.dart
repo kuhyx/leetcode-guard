@@ -1,0 +1,122 @@
+/// Which i3 commands put the exercise screen right again.
+///
+/// Pure: a scene goes in, commands come out, and a scene that is right gives
+/// none. The loop in `exercise_hold.dart` looks again after every event, so
+/// one answer need not finish the job; what is still wrong shows next time.
+///
+/// The traps behind these rules are measured in `DOCS-unclosable-screen.md`.
+library;
+
+import 'package:leetcode_guard/hold/i3_scene.dart';
+
+/// The binding mode in the i3 config; it holds only `nop` keys.
+const kHoldMode = 'exercise';
+
+/// The workspace the exercise screen lives on.
+const kHoldWorkspace = 'exercise';
+
+/// Where windows that do not belong wait until the exercise is over.
+const kAsideWorkspace = 'held';
+
+/// The mark that brings the coach next to the page.
+const _kPageMark = '_exercise_page';
+
+/// A LeetCode page: "Print in Order - LeetCode" plus at most the browser's
+/// own name, or the bare address a tab shows while it loads. The same rule as
+/// `_focus_sight.py`, so the screen never holds a page the lock counts as away.
+final _exerciseTitle = RegExp(
+  r'^leetcode\.com/|\S - LeetCode(?: [-\u2014] [^-\u2014]+)?$',
+);
+
+/// Whether [window] shows a LeetCode page.
+bool isExercise(I3Window window) => _exerciseTitle.hasMatch(window.title);
+
+/// The commands that turn [scene] into the held screen.
+///
+/// [page] and [coach] are container ids, null while they are not there. With
+/// no page yet, unknown windows stay: a browser names its window late, and
+/// the page must not be sent away for that.
+List<String> holdSteps(I3Scene scene, {int? page, int? coach}) {
+  final pageWindow = scene.window(page);
+  final coachWindow = scene.window(coach);
+  final ours = [?pageWindow, ?coachWindow];
+  final moves = [
+    if (pageWindow != null)
+      for (final window in scene.windows)
+        if (window.workspace == kHoldWorkspace &&
+            !ours.contains(window) &&
+            !_isPopup(window, pageWindow))
+          '[con_id=${window.id}] move container to workspace $kAsideWorkspace',
+    for (final window in ours)
+      if (window.workspace != kHoldWorkspace)
+        '[con_id=${window.id}] move container to workspace $kHoldWorkspace',
+  ];
+  return [
+    if (scene.mode != kHoldMode) 'mode "$kHoldMode"',
+    ...moves,
+    if (scene.workspace != kHoldWorkspace)
+      'workspace --no-auto-back-and-forth $kHoldWorkspace',
+    // A move changes the layout, so the layout waits for the next look.
+    if (moves.isEmpty) ..._layout(scene, pageWindow, coachWindow),
+  ];
+}
+
+/// The commands that give the PC back. The page stays open as a plain window.
+List<String> releaseSteps(I3Scene scene, {int? page, int? coach}) => [
+  'mode "default"',
+  for (final id in {
+    ?scene.window(page)?.covered,
+    ?scene.window(coach)?.covered,
+  })
+    '[con_id=$id] fullscreen disable',
+];
+
+bool _isPopup(I3Window window, I3Window page) =>
+    window.role == 'pop-up' && window.wmClass == page.wmClass;
+
+List<String> _layout(I3Scene scene, I3Window? page, I3Window? coach) {
+  final main = page ?? coach;
+  if (main == null) return const [];
+  if (page != null && coach != null) {
+    if (page.parent != coach.parent) {
+      return [
+        '[con_id=${page.id}] mark --replace $_kPageMark',
+        '[con_id=${coach.id}] move container to mark $_kPageMark',
+      ];
+    }
+    if (page.parentIsWorkspace) {
+      // Wraps both in one container, which can go fullscreen. i3 does not
+      // focus the parent of a fullscreen window, so that ends first.
+      return [
+        for (final id in {?page.covered, ?coach.covered})
+          '[con_id=$id] fullscreen disable',
+        '[con_id=${page.id}] focus',
+        'focus parent',
+        'split vertical',
+      ];
+    }
+    // One of the two alone in fullscreen hides the other.
+    if (page.covered != page.parent) {
+      return [
+        '[con_id=${page.parent}] fullscreen enable',
+        '[con_id=${coach.id}] resize set 35 ppt',
+        '[con_id=${page.id}] focus',
+      ];
+    }
+  } else if (main.covered == null) {
+    return [
+      '[con_id=${main.id}] fullscreen enable',
+      '[con_id=${main.id}] focus',
+    ];
+  }
+  // Another site in the page gets the keyboard, or it could run beside a
+  // focused Claude, which the lock does not count as time away.
+  final strayed = page != null && !isExercise(page);
+  final focusIsFine = scene.windows.any(
+    (window) =>
+        window.focused &&
+        window.workspace == kHoldWorkspace &&
+        !(strayed && window.id == coach?.id),
+  );
+  return [if (!focusIsFine) '[con_id=${main.id}] focus'];
+}

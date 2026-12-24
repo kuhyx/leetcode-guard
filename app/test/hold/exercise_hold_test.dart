@@ -1,0 +1,146 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:leetcode_guard/hold/exercise_hold.dart';
+import 'package:leetcode_guard/hold/hold_commands.dart';
+
+import 'fake_i3.dart';
+
+const _kPage = 'Two Sum - LeetCode - Helium';
+
+/// A hold on a fake i3; every look is one second of its clock.
+class Bench {
+  new({this.pageTitle = _kPage, this.coachComes = true, this.clock = true}) {
+    hold = ExerciseHold(
+      i3: i3.client,
+      page: () async {
+        pages++;
+        if (pageTitle case final title?) i3.open(title, 'Helium');
+        return () {};
+      },
+      coach: () async {
+        coaches++;
+        if (coachComes) i3.open('Claude', kCoachClass);
+        return () => coachEnded++;
+      },
+      log: log.add,
+      now: clock ? () => Duration(seconds: seconds++) : null,
+      look: const Duration(milliseconds: 1),
+    );
+  }
+
+  final String? pageTitle;
+  final bool coachComes;
+  final bool clock;
+  final i3 = FakeI3();
+  final log = <String>[];
+  final stop = Completer<void>();
+  late final ExerciseHold hold;
+  late final Future<HoldEnd> end;
+  int seconds = 0;
+  int pages = 0;
+  int coaches = 0;
+  int coachEnded = 0;
+
+  void run() => end = hold.run(stop.future);
+
+  Future<void> until(bool Function() met) async {
+    for (var i = 0; i < 2000 && !met(); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+    expect(met(), true, reason: '${i3.commands.reversed.take(12)}');
+  }
+
+  Desktop named(String wmClass) =>
+      i3.windows.lastWhere((window) => window.wmClass == wmClass);
+}
+
+void main() {
+  test('takes the screen, keeps it, and gives it back', () async {
+    final bench = Bench(clock: false);
+    final editor = bench.i3.open('Editor', 'Code');
+    bench.run();
+    await bench.until(() => bench.i3.held);
+    expect(editor.workspace, '1');
+
+    bench.i3.mode = 'default'; // i3-msg reload
+    bench.i3.events.say('{"change":"reload"}');
+    await bench.until(() => bench.i3.held);
+
+    final stranger = bench.i3.open('YouTube', 'Firefox');
+    await bench.until(() => stranger.workspace == 'held' && bench.i3.held);
+
+    bench.stop.complete();
+    expect(await bench.end, HoldEnd.stopped);
+    expect(bench.i3.mode, 'default');
+    expect(bench.i3.full, isEmpty);
+    expect(bench.coachEnded, 1);
+    expect(bench.i3.events.killed, true);
+    expect(bench.log, isEmpty);
+  });
+
+  test('a closed page or Claude opens again, as often as it takes', () async {
+    final bench = Bench()..run();
+    await bench.until(() => bench.i3.held);
+    for (var round = 2; round < 6; round++) {
+      bench.i3.close(bench.named('Helium'));
+      await bench.until(() => bench.pages == round && bench.i3.held);
+    }
+    bench.seconds += 60;
+    bench.i3.close(bench.named(kCoachClass));
+    await bench.until(() => bench.coaches == 2 && bench.i3.held);
+    bench.stop.complete();
+    expect(await bench.end, HoldEnd.stopped);
+  });
+
+  test('a page from before is not the one asked for', () async {
+    final bench = Bench();
+    final old = bench.i3.open(_kPage, 'Helium');
+    bench.run();
+    await bench.until(() => bench.i3.held);
+    expect((bench.pages, old.workspace), (1, '1'));
+    bench.stop.complete();
+    await bench.end;
+  });
+
+  test('no mode in the config: nothing is touched', () async {
+    final bench = Bench()
+      ..i3.modes = ['default']
+      ..run();
+    expect(await bench.end, HoldEnd.noMode);
+    expect(bench.pages, 0);
+    expect(bench.i3.commands, isEmpty);
+  });
+
+  test('a page that never comes gives the PC back', () async {
+    final bench = Bench(pageTitle: null)..run();
+    expect(await bench.end, HoldEnd.noPage);
+    expect(bench.pages, 2);
+    expect(bench.i3.mode, 'default');
+  });
+
+  test('without Claude the page is held alone', () async {
+    final bench = Bench(coachComes: false)..run();
+    await bench.until(() => bench.coaches == 3);
+    bench.seconds += 60;
+    final page = bench.named('Helium');
+    await bench.until(() => bench.i3.full.contains(page.id));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(bench.coaches, 3);
+    bench.stop.complete();
+    expect(await bench.end, HoldEnd.stopped);
+  });
+
+  test('one missed answer is a hiccup, five in a row the end', () async {
+    final bench = Bench()..run();
+    await bench.until(() => bench.i3.held);
+    bench.i3.down = true;
+    await bench.until(() => bench.log.isNotEmpty);
+    bench.i3.down = false;
+    final looks = bench.seconds;
+    await bench.until(() => bench.seconds > looks + 2);
+    bench.i3.down = true;
+    expect(await bench.end, HoldEnd.noDesktop);
+    expect(bench.log.last, contains('may still be held'));
+  });
+}
