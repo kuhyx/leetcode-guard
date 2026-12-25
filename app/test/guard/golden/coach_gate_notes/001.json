@@ -1,0 +1,4 @@
+[{"tries": 1, "sql": false, "refusal": "[code held back: the req list is still incomplete -- revise it with req: (1 of 3 so far)]"},
+{"tries": 1, "sql": true, "refusal": "[code held back: the output shape is still incomplete -- revise it with shape: (1 of 3 so far)]"},
+{"tries": 3, "sql": false, "refusal": "[code held back: the req list is still incomplete -- revise it with req: (3 of 3 so far)]"},
+{"tries": 3, "sql": true, "refusal": "[code held back: the output shape is still incomplete -- revise it with shape: (3 of 3 so far)]"}]
