@@ -1,5 +1,4 @@
-/// The projection as lines of text, for `--status --by`
-/// (`_projection_text.py`).
+/// The projection as lines of text, for `--status --by`.
 library;
 
 import 'package:leetcode_guard/guard/glyphs.dart';

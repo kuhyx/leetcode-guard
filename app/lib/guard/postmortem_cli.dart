@@ -1,5 +1,5 @@
 /// `--postmortem-dry-run UNIT`: the tutor's post-mortem of a unit, writing no
-/// ledger row and no tutor file (`_postmortem_cli.py`).
+/// ledger row and no tutor file.
 ///
 /// The tutor's model call outlives the action cap, so it answers 75 (pending)
 /// until the report is ready: call again. Its output is relayed as it is and

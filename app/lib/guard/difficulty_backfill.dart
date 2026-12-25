@@ -1,5 +1,5 @@
 /// `--backfill-difficulty`: prices every credited problem, over as many calls
-/// as it takes (`_cli_difficulty.py`).
+/// as it takes.
 ///
 /// Writes the signed difficulty rows only, never the ledger.
 library;

@@ -1,4 +1,4 @@
-/// The whole lock on one monitor (`_view.py`, `_view_evening.py`).
+/// The whole lock on one monitor.
 library;
 
 import 'package:design_system/design_system.dart';

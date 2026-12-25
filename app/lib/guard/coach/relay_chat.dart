@@ -1,5 +1,4 @@
-/// The coaching chat: the CLI's opus session, one per problem
-/// (`leetcode_coach/relay/chat.py`).
+/// The coaching chat: the CLI's opus session, one per problem.
 ///
 /// It opens with `/leetcode <slug>` (which loads SKILL.md and arms the
 /// no-solution Stop gate), then every turn is `claude -p --resume`. Each call

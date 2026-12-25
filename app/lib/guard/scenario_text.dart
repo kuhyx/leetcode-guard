@@ -1,5 +1,4 @@
-/// The what-if as lines of text, for the CLI and the status window
-/// (`_scenario_text.py`).
+/// The what-if as lines of text, for the CLI and the status window.
 library;
 
 import 'package:leetcode_guard/guard/day_cost.dart';

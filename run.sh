@@ -10,10 +10,7 @@
 #                  (e.g. --by 31.12.2026, --goal Easy=900)
 # Exit: --status's own code -- 0 unlocked, 1 locked, 2 cannot verify.
 #
-# The dependency step is install.sh's own functions (sourced, not copied):
-# the Dart guard's copy, the editable pip install into the system python's
-# user site (the coach reads the ledger through it), the editable-gatelock
-# restore, and the import check with /usr/bin/python3.
+# The dependency step is install.sh's own build_guard (sourced, not copied).
 # systemd units, the coach relay and the tray are install.sh's job alone.
 #
 # The window is app/tool/leetcode_guard_app.sh (the tray's left click),
@@ -35,10 +32,6 @@ source "${RUN_DIR}/install.sh"
 
 install_dependencies() {
     build_guard
-    install_package
-    preserve_editable gatelock "$GATELOCK_SRC"
-    preserve_editable leetcode_coach "$COACH_SRC"
-    verify_imports
 }
 
 open_app() {

@@ -1,4 +1,4 @@
-/// The read-only status snapshot's shape (`_status_model.py`), grouped by what
+/// The read-only status snapshot's shape, grouped by what
 /// each part answers.
 library;
 

@@ -1,5 +1,4 @@
-/// How long one solve really took, from heartbeats and the ledger's credit
-/// (`_attempts.py`).
+/// How long one solve really took, from heartbeats and the ledger's credit.
 ///
 /// A solve is the earliest credit of a slug. Active time sums the gaps between
 /// neighbouring beats, closed by the accept time, of at most [gapSeconds]. For

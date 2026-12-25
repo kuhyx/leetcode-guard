@@ -1,5 +1,5 @@
 /// The harvester's phone-error step: reads `app_errors` and notifies once per
-/// error (`_phone_errors_sync.py`).
+/// error.
 ///
 /// Nothing here can affect the gate: every expected failure is a line.
 library;

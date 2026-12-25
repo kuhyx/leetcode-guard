@@ -1,5 +1,5 @@
 /// Signing into Firebase, healing from a sibling app's session
-/// (`_firebase_session.py`, with the parts of crdt_sync it leans on).
+/// (with the parts of crdt_sync it leans on).
 ///
 /// The session cache is read and written here and not by crdt_sync's Dart
 /// store, because that writes the expiry with a `Z` where Python writes

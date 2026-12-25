@@ -1,5 +1,8 @@
 # A restart keeps study mode (2026-11-22)
 
+This doc names the old Python files.
+The file `app/lib/guard/name.dart` now does the job of `_name.py`.
+
 Follow-up to `DOCS-incident-2026-08-05.md` (study mode).
 
 kuhy's rule: restarting the unit changes nothing. Before this, SIGTERM ran
@@ -33,7 +36,5 @@ except for "no marker"). A forged marker gains nothing: study is one click away
 at t=0, and nothing here decides, charges, credits or settles a day. The elapsed
 clock restarts at 0 after a resume.
 
-Proof: `leetcode_guard/tests/test_study_marker.py`, `test_study_restart.py`,
-`test_cli_restart.py`, and on a real X server `python3 -m scripts.verify_restart_study`
-(four lock processes, SIGTERM like systemd, `holds_grab()` after the restart and
-after a recovery tick; control without a marker holds the grab).
+You run the tests: `cd app; dart test test/guard`.
+You check a new start on a fake screen: `scripts/verify_dart_lock.sh`.

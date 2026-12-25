@@ -1,5 +1,4 @@
-/// The cached problem pool's slugs, to check a heartbeat against
-/// (`_attempt_slugs.py`).
+/// The cached problem pool's slugs, to check a heartbeat against.
 library;
 
 import 'dart:io';

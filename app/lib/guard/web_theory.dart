@@ -1,5 +1,5 @@
 /// The tutor's `GET /api/theory`: LeetCode's theory accounting for its lesson
-/// bar (`_web_theory.py`). Read-only, and built from signed inputs only.
+/// bar. Read-only, and built from signed inputs only.
 library;
 
 import 'package:leetcode_guard/guard/curriculum.dart';

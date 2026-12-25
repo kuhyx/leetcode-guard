@@ -22,23 +22,16 @@ check() {
 	((rc == 0)) || failed+=("$name")
 }
 
-study_grab() {
-	xvfb-run -a -s "-screen 0 1600x1200x24" python -m scripts.verify_study_grab
-}
-
 CI_MIRROR_PYTHON="$(sed -nE 's/^py-version = "([0-9.]+)"/\1/p' pyproject.toml)"
 export CI_MIRROR_PYTHON
 scripts/ci_mirror.sh venv
 export PATH="$PWD/.ci-mirror-venv/bin:$PATH"
-command -v xvfb-run >/dev/null || {
-	echo "RED: xvfb-run is missing" >&2
-	exit 1
-}
 
 check "pre-commit" env SKIP=dependency-freshness scripts/ci_mirror.sh precommit
 check "pytest" scripts/ci_mirror.sh pytest
-check "lock state renders" scripts/ci_mirror.sh render
-check "study mode grab" study_grab
+# The installed lock, on a hidden screen of its own.
+check "lock on a hidden screen" scripts/verify_dart_lock.sh
+check "LeetCode's answers" scripts/leetcode_shapes.sh
 
 if ((${#failed[@]})); then
 	printf 'RED: %s\n' "${failed[*]}" >&2

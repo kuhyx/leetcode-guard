@@ -1,4 +1,4 @@
-/// One line of the ledger, and its signature (`_ledger.py`).
+/// One line of the ledger, and its signature.
 ///
 /// `ac:<submission id>` is a credit: LeetCode's own id, so asking twice adds
 /// nothing. `charge:<day>` is what a day cost. The other kinds are worth

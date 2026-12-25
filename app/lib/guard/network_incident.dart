@@ -1,5 +1,4 @@
-/// What the lock does when LeetCode cannot be reached
-/// (`_network_incident.py`).
+/// What the lock does when LeetCode cannot be reached.
 ///
 /// The history of incidents is an `EscapeTracker` with [incidentEscape]; its
 /// answers come in as functions.

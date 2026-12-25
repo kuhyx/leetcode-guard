@@ -1,5 +1,4 @@
-/// What-if: a goal, a date, and the base price that connects them
-/// (`_scenario.py`).
+/// What-if: a goal, a date, and the base price that connects them.
 ///
 /// The same pay-it-all reading of the debt as the projection, so the numbers
 /// agree with the lines printed above them. A goal is absolute ("Easy reaches

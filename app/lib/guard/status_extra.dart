@@ -1,5 +1,5 @@
 /// What the status shows besides the gate: solves, escape budgets and the age
-/// of the caches (`_status_extra.py`). It reads; it fetches and writes nothing.
+/// of the caches. It reads; it fetches and writes nothing.
 library;
 
 import 'dart:convert';

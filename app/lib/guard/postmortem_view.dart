@@ -1,5 +1,4 @@
-/// The tutor's post-mortem reports for the app (`_postmortem_view.py`,
-/// `_web_postmortems.py`).
+/// The tutor's post-mortem reports for the app.
 ///
 /// Display only: the signature is not checked. A file that is no report is
 /// skipped with a line in the log. No report yet is `[]`; null is "reading

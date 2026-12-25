@@ -1,4 +1,4 @@
-/// One gate process at a time (`_instance.py`).
+/// One gate process at a time.
 ///
 /// The afternoon retry fires while the morning run may still wait behind the
 /// workout lock; two of them would make him clear the gate twice.

@@ -1,5 +1,5 @@
 /// The phone's path: RTDB requests in, results, state, chat and heartbeat out
-/// (`leetcode_coach/relay/phone.py`, DOCS-coach-relay.md 1).
+/// (DOCS-coach-relay.md 1).
 ///
 /// Requests arrive over an SSE stream of `requests` and, as a backstop, a
 /// rescan every [rescanS] and at start-up; both go through

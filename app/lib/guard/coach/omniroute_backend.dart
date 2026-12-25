@@ -1,4 +1,4 @@
-/// The OmniRoute transport of the coach (`leetcode_coach/omniroute_backend.py`):
+/// The OmniRoute transport of the coach:
 /// the free models, once the Claude plan is spent.
 ///
 /// The gateway runs on this PC and any other address is refused: the free

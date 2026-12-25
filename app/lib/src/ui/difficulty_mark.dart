@@ -2,7 +2,7 @@
 /// LeetCode's green, amber and red.
 ///
 /// The count is the credit an accepted submission is worth (Easy 1 /
-/// Medium 2 / Hard 4, `_difficulty.py`), the same `◆` scale the PC lock
+/// Medium 2 / Hard 4, `difficulty.dart`), the same `◆` scale the PC lock
 /// draws (`_glyphs.weight_mark`), so the mark says how hard and how much.
 library;
 

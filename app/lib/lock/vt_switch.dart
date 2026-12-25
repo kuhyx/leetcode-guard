@@ -1,5 +1,4 @@
-/// Ctrl+Alt+F1..F12, off while the lock is on the screen (`gatelock/_vt.py`,
-/// `_vt_guard.py`).
+/// Ctrl+Alt+F1..F12, off while the lock is on the screen.
 library;
 
 import 'dart:io';

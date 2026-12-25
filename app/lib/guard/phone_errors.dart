@@ -1,5 +1,5 @@
 /// The status app's errors as the phone reports them: parsed, mirrored and
-/// shown (`_phone_errors.py`).
+/// shown.
 ///
 /// For display only: the phone can write this, so it proves nothing.
 library;

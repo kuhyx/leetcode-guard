@@ -1,4 +1,4 @@
-/// `leetcode-guard-web`: the status API (`_web_server.py`).
+/// `leetcode-guard-web`: the status API.
 ///
 /// Only wiring: everything lives in `lib/guard/web_server.dart`. The one
 /// argument is the path of `curriculum.json`.

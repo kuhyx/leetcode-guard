@@ -1,5 +1,5 @@
 /// The commands `/leetcode review` and the skeleton sheets run
-/// (`leetcode_coach/review_cli.py`, DOCS-review.md).
+/// (DOCS-review.md).
 ///
 /// A Claude Code session has no exported session log, so these commands are
 /// its explicit write path. `review-finish` is the only writer of a `review`

@@ -1,6 +1,6 @@
-/// Watches the tutor's launcher until it ends and reports a failure
-/// (`_launch_watch.py`). A launcher that fails after a while would otherwise
-/// leave the grab released with no window.
+/// Watches the tutor's launcher until it ends and reports a failure. A launcher
+/// that fails after a while would otherwise leave the grab released with no
+/// window.
 library;
 
 import 'package:leetcode_guard/guard/browser.dart';

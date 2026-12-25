@@ -1,6 +1,5 @@
-/// Where the relay keeps its files, its test seams
-/// (`leetcode_coach/relay/config.py`) and the one error a request handler
-/// raises (`leetcode_coach/relay/errors.py`).
+/// Where the relay keeps its files, its test seams and the one error a request
+/// handler raises.
 library;
 
 import 'dart:io';

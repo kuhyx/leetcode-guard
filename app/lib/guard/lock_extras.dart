@@ -1,5 +1,5 @@
 /// What the lock is handed besides its `LockDeps`, and how it runs what may
-/// fail or hang (`_lock.py`).
+/// fail or hang.
 library;
 
 import 'dart:async';

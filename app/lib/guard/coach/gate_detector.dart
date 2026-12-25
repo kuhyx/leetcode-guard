@@ -1,8 +1,7 @@
-/// Transcript parsing and pasteable-snippet detection for the no-solution gate
-/// (`leetcode_coach/gate_detector.py`). A snippet is pasteable when a code span
-/// or fenced block uses an identifier of the starter signature together with a
-/// call, spread or assignment, unless kuhy or the fetched problem already has
-/// it.
+/// Transcript parsing and pasteable-snippet detection for the no-solution gate.
+/// A snippet is pasteable when a code span or fenced block uses an identifier
+/// of the starter signature together with a call, spread or assignment, unless
+/// kuhy or the fetched problem already has it.
 library;
 
 import 'package:leetcode_guard/guard/coach/toolbox.dart';

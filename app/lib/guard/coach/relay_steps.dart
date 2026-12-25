@@ -1,5 +1,5 @@
 /// The five-step state machine, derived from the session log
-/// (`leetcode_coach/relay/steps.py`, contract 2-3).
+/// (contract 2-3).
 ///
 /// Nothing about a step is held in memory, so a relay restart, the CLI writing
 /// into the same file and the app all agree. Each step goes `locked -> open ->

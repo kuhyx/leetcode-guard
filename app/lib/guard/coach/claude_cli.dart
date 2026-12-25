@@ -1,5 +1,4 @@
-/// The one `claude -p` call that the coach and the graders share
-/// (`leetcode_coach/claude_cli.py`).
+/// The one `claude -p` call that the coach and the graders share.
 ///
 /// A binary that cannot start or hangs comes back as an error reply, never as
 /// an exception: the callers take it as "Claude did not answer" and go on.

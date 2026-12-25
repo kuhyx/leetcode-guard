@@ -1,5 +1,4 @@
-/// The order of the suggestions: the easy problems of the current block first
-/// (`_unit_rank.py`).
+/// The order of the suggestions: the easy problems of the current block first.
 ///
 /// The phase is the one the lock's header shows, so the two never disagree.
 library;

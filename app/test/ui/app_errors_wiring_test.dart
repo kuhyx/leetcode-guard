@@ -75,12 +75,12 @@ void main() {
     return gate;
   }
 
-  List<ErrorEntry> slow() =>
-      [for (final e in errors.queue.entries) if (e.kind == 'perf.slow') e];
+  List<ErrorEntry> slow() => [
+    for (final e in errors.queue.entries)
+      if (e.kind == 'perf.slow') e,
+  ];
 
-  testWidgets('a first load over 1 s files one perf.slow', (
-    tester,
-  ) async {
+  testWidgets('a first load over 1 s files one perf.slow', (tester) async {
     final gate = await pumpGated(tester, fixtureText('snapshot_full'));
     clock = clock.add(const Duration(seconds: 2));
     gate.complete();

@@ -1,4 +1,4 @@
-/// What argparse prints for `--help` and above an error (`_cli_args.py`), at
+/// What argparse prints for `--help` and above an error, at
 /// its 80-column default: the services have no terminal.
 library;
 

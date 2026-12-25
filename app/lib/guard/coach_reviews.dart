@@ -1,4 +1,4 @@
-/// Which flagged solves the coach has reviewed (`_coach_reviews.py`).
+/// Which flagged solves the coach has reviewed.
 ///
 /// Display only: the log is unsigned, so nothing that decides, charges or
 /// credits may use it. "Cannot check" clears nothing.

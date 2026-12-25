@@ -1,4 +1,4 @@
-/// What the missed days are owed, and what is repaid of it (`_debt.py`).
+/// What the missed days are owed, and what is repaid of it.
 ///
 /// Never stored: a past day with no charge is owed at its price, unless it
 /// was free or sick. So deleting the ledger makes the debt bigger. While any

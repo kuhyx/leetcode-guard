@@ -1,5 +1,4 @@
-/// Whether an agent release claim comes from a Claude agent's own test run
-/// (`_agent_proof.py`).
+/// Whether an agent release claim comes from a Claude agent's own test run.
 ///
 /// Such a claim outranks every locker, so it counts only when it names a lock
 /// that is up, runs under a Claude Code CLI as do all processes between them,

@@ -17,8 +17,8 @@ manifest is invisible here; set it in the config to have it counted.
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
+import sys
 from typing import Any
 
 import yaml
@@ -26,7 +26,7 @@ import yaml
 MANUAL = "manual"
 
 
-def _as_list(value: Any) -> list[str]:
+def _as_list(value: object) -> list[str]:
     """Normalise a YAML `stages`-like value to a list of strings."""
     if value is None:
         return []
@@ -62,7 +62,8 @@ def main(argv: list[str]) -> int:
     try:
         config = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     except (OSError, yaml.YAMLError) as exc:
-        raise RuntimeError(f"gate_stamp_hooks: cannot read {path}: {exc}") from exc
+        message = f"gate_stamp_hooks: cannot read {path}: {exc}"
+        raise RuntimeError(message) from exc
     if not isinstance(config, dict):
         sys.stderr.write(f"gate_stamp_hooks: {path} is not a mapping\n")
         return 1

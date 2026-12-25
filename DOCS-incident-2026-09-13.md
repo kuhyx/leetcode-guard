@@ -1,5 +1,8 @@
 # Incident 2026-09-13 — the gate armed nothing on a Sunday morning boot
 
+This doc names the old Python files.
+The file `app/lib/guard/name.dart` now does the job of `_name.py`.
+
 **Severity: medium.** Today cost 3 credits with 0 banked and 21 in debt, and
 the PC came up unlocked and stayed that way. Nothing was bypassed by the user;
 the timer and the unit between them simply never produced a window.

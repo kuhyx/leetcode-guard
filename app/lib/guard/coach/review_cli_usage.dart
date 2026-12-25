@@ -1,4 +1,4 @@
-/// How `review_cli.py` reads its command line, with the texts of its
+/// How `review_cli.dart` reads its command line, with the texts of its
 /// `argparse` as it wraps them at 80 columns.
 part of 'review_cli.dart';
 

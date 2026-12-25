@@ -1,4 +1,4 @@
-/// The status app's snapshot, schema 1 (`_snapshot.py`).
+/// The status app's snapshot, schema 1.
 ///
 /// For display only: nothing that decides, charges or credits may read it.
 /// Unknown is null, never 0.

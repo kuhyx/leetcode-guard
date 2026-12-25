@@ -1,4 +1,4 @@
-/// The req-before-code phase gate (`leetcode_coach/phase.py`): until a `req:`
+/// The req-before-code phase gate: until a `req:`
 /// list is accepted, a block that is code never reaches the coach model.
 ///
 /// The state comes from the session log, not from memory, so it survives the
@@ -23,7 +23,7 @@ typedef ReqCheck = ({String verdict, List<String> missing, String via});
 /// A screened block: what to send (null = refused) and a note for kuhy.
 typedef Screened = ({String? sent, String note});
 
-/// One problem's session log (`session_log.py`).
+/// One problem's session log.
 abstract interface class GateLog {
   /// Where it is (`log_path`).
   String get path;

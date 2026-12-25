@@ -1,5 +1,8 @@
 # Attempt log and the flag (stage 2)
 
+This doc names the old Python files.
+The file `app/lib/guard/name.dart` now does the job of `_name.py`.
+
 The extension reports which problem tab is on screen. The log turns that into
 "how long did this solve take"; a long solve of an already-taught unit is
 **flagged** for review. All of it is display-only.
@@ -19,8 +22,9 @@ The extension reports which problem tab is on screen. The log turns that into
    `recentSubmissionList` (20 rows, every status, no cookie) and merges the
    failed submissions. It never touches the ledger and cannot change the
    harvester's exit code.
-4. `python3 -m leetcode_guard --flagged [--json]` and the read-only MCP tool
-   `get_flagged` read the ledger and `attempts.json` and print the report.
+4. `leetcode-guard --flagged` shows the list.
+   The `MCP` tool `get_flagged` gives the same list.
+   Both only read the ledger and `attempts.json`.
 
 Port 8782, not 8773: book-guard's desktop wrapper owns 8773.
 
@@ -193,11 +197,9 @@ imports it lazily and fenced, and it never writes the ledger.
 
 ```bash
 python3 -m scripts.verify_heartbeat_extension   # real browser, mock leetcode.com, stub listener
-python3 -m scripts.verify_flagged_replay        # real ledger credits, synthetic beats
-python3 -m scripts.verify_recent_submissions    # live recentSubmissionList shape
+scripts/leetcode_shapes.sh                      # it asks the real LeetCode
 ```
 
-The last check is also the `recent-submissions` hook (manual stage). It skips
-loudly at exit 0 when LeetCode cannot be reached or answers "could not check".
-A change to `extension/manifest.json` needs a Helium restart: a running browser
-keeps the old manifest.
+You run the last check by hand.
+Did you change `extension/manifest.json`?
+Then you start the browser again.

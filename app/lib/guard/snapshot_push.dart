@@ -1,5 +1,4 @@
-/// Publishes the status snapshot to Firebase for the status app
-/// (`_snapshot_push.py`).
+/// Publishes the status snapshot to Firebase for the status app.
 ///
 /// Everything is sealed: a device without the passphrase pushes nothing. A
 /// push never affects the gate.

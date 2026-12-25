@@ -1,5 +1,5 @@
 /// Writes an Anki deck file (`.apkg`) as the `genanki` package does for
-/// `leetcode_coach/make_cards.py`.
+/// `make_cards.dart`.
 ///
 /// The file is a zip of an SQLite database. The programs `sqlite3` and `zip`
 /// make it, in a folder of its own next to the target: only a finished file

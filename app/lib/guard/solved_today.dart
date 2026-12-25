@@ -1,5 +1,4 @@
-/// Whether a LeetCode problem was solved today, for other programs
-/// (`solved_today.py`, `_solved_today_scan.py`).
+/// Whether a LeetCode problem was solved today, for other programs.
 ///
 /// Only verified rows count, and a solve belongs to the day it was submitted,
 /// not the day it was noticed. "Cannot check" is never "not solved".

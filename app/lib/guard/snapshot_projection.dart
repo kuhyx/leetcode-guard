@@ -1,4 +1,4 @@
-/// The projection for every date the app offers (`_snapshot_projection.py`).
+/// The projection for every date the app offers.
 ///
 /// The app never projects: the prices, the off days and the debt are rules of
 /// this side, so it only picks one of these dates.

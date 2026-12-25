@@ -1,5 +1,4 @@
-/// The live coaching session: what the log cannot hold, and its pointer file
-/// (`leetcode_coach/relay/session.py`).
+/// The live coaching session: what the log cannot hold, and its pointer file.
 ///
 /// Steps, grades, rung and reveal are derived from the session log every time;
 /// a [Session] adds the chat lines in display order, notes for the coach's

@@ -1,4 +1,4 @@
-/// Pays for time with the tutor (`_theory_credit.py`).
+/// Pays for time with the tutor.
 ///
 /// 12 minutes are a credit, `theory:<day>:<n>`; `theory_bonus.dart` has the
 /// others. A credit is never taken back. When an input cannot be checked,

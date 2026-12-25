@@ -1,5 +1,4 @@
-/// Which of the tutor's cards are due (`_review_due_rows.py`,
-/// `_review_due.py`).
+/// Which of the tutor's cards are due.
 ///
 /// `review_due.json` has a signed row for each module with the due time of
 /// every card in it. "Cannot check" is not "nothing due": one bad row or a

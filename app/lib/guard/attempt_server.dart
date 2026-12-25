@@ -1,5 +1,4 @@
-/// The loopback listener for the browser extension's problem-tab heartbeat
-/// (`_attempt_server.py`).
+/// The loopback listener for the browser extension's problem-tab heartbeat.
 ///
 /// `POST /beat` with `{"slug": ..., "tab": ...}` lands in `attempts.json`.
 /// Display only: nothing that decides may read it. Any web page can reach a

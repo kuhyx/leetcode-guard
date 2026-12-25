@@ -1,5 +1,4 @@
-/// Writing the signed difficulty rows: the pool first, then LeetCode
-/// (`_difficulty_resolve.py`, `_difficulty_negative.py`).
+/// Writing the signed difficulty rows: the pool first, then LeetCode.
 ///
 /// A problem LeetCode answers without a difficulty never gets a row, so it is
 /// marked and asked about once a day. The marks are unsigned and only schedule

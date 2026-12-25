@@ -1,5 +1,5 @@
 /// The offline /leetcode coach: the rules of `SKILL.md`, the no-solution gate
-/// and the one-task check (`leetcode_coach/local_coach.py`).
+/// and the one-task check.
 ///
 /// Claude Code enforces the gate as a Stop hook. There is no harness here, so
 /// the same detector runs on every local reply before it is shown: a blocked

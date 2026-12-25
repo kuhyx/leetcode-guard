@@ -1,5 +1,5 @@
 /// What a press sent the user to the tutor for, and when the screen proves it
-/// done (`_tutor_task.py`).
+/// done.
 library;
 
 import 'package:leetcode_guard/guard/lock_parts.dart';

@@ -1,4 +1,4 @@
-/// Is the exercise the window the user works in (`_focus_sight.py`). "Cannot
+/// Is the exercise the window the user works in. "Cannot
 /// check" is never "away".
 library;
 

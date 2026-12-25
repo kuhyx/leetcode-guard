@@ -1,5 +1,4 @@
-/// The coach's own signed ledger, one credit per reviewed problem
-/// (`leetcode_coach/review_ledger.py`).
+/// The coach's own signed ledger, one credit per reviewed problem.
 ///
 /// It is laid out and signed like the guard's ledger so `earned_time` can
 /// check the rows, and is a file of its own because nothing in the coach may

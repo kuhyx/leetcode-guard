@@ -1,5 +1,4 @@
-/// The loopback doorbell: the browser just showed an Accepted verdict
-/// (`_nudge_server.py`).
+/// The loopback doorbell: the browser just showed an Accepted verdict.
 ///
 /// A ring is never evidence: no body is read and all it does is make the lock
 /// ask LeetCode now. That is also why it needs no authentication.

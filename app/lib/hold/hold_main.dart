@@ -15,7 +15,7 @@ import 'package:leetcode_guard/hold/search_tab.dart';
 /// Exit code for arguments that make no sense.
 const kUsage = 64;
 
-/// The line on [holdMain]'s input that turns to the other tab (`_hold.py`).
+/// The line on [holdMain]'s input that turns to the other tab.
 const kTurnTab = 'tab';
 
 /// Runs `--check` (0 when i3 is set up for the hold), `--url <address>` (the

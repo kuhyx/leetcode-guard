@@ -1,6 +1,6 @@
 /// The two reasons not to lock on this run: a kept morning session and a
-/// night lockdown that has started (`_morning_session.py`,
-/// `_night_lockdown.py`, and the parts of gatelock they use).
+/// night lockdown that has started (with the parts of gatelock
+/// they use).
 ///
 /// Neither writes to the ledger, so the next run decides again.
 library;

@@ -1,5 +1,8 @@
 # `status.lock`: the rows the PC lock shows
 
+This doc names the old Python files.
+The file `app/lib/guard/name.dart` now does the job of `_name.py`.
+
 The phone's Status tab lists exactly what the lock lists. `status.suggestions`
 is the plain ranked pool (no unit filter, no easy-only, no review row) and
 stays only for older app builds; new code reads `status.lock`.

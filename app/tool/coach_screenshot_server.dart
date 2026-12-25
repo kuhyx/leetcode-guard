@@ -6,7 +6,7 @@
 /// mid-session on Missing Number: step 1 passed on the second try, step 2
 /// passed, step 3 open with one partial grade (an alternative plus two
 /// extras, partial under the real toolbox rules), and a chat with a hint
-/// and a pasted code message. The HTTP side answers as `relay/http_api.py`
+/// and a pasted code message. The HTTP side answers as `relay_http.dart`
 /// does: 202 or the stored result on POST, 404 for a rid it never saw.
 /// Never touches 8776 / 8777 or any real data.
 ///

@@ -1,5 +1,5 @@
-/// The order of the suggestion list (`rank_pool` of `_problem.py`), and the
-/// delayed checks applied to it (`_pool_delayed.py`).
+/// The order of the suggestion list ([rankPool]), and the
+/// delayed checks applied to it.
 ///
 /// Held twins leave before the live check, so the rows below fill its top.
 /// Re-queued checks come back after it, being solved already, and only once no

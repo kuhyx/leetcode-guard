@@ -1,5 +1,5 @@
-/// The sizes and the button of the lock's window (`gatelock/_theme.py`,
-/// `_density.py`); the colours are the design system's.
+/// The sizes and the button of the lock's window; the colours are the design
+/// system's.
 library;
 
 import 'dart:math';

@@ -1,5 +1,4 @@
-/// Every recent submission of a user, not only the accepted ones
-/// (`_attempt_queries.py`).
+/// Every recent submission of a user, not only the accepted ones.
 ///
 /// For display only, like the file it feeds: nothing that decides may import
 /// this library.

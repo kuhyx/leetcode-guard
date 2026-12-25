@@ -1,4 +1,4 @@
-/// One post-mortem revision as the rows the app draws (`_postmortem_rows.py`).
+/// One post-mortem revision as the rows the app draws.
 ///
 /// A wrong-typed field reads as null or an empty string and a row that is no
 /// object is dropped. Display only.

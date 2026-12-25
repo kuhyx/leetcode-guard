@@ -1,4 +1,4 @@
-/// The grader's answer key (`leetcode_coach/answer_key.py`), from
+/// The grader's answer key, from
 /// `answer_key.json`. It is never shown to kuhy.
 library;
 

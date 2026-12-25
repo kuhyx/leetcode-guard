@@ -1,5 +1,4 @@
-/// Asks for a snapshot push when the production ledger changes
-/// (`_push_trigger.py`).
+/// Asks for a snapshot push when the production ledger changes.
 ///
 /// The push runs in its own process, so the gate never waits for the network.
 library;

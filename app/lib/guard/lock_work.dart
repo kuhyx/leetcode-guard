@@ -1,5 +1,4 @@
-/// The ledger side of the lock: ask, credit, decide, write
-/// (`_poll_worker.py`, `_lock_theory.py`, `_lock_progress.py`).
+/// The ledger side of the lock: ask, credit, decide, write.
 ///
 /// The harvester and the sync write the same file, so everything here reads it
 /// right before it writes, with no `await` between the two.

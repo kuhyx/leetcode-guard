@@ -1,4 +1,4 @@
-/// Keeps the study strip up to date (`_lock_study.py`; the text is in
+/// Keeps the study strip up to date (the text is in
 /// `strip_text.dart`).
 library;
 

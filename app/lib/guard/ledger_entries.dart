@@ -1,4 +1,4 @@
-/// Makes each kind of ledger entry, signed (`_ledger_entries.py`).
+/// Makes each kind of ledger entry, signed.
 library;
 
 import 'package:leetcode_guard/guard/day_cost.dart';

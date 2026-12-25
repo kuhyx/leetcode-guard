@@ -1,4 +1,4 @@
-/// Which cards keep a tutor module from being done (`_tutor_held.py`).
+/// Which cards keep a tutor module from being done.
 ///
 /// The tutor says so itself in `module_held.json`; what counts as a review is
 /// its rule and is not copied here. The file is not signed, so **it is only

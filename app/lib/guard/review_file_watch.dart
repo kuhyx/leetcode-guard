@@ -1,6 +1,6 @@
-/// Brings the poll forward when the tutor rewrites `review_due.json`
-/// (`_review_file_watch.py`), so the lock does not wait 30 s to see that the
-/// last card is rated. It reads and verifies nothing: the poll does.
+/// Brings the poll forward when the tutor rewrites `review_due.json`, so the
+/// lock does not wait 30 s to see that the last card is rated. It reads and
+/// verifies nothing: the poll does.
 library;
 
 import 'dart:convert';

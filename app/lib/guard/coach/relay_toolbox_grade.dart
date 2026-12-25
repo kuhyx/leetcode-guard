@@ -1,5 +1,4 @@
-/// Step 3, the toolbox pick, graded mechanically against the answer key
-/// (`leetcode_coach/relay/toolbox_grade.py`).
+/// Step 3, the toolbox pick, graded mechanically against the answer key.
 ///
 /// An `alsoAccepted` pick stands in for one key entry not picked. A combined
 /// key entry ("a + b") also counts when every part is picked. Feedback names

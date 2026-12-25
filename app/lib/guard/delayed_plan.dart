@@ -1,5 +1,5 @@
 /// Which delayed checks are offered now, which twins are held, and which were
-/// solved (`_delayed_plan.py`). Only changes what is shown.
+/// solved. Only changes what is shown.
 library;
 
 import 'package:leetcode_guard/guard/curriculum.dart';

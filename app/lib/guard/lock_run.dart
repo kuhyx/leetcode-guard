@@ -1,5 +1,4 @@
-/// The bare command: decides whether a lock opens at all, and opens it
-/// (`_cli.py`).
+/// The bare command: decides whether a lock opens at all, and opens it.
 ///
 /// Every network call is made here, before any window exists: a fetch while
 /// painting would mean no window when the network is down, and no window is

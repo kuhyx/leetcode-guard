@@ -11,7 +11,7 @@ Cases: an Accepted *submission* via fetch and via XHR must ring; an Accepted
 *run* (``runcode_`` id) and a Wrong Answer must not. Latency is measured from
 the moment the mock served the verdict to the moment the doorbell rang.
 
-    python3 -m scripts.verify_nudge_extension [--browser /usr/bin/helium-browser]
+    python3 scripts/verify_nudge_extension.py [--browser /usr/bin/helium-browser]
 
 Never touches the user's profile or display: headless, ``--user-data-dir`` under
 ``~/data/claude-scratch``. Exit 0 = every case behaved.
@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import logging
 from pathlib import Path
 import shutil
 import ssl
@@ -32,13 +33,15 @@ import threading
 import time
 from typing import ClassVar
 
-from leetcode_guard._nudge_server import NUDGE_PORT, NudgeServer
+_LOG = logging.getLogger(__name__)
 
 REPO = Path(__file__).resolve().parent.parent
 EXTENSION = REPO / "extension"
 SCRATCH = Path.home() / "data" / "claude-scratch" / "nudge-extension"
 WAIT_SECONDS = 20.0
 OPENSSL = "/usr/bin/openssl"
+NUDGE_PORT = 8772
+"""The one address the extension rings (``extension/sw.js``)."""
 
 # (case, transport, check id, verdict, should ring)
 CASES = (
@@ -87,6 +90,24 @@ class _Mock(BaseHTTPRequestHandler):
         """Quiet."""
 
 
+class _Bell(BaseHTTPRequestHandler):
+    """Stands in for the lock's own doorbell (``nudge_server.dart``)."""
+
+    rang: ClassVar[list[float]] = []
+
+    def do_POST(self) -> None:
+        """Note when the bell rang."""
+        found = self.path == "/nudge"
+        if found:
+            self.rang.append(time.monotonic())
+        self.send_response(204 if found else 404)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def log_message(self, fmt: str, /, *args: object) -> None:
+        """Quiet."""
+
+
 def _cert(directory: Path) -> tuple[Path, Path]:
     cert, key = directory / "cert.pem", directory / "key.pem"
     subprocess.run(
@@ -127,11 +148,16 @@ def _run_case(
 ) -> bool:
     name, transport, check_id, verdict, should_ring = case
     _Mock.verdicts[check_id] = verdict
-    rang: list[float] = []
-    bell = NudgeServer(lambda: rang.append(time.monotonic()), port=NUDGE_PORT)
-    if not bell.start():
-        _say(f"FAIL {name}: port {NUDGE_PORT} is taken (is a lock running?)")
+    rang = _Bell.rang
+    rang.clear()
+    try:
+        bell = ThreadingHTTPServer(("127.0.0.1", NUDGE_PORT), _Bell)
+    except OSError:
+        _LOG.exception(
+            "FAIL %s: port %s is taken (is a lock running?)", name, NUDGE_PORT
+        )
         return False
+    threading.Thread(target=bell.serve_forever, daemon=True).start()
     profile = Path(tempfile.mkdtemp(dir=SCRATCH))
     url = f"https://leetcode.com/problems/two-sum/?t={transport}&id={check_id}"
     with subprocess.Popen(
@@ -156,7 +182,8 @@ def _run_case(
         finally:
             proc.terminate()
             proc.wait(timeout=10)
-            bell.stop()
+            bell.shutdown()
+            bell.server_close()
             shutil.rmtree(profile, ignore_errors=True)
     served = _Mock.served.get(check_id)
     if served is None:

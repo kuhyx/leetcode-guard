@@ -1,5 +1,5 @@
 /// The database inside an Anki deck file, as SQL text: the tables and rows
-/// that the `genanki` package makes for `leetcode_coach/make_cards.py`.
+/// that the `genanki` package makes for `make_cards.dart`.
 library;
 
 import 'dart:convert';

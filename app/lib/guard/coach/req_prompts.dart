@@ -1,4 +1,4 @@
-/// What the checker is run with and told (`leetcode_coach/req_check.py`).
+/// What the checker is run with and told.
 library;
 
 /// How long haiku gets.

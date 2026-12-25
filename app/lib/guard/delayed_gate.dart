@@ -1,4 +1,4 @@
-/// Whether a unit's delayed checks are offered yet (`_delayed_gate.py`).
+/// Whether a unit's delayed checks are offered yet.
 ///
 /// The gate opens when every gate card was reviewed as it stands after its
 /// edit. The tutor's files are not signed, so only the list may depend on this.

@@ -1,6 +1,5 @@
-/// Opens the lock's first action, for a surface that is not a lock
-/// (`open_cli.py`): the tutor while a module is still to be learnt, else the
-/// first suggested problem.
+/// Opens the lock's first action, for a surface that is not a lock: the tutor
+/// while a module is still to be learnt, else the first suggested problem.
 ///
 /// Reads only the disk, so a click never counts against LeetCode's rate limit.
 library;

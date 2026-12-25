@@ -1,6 +1,6 @@
-/// The gate's scoring rules for the browser version, ported from
-/// `leetcode_guard/_daycost.py`, `_balance.py`, `_debt.py`, `_gate.py` and
-/// `_projection.py` (current prices only: nothing here predates them).
+/// The gate's scoring rules for the browser version: a small copy of
+/// `day_cost.dart`, `balance.dart`, `debt.dart`, `gate.dart` and
+/// `projection.dart` (current prices only: nothing here predates them).
 ///
 /// Days are UTC midnights standing for the visitor's local calendar days.
 library;

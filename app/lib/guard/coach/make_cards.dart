@@ -1,5 +1,4 @@
-/// Turns the cards of a post-mortem into Anki notes
-/// (`leetcode_coach/make_cards.py`).
+/// Turns the cards of a post-mortem into Anki notes.
 ///
 /// With Anki open they go straight into its collection, and Anki is asked to
 /// sync so that the phone gets them. Otherwise they become a deck file to
@@ -17,7 +16,7 @@ import 'package:leetcode_guard/guard/files.dart';
 import 'package:leetcode_guard/guard/signed_json.dart';
 import 'package:leetcode_guard/guard/sync_records.dart';
 
-/// The rules of `card_rules.py`. A card is `{"front": .., "back": ..}`.
+/// The rules of `card_rules.dart`. A card is `{"front": .., "back": ..}`.
 typedef CardRules = ({
   List<String> Function(String slug, List<Json> cards) validate,
   String Function(List<Json> cards) table,
@@ -153,7 +152,7 @@ class CardDelivery {
 
 /// What the command says when its arguments are wrong.
 const makeCardsUsage =
-    'Usage: make_cards.py [--dry-run | --replace] <cards.json | ->   '
+    'Usage: leetcode-coach cards [--dry-run | --replace] <cards.json | ->   '
     '(- = stdin)';
 
 const _flags = {'--dry-run', '--replace'};

@@ -1,5 +1,5 @@
-/// The lock of the evening chain and the look at tomorrow's
-/// (`_lock_evening.py`, `_lock_tomorrow.py`), and which lock a run gets.
+/// The lock of the evening chain and the look at tomorrow's, and which lock a
+/// run gets.
 library;
 
 import 'dart:async';

@@ -1,5 +1,8 @@
 # Theory-first flow (stage 4, 2026-11-22)
 
+This doc names the old Python files.
+The file `app/lib/guard/name.dart` now does the job of `_name.py`.
+
 kuhy: "first we learn as much theory and how to approach those problems on an
 abstract level and then we can solve it". The guard owns one state machine
 over the curriculum units; the tutor teaches only what it allows.

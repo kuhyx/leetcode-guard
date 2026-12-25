@@ -1,5 +1,4 @@
-/// The three read-only calls the coach borrows from the guard
-/// (`leetcode_coach/guard_bridge.py`).
+/// The three read-only calls the coach borrows from the guard.
 ///
 /// Each failure is thrown or says it could not check: never a silent
 /// "nothing solved".

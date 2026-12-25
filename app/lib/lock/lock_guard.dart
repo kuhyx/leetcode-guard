@@ -1,6 +1,5 @@
 /// Keeps the lock on the screen: over every monitor, with the keyboard and
-/// the mouse, until it is told to let go (`gatelock/_window.py`,
-/// `_recovery.py`, `_prompts.py`).
+/// the mouse, until it is told to let go.
 library;
 
 import 'dart:async';

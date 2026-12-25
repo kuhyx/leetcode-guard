@@ -1,6 +1,5 @@
 /// The X server, as the lock's window needs it: which monitors are on, one
-/// window over all of them, and the keyboard and the mouse
-/// (`gatelock/_randr.py`, `_arming.py`).
+/// window over all of them, and the keyboard and the mouse.
 ///
 /// Everything goes over GTK's own connection: X gives the keys to the client
 /// that took them, and Flutter reads its keys from GTK. Flutter runs Dart on

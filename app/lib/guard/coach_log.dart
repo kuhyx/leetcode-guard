@@ -1,4 +1,4 @@
-/// The coach's session logs for the Coach tab (`_coach_log.py`).
+/// The coach's session logs for the Coach tab.
 ///
 /// One JSONL file per problem. A JSON line of an unknown shape is skipped and
 /// counted. "Cannot read" is null, never an empty list.

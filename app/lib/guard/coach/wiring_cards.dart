@@ -1,5 +1,5 @@
 /// The cards of a coach session: the toolbox's, their checks and their
-/// delivery (`leetcode_coach/toolbox_cards.py`, `make_cards.py`).
+/// delivery.
 library;
 
 import 'dart:convert';

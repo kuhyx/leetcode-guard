@@ -2,7 +2,7 @@
 /// extra tab is in `search_tab.dart`.
 library;
 
-/// `WM_CLASS` of the coach's window. `_focus_sight.py` knows the same name.
+/// `WM_CLASS` of the coach's window. `focus_sight.dart` knows the same name.
 const kCoachClass = 'leetcode-coach';
 
 /// `WM_CLASS` of the tutor's window (`--class=tutor` in its `run.sh`).
@@ -12,7 +12,7 @@ const kTutorClass = 'tutor';
 /// that is open, but opens a second one for this.
 const kTutorHome = '/';
 
-/// Both get their own scope, as in `_browser.py`: stopping the lock's service
+/// Both get their own scope, as in `browser.dart`: stopping the lock's service
 /// must not close the page being solved in, and that service may not swap.
 const kOwnScope = ['systemd-run', '--user', '--scope', '--collect', '--quiet'];
 

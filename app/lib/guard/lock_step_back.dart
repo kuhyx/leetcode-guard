@@ -1,5 +1,4 @@
-/// The armed lock gives way to a stronger one that starts later
-/// (`_stepback.py`).
+/// The armed lock gives way to a stronger one that starts later.
 ///
 /// Else two windows lie on top of each other and the one in front cannot be
 /// clicked. The claim stays, so the lower lockers go on waiting.

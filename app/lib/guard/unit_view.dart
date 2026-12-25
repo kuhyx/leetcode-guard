@@ -1,5 +1,5 @@
-/// What the lock shows about the current unit (`_phase_view.py`), read again
-/// for every repaint (`_unit_view.py`).
+/// What the lock shows about the current unit, read again
+/// for every repaint.
 ///
 /// The unit, its phase and today's minutes come from what the credits are paid
 /// by. The cards come from files of the tutor that are not signed, so **this is

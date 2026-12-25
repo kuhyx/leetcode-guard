@@ -1,5 +1,5 @@
-/// Pages the whole problem list out of LeetCode (`_pool_fetch.py`), and says
-/// what there is to say about a list that is not fresh (`_pool_notes.py`).
+/// Pages the whole problem list out of LeetCode, and says
+/// what there is to say about a list that is not fresh.
 ///
 /// A part of the list is still worth showing, so a failed page ends the fetch
 /// with what there is and a sentence about why.

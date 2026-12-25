@@ -1,5 +1,5 @@
 /// The Stop hook of a /leetcode session: refuses a reply that hands kuhy a
-/// line of code (`leetcode_coach/stop_gate.py`).
+/// line of code.
 ///
 /// Before kuhy's first code it also bounces a reply that names a toolbox entry
 /// he has not named himself. A refused reply is judged again after its

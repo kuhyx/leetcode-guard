@@ -1,4 +1,4 @@
-/// Problem statements kept for reading without a network (`_statements.py`).
+/// Problem statements kept for reading without a network.
 ///
 /// Nothing here throws: a failed fetch caches nothing and is reported.
 library;

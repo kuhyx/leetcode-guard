@@ -1,5 +1,5 @@
 /// Python's `html.unescape`, for the fronts of cards that are already in Anki
-/// (used by `leetcode_coach/anki_connect.py`).
+/// (used by `anki_connect.dart`).
 ///
 /// Of the named references it knows those of HTML 4 and `apos`, not the 2000
 /// that HTML 5 added: Anki and the card builder write only `amp`, `lt`, `gt`

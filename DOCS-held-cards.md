@@ -38,13 +38,13 @@ The file leaves out a module that holds no card.
 
 ## The lock reads the file but does not trust it
 
-`_tutor_held.read_held` reads the file.
+`tutor_held.dart` reads the file.
 
 The file has no seal, so the lock does not trust it.
 
 So no code that sets a charge or a lock may read it.
 
-`test_display_only_imports.py` checks that rule.
+`display_only_test.dart` checks that rule.
 
 The signed `module_state.json` rows still say when a unit ends.
 

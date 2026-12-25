@@ -1,4 +1,4 @@
-/// The padlock beside the headline (`_view_icons.py`). It is drawn, because the
+/// The padlock beside the headline. It is drawn, because the
 /// padlock character is a colour emoji.
 library;
 

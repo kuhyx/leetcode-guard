@@ -1,5 +1,5 @@
-/// The operation toolbox (`leetcode_coach/toolbox.py`), the entries a reply
-/// names (`leetcode_coach/leak.py`), and the pieces of Python's text rules
+/// The operation toolbox, the entries a reply
+/// names, and the pieces of Python's text rules
 /// that the gates share.
 library;
 

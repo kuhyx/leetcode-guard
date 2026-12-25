@@ -1,4 +1,4 @@
-/// The step grades of the latest app session (`_coach_grades.py`).
+/// The step grades of the latest app session.
 ///
 /// A file without a `session_start` has no grades: null (unknown), never zero.
 /// Step 4 is only the relay seeing an Accepted, so it is not a row.

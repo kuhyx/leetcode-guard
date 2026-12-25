@@ -1,4 +1,4 @@
-/// The one-line status commands the tray icon uses (`status_cli.py`).
+/// The one-line status commands the tray icon uses.
 ///
 /// Both lines are read from files on disk; nothing here writes anything.
 library;

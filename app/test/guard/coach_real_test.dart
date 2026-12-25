@@ -8,7 +8,7 @@ import 'package:test/test.dart';
 import 'golden.dart';
 import 'home.dart';
 
-/// The day `scripts/dart_parity_coach_real.py` asks on.
+/// The day the golden answers were made on.
 DateTime today() => DateTime(2026, 12, 24, 23, 59);
 
 void main() {
@@ -52,6 +52,21 @@ void main() {
       jsonEncode(words['how_to']),
     );
     expect(coach.retestCommand('3sum'), words['retest']);
+  });
+
+  test('DOCS-how-to.md quotes the same words', () {
+    final doc = File('../coach/DOCS-how-to.md').readAsStringSync();
+    final words = realCoach(clusters, today).howTo(null);
+    for (final row in (words['commands']! as List).cast<Json>()) {
+      expect(doc, contains("- `${row['command']}` - ${row['meaning']}\n"));
+    }
+    for (final (index, row) in (words['steps']! as List).cast<Json>().indexed) {
+      expect(
+        doc,
+        contains("${index + 1}. **${row['name']}** - ${row['text']}\n"),
+      );
+    }
+    expect(doc, contains(words['next_note']));
   });
 
   test('a file that is torn or no text costs only itself', () {

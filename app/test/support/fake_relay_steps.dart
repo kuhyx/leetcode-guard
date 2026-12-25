@@ -1,6 +1,6 @@
 part of 'fake_relay.dart';
 
-/// Grading, forcing and the step-4 probe, in `relay/grading.py`'s order:
+/// Grading, forcing and the step-4 probe, in `relay_grading.dart`'s order:
 /// step 4 never graded, then locked, then done, then force, then a grade.
 extension FakeRelaySteps on FakeRelay {
   Json _grade(Json body) {

@@ -22,9 +22,10 @@ const kAsideWorkspace = 'held';
 /// The mark that brings the coach next to the page.
 const _kPageMark = '_exercise_page';
 
-/// A LeetCode page: "Print in Order - LeetCode" plus at most the browser's
-/// own name, or the bare address a tab shows while it loads. The same rule as
-/// `_focus_sight.py`, so the screen never holds a page the lock counts as away.
+/// A LeetCode page: "Print in Order - LeetCode" plus at most the browser's own
+/// name, or the bare address a tab shows while it loads. The same rule as
+/// `focus_sight.dart`, so the screen never holds a page the lock counts as
+/// away.
 final _exerciseTitle = RegExp(
   r'^leetcode\.com/|\S - LeetCode(?: [-\u2014] [^-\u2014]+)?$',
 );

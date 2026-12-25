@@ -1,5 +1,4 @@
-/// The signed `unit_finish.json`, which starts the tutor's post-mortem
-/// (`_unit_finish.py`).
+/// The signed `unit_finish.json`, which starts the tutor's post-mortem.
 ///
 /// A row for each finished unit with the problems solved in it, and a new one
 /// whenever those change. The tutor decides what to do with it. Nothing here

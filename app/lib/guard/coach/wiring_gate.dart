@@ -1,5 +1,5 @@
 /// The gate's two seams of a coach session, the log and the rules, over
-/// `session_log`, `shape` and `req_check` (`leetcode_coach/relay/coach.py`).
+/// `session_log`, `shape` and `req_check`.
 library;
 
 import 'package:leetcode_guard/guard/coach/local_prompt.dart' as local;

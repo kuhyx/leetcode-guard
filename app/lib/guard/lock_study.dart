@@ -1,5 +1,5 @@
 /// Study mode: the lock stands down so that a problem or the tutor can be
-/// worked in (`_lock_study.py`, `_lock_open.py`, `_lock_learn.py`).
+/// worked in.
 library;
 
 import 'dart:async';

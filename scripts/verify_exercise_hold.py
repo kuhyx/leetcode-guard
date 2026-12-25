@@ -19,7 +19,7 @@ import tempfile
 import time
 from typing import Any
 
-from leetcode_guard.tests._hold_desk import HOLD, URL, WINDOW, Desk
+from hold_desk import HOLD, URL, WINDOW, Desk
 
 
 def checks(desk: Desk) -> list[tuple[str, bool]]:

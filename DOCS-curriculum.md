@@ -1,5 +1,8 @@
 # Curriculum order and the tutor reader
 
+This doc names the old Python files.
+The file `app/lib/guard/name.dart` now does the job of `_name.py`.
+
 The lock's suggestion list is served in theory order, not acceptance order.
 Rows of a block the tutor has not taught carry a pencil mark and sit below the
 taught blocks. Both are display-only.
@@ -131,17 +134,5 @@ in the tutor mid-lock changes nothing on the open window.
 
 ## Verify
 
-1. Tests: `pytest leetcode_guard/tests/test_{curriculum,theory,theory_surface,theory_hostile,theory_files,display_only_imports}.py`.
-2. Live shape of the tutor files: `python3 -m scripts.verify_theory_shape`. The
-   tests build their tutor dir by hand, so a renamed event or moved file would
-   leave them green while every block reads `UNKNOWN`. It skips loudly at exit 0
-   when the tutor has no data.
-3. Screenshots on a private `Xvfb :81` with `scripts/screenshot_lock.sh`, never
-   on `:0`, with a scratch `HOME` and `XDG_RUNTIME_DIR`. The demo shows the
-   curriculum order (`prefix-sums` first). The mark needs a scratch curriculum with a
-   tutor mapping and a scratch tutor dir: point `_curriculum.CURRICULUM_FILE`
-   and `_theory.TUTOR_DATA_DIR` at them (both are read at call time). Trim the
-   scratch pool so pending rows fit in the 14 slots: with the full pool, taught
-   Easy rows fill every slot and a pushed-down block never shows. That is the
-   design, not a bug. `scripts/screenshot_states.py` ranks without a block, so
-   it does not show the curriculum order.
+1. You run the tests: `cd app; dart test test/guard`.
+2. You check the lock on a fake screen: `scripts/verify_dart_lock.sh`.

@@ -1,4 +1,4 @@
-/// The tutor's signed minutes of one day (`_tutor_minutes.py`).
+/// The tutor's signed minutes of one day.
 ///
 /// Lesson minutes count on the current unit's modules only, review minutes on
 /// any module a unit has. A row says which it is, so a review on the current

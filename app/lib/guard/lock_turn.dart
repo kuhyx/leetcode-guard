@@ -1,5 +1,5 @@
 /// Which locker may hold the screen, and waiting with no window until it is
-/// ours (`_arbiter.py`, `_queue.py`).
+/// ours.
 ///
 /// Every app publishes a claim before it builds a window. The guard never
 /// gives up its turn for good: it arms after the lockers above it, or at the
@@ -16,7 +16,7 @@ import 'package:leetcode_guard/guard/ledger.dart';
 import 'package:leetcode_guard/guard/lock_claims.dart';
 import 'package:leetcode_guard/guard/safe_file.dart';
 
-/// The guard is the last of the lockers (`_constants.py`).
+/// The guard is the last of the lockers.
 const rankLeetcodeGuard = 125;
 
 /// Publishes this app's claim and holds the screen for it.

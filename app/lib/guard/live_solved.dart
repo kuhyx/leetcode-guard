@@ -1,5 +1,4 @@
-/// Asks LeetCode which of the problems about to be shown are already solved
-/// (`_live_solved.py`, `_pool_verify.py`).
+/// Asks LeetCode which of the problems about to be shown are already solved.
 ///
 /// The stored pool is up to a week old, so only it could offer a solved one.
 library;

@@ -1,5 +1,4 @@
-/// The submissions of one problem, their code and why they failed
-/// (`_history_queries.py`, `_history_failure.py`).
+/// The submissions of one problem, their code and why they failed.
 ///
 /// For display only: nothing that mints, charges or unlocks may import this
 /// library. Both questions need the session cookie.

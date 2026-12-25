@@ -1,4 +1,4 @@
-/// Notices a clock that was set back (`_clock_guard.py`).
+/// Notices a clock that was set back.
 ///
 /// The cheapest way round the gate is no edit at all: set the date to a day
 /// that is already paid, and the gate finds its own signed charge. So a date

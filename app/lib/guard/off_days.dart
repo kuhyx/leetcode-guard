@@ -1,5 +1,4 @@
-/// The days this gate stands down: free, sick, or taken by a focus project
-/// (`_sick.py`, `_focus.py` and the packages they ask).
+/// The days this gate stands down: free, sick, or taken by a focus project.
 ///
 /// Every doubt means "the gate is on": a list that cannot be read has no days.
 library;

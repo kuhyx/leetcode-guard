@@ -1,5 +1,8 @@
 # Review first: due tutor cards hide the SOLVE rows (2026-11-22)
 
+This doc names the old Python files.
+The file `app/lib/guard/name.dart` now does the job of `_name.py`.
+
 kuhy's rule: while at least one tutor card of the current unit's modules is due, the lock offers
 the review before any problem. A VIEW rule: `decide`, charges, credits, debt, the harvester and
 the unlock condition never read it, and a solve that lands while the review row shows is credited
@@ -84,12 +87,5 @@ Every failure path is fail-open: SOLVE rows, and the lock still arms and polls.
 - Demo mode never reads the tutor's file: the demo fixture says nothing is due.
 
 ## The check
-`xvfb-run -a -s "-screen 0 1600x1200x24" python3 -m scripts.verify_review_first` (manual-stage
-hook `verify_review_first`, so `check_gate_stamp.sh full` runs it). Each scenario is the real
-`_cli.main` lock on its own Xvfb with a scratch HOME and key (`leetcode_guard/tests/_review_e2e*.py`):
-row shown with the grab held; the swap both ways after the tutor's rename; a planted file; a
-launcher that cannot be started; a working launcher (route, study mode, grab still released after
-a recovery tick); the demo (0 reads); a review and a learn launcher that exit 1 (study ends,
-grab back, marker gone; SOLVE rows / the no-entry glyph); a launcher that exits 0 after 3 s (kept). A fake `systemd-run` first on `PATH` runs the command in
-place, so no unit ever reaches the live user manager. The swap bound is 1.5 s, not 1 s: a rename
-just after the watch's `stat` waits the whole second, then the poll (measured 0.18 to 1.06 s).
+You run the tests: `cd app; dart test test/guard`.
+You check the lock on a fake screen: `scripts/verify_dart_lock.sh`.

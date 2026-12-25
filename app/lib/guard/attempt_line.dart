@@ -1,5 +1,4 @@
-/// The one-minute harvester's display-only `attempts:` line
-/// (`_attempt_line.py`).
+/// The one-minute harvester's display-only `attempts:` line.
 ///
 /// It writes `attempts.json` only, never the ledger: the theory state of each
 /// recent solve, once, and the failed submissions while a tab is watched. No

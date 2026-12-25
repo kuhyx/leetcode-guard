@@ -1,5 +1,5 @@
 /// run_code: kuhy's JavaScript against the statement's examples
-/// (`leetcode_coach/relay/runcode.py`, decision 8).
+/// (decision 8).
 ///
 /// The contract allows one process shape here: `node` with a fixed argv, never
 /// a shell. kuhy's code is embedded in a generated harness as a JSON string

@@ -1,30 +1,5 @@
-# leetcode-guard — runtime + development dependencies.
-# Runtime: tkinter/json/hmac/socket (stdlib), plus gatelock, crdt-sync,
-# freedays, sickdays, requests and leetcode-coach (the coach library) below.
-# The clean-venv CI mirror installs from THIS
-# file only, so an undeclared runtime dependency fails here before it can
-# fail in production.
-bandit==1.9.4
-codespell==2.4.3
-coverage==7.18.0
-crdt-sync @ git+https://github.com/kuhyx/utils@crdt-sync-v0.11.1#subdirectory=crdt-sync
-earned-time @ git+https://github.com/kuhyx/utils@earned-time-v0.28.0#subdirectory=earned_time
-focus-project @ git+https://github.com/kuhyx/utils@focus-project-v0.10.6#subdirectory=focus_project
-freedays @ git+https://github.com/kuhyx/utils@freedays-v0.4.6#subdirectory=freedays
-gatelock @ git+https://github.com/kuhyx/utils@gatelock-v0.18.3#subdirectory=gatelock
-kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.3.6#subdirectory=kuhy_credit
-leetcode-coach @ git+https://github.com/kuhyx/utils@leetcode-coach-v0.1.8#subdirectory=leetcode_coach
-mcp==2.4.1
-mypy==2.5.0
 pre-commit==4.7.0
-pylint==4.2.1
 pytest==9.2.0
-pytest-cov==7.1.0
 pytest-randomly==5.1.0
 pytest-xdist==3.9.0
-# scripts/verify_restart_study.py asks X who holds the keyboard grab.
 python-xlib==0.33
-requests==2.34.2
-ruff==0.17.8
-sickdays @ git+https://github.com/kuhyx/utils@sickdays-v0.5.12#subdirectory=sickdays
-types-requests==2.33.0.20261030

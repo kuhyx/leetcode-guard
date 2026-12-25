@@ -1,5 +1,4 @@
-/// Step 4: has LeetCode seen an Accepted for this problem since it started?
-/// (`leetcode_coach/relay/probe.py`).
+/// Step 4: has LeetCode seen an Accepted for this problem since it started?.
 ///
 /// At most once a minute: LeetCode answers a rate limit exactly like a dead
 /// session, so polling harder manufactures the failure. Three answers, never

@@ -1,5 +1,5 @@
 <!-- Sections 5b-5d of SKILL.md, split out to keep it under the 15000-byte cap.
-     local_coach.py appends this to the offline coach's system prompt. -->
+     local_coach.dart appends this to the offline coach's system prompt. -->
 
 ## 5b. Post-mortem: written by you, then property cards
 

@@ -1,5 +1,5 @@
 /// The done-map: every finished rid and its result
-/// (`leetcode_coach/relay/done.py`, DOCS-coach-relay.md 1).
+/// (DOCS-coach-relay.md 1).
 ///
 /// A client that lost the answer sends the SAME rid again, and the relay must
 /// re-answer it, never re-run it. So every result lands here before anyone is

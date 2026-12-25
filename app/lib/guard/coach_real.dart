@@ -1,5 +1,5 @@
 /// What the coach itself answers: the progress per cluster, the cold re-tests
-/// and the commands (`leetcode_coach/progress.py` and `how_to.py` in `utils`).
+/// and the commands.
 ///
 /// The session logs are the only record, so nothing here keeps a state. A
 /// problem is started by its first `code`, and solved on the first day by

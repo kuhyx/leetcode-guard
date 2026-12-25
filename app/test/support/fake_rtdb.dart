@@ -62,7 +62,7 @@ class FakeRtdb {
   );
 
   /// The PC's side: [text] sealed at [path] under [layout], as
-  /// `leetcode_guard/_snapshot_push.py` writes it.
+  /// `snapshot_push.dart` writes it.
   Future<void> seal(String path, String text, {E2eLayout? layout}) async {
     final state = await stores().snapshot();
     final into = layout ?? kSnapshotLayout;
@@ -90,9 +90,9 @@ class FakeRtdb {
   }
 
   Future<http.Response> _handle(http.Request r) async {
-    final path = Uri.decodeComponent(
-      r.url.path,
-    ).substring(1).replaceFirst(RegExp(r'\.json$'), '');
+    final path = Uri.decodeComponent(r.url.path)
+        .substring(1)
+        .replaceFirst(RegExp(r'\.json$'), '');
     final thrown = throws[path];
     if (thrown != null) throw thrown;
     final status = failures[path];
@@ -118,8 +118,9 @@ class FakeRtdb {
       }
       var node = tree;
       for (final part in parts.take(parts.length - 1)) {
-        node = node.putIfAbsent(part, () => <String, Object?>{})!
-            as Map<String, Object?>;
+        node =
+            node.putIfAbsent(part, () => <String, Object?>{})!
+                as Map<String, Object?>;
       }
       node[parts.last] = value;
     }

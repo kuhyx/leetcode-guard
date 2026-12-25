@@ -1,4 +1,4 @@
-/// Which unit screen the lock shows (`_lock_phase.py`): read once per poll and
+/// Which unit screen the lock shows: read once per poll and
 /// kept when it cannot be read. It only reads; nothing here pays.
 library;
 

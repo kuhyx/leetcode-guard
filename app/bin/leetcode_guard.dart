@@ -1,4 +1,4 @@
-/// `leetcode_guard`: the command line (`_cli.py`), and the programs Python had
+/// `leetcode_guard`: the command line, and the programs Python had
 /// as modules of their own: `harvest`, `mcp`, `open` and `status-cli`.
 ///
 /// Only wiring: the rules live in `lib/guard`. A run that may want a window

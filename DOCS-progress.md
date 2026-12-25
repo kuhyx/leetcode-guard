@@ -1,5 +1,8 @@
 # Progress row (2026-11-22)
 
+This doc names the old Python files.
+The file `app/lib/guard/name.dart` now does the job of `_name.py`.
+
 kuhy decided every gate pays its shutdown bonus in proportion to progress.
 `earned_time` cannot know this guard's price, so the guard signs the fact:
 "done N of target M" for a day it still holds. The reader ships in a later

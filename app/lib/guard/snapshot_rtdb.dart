@@ -1,11 +1,7 @@
-/// The snapshot's RTDB write with the reply switched off
-/// (`_snapshot_rtdb.py`).
+/// The snapshot's RTDB write with the reply switched off.
 ///
 /// crdt_sync's own write makes RTDB send the whole body back, which would eat
 /// the download quota every kuhy app shares.
-///
-/// `_snapshot_auth.py` has no twin here: it only re-exports `connect` of
-/// `_firebase_session.py`, for the Python coach relay.
 library;
 
 import 'dart:convert';

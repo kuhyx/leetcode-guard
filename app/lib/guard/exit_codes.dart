@@ -1,4 +1,4 @@
-/// The exit codes of the command line (`_constants.py`).
+/// The exit codes of the command line.
 library;
 
 /// Nothing to lock, or the screen was earned.

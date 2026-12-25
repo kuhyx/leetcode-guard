@@ -1,5 +1,5 @@
-/// Takes a lock down when the morning session's file lands after it went up
-/// (`_lock_carrot.py`). It is a deferral, not a solve: no ledger row.
+/// Takes a lock down when the morning session's file lands after it went up. It
+/// is a deferral, not a solve: no ledger row.
 library;
 
 import 'dart:async';

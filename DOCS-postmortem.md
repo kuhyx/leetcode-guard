@@ -1,5 +1,8 @@
 # Post-mortem view (display-only)
 
+This doc names the old Python files.
+The file `app/lib/guard/name.dart` now does the job of `_name.py`.
+
 The status app's fourth tab shows what the tutor learned from each finished
 unit. Nothing in it decides, charges or credits anything.
 

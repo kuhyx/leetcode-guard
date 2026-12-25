@@ -1,5 +1,4 @@
-/// What the snapshot push keeps on disk (`_snapshot_dedup.py`,
-/// `_snapshot_local.py`).
+/// What the snapshot push keeps on disk.
 ///
 /// Both files are for display only: nothing that decides, charges or credits
 /// may read them.

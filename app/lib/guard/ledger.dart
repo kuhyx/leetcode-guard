@@ -1,4 +1,4 @@
-/// Reading and writing the ledger file (`_ledger_io.py`).
+/// Reading and writing the ledger file.
 ///
 /// A row whose signature fails is kept in the file and reported, never
 /// dropped; whether it counts is `balance.dart`'s decision.
@@ -11,7 +11,7 @@ import 'package:leetcode_guard/guard/ledger_entry.dart';
 import 'package:leetcode_guard/guard/safe_file.dart';
 import 'package:leetcode_guard/guard/signed_json.dart';
 
-/// Where the guard's warnings go (`_logging_setup.py`): stderr, which the
+/// Where the guard's warnings go: stderr, which the
 /// service's journal keeps. Never stdout, where the MCP server speaks.
 void Function(String line) guardLog = stderr.writeln;
 

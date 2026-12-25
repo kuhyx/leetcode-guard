@@ -1,6 +1,5 @@
 /// Two programs that print what happened before: kuhy's own submissions on a
-/// problem (`leetcode_coach/history.py`) and one row per session file
-/// (`leetcode_coach/report.py`).
+/// problem and one row per session file.
 ///
 /// The submissions are the copy the guard keeps for display. Nothing here
 /// writes, and nothing here decides anything.
@@ -113,7 +112,7 @@ int historyMain(
   required StringSink err,
 }) {
   if (argv.length != 1) {
-    err.writeln('usage: history.py <url-or-slug>');
+    err.writeln('usage: leetcode-coach history <url-or-slug>');
     return 1;
   }
   try {

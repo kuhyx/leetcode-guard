@@ -1,4 +1,4 @@
-/// Has the tutor taught a unit's theory yet (`_theory.py`)?
+/// Has the tutor taught a unit's theory yet?
 ///
 /// The theory comes first, then the unit's problems. "Done" here is every live
 /// card of the unit's modules taught once. The signed module rows are stricter

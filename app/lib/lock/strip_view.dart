@@ -1,5 +1,4 @@
-/// The study strip: what the window shows while an exercise is open
-/// (`_study_strip.py`, `_strip_buttons.py`).
+/// The study strip: what the window shows while an exercise is open.
 library;
 
 import 'package:design_system/design_system.dart';

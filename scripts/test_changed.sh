@@ -48,7 +48,7 @@ for f in "${CHANGED[@]}"; do
 done
 
 if [[ $full -eq 0 && ${#CHANGED[@]} -eq 0 ]]; then echo "no changes vs HEAD: nothing to test"; exit 0; fi
-if [[ $full -eq 0 && ${#tests[@]} -gt 0 ]]; then pytest_run -q --tb=short --no-cov "${tests[@]}"; exit $?; fi
+if [[ $full -eq 0 && ${#tests[@]} -gt 0 ]]; then pytest_run -q --tb=short "${tests[@]}"; exit $?; fi
 if [[ $full -eq 0 ]] && ! printf '%s\n' "${CHANGED[@]}" | grep '\.py$' >/dev/null; then
     echo "no python changes: nothing to test"; exit 0
 fi

@@ -1,5 +1,5 @@
 /// `leetcode due`, `leetcode --cluster <name>` and `leetcode --retest <slug>`
-/// (`leetcode_coach/cluster_cli.py`, DOCS-coach-spec.md decisions 10 and 12).
+/// (DOCS-coach-spec.md decisions 10 and 12).
 ///
 /// A re-test is a fresh session that must not end in a submission on
 /// LeetCode: a resubmission mints a gate credit. A `retest` event is written

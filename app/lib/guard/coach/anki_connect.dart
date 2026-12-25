@@ -1,5 +1,4 @@
-/// Pushes cards into the running Anki desktop through its AnkiConnect add-on
-/// (`leetcode_coach/anki_connect.py`).
+/// Pushes cards into the running Anki desktop through its AnkiConnect add-on.
 ///
 /// Anki must be open with the add-on (2055492159): [AnkiConnect.available]
 /// asks, everything else takes it for granted. A note is recognised by deck,

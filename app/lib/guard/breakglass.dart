@@ -1,4 +1,4 @@
-/// The way out when the lock itself is broken (`_breakglass.py`).
+/// The way out when the lock itself is broken.
 ///
 /// It is always on the lock, whatever else is wrong, and it says what works
 /// now: a key that this lock has turned off is shown as turned off.

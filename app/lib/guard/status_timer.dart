@@ -1,4 +1,4 @@
-/// Whether systemd will fire the gate (`_status_timer.py`).
+/// Whether systemd will fire the gate.
 library;
 
 import 'dart:async';

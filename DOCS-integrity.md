@@ -16,7 +16,7 @@ with the sibling lockers.
 * Each PC has its own key.
   So a seal from one PC fails the check on the next PC.
   A `sync` may bring a row from the next PC.
-  Then this PC puts its own seal on it (`_sync_merge.py`).
+  Then this PC puts its own seal on it (`sync_records.dart`).
   The rows take a path that this PC can trust.
   The shared `crdt-sync` password seals each row on that path.
   A PC with no such password gets no row.

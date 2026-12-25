@@ -1,4 +1,4 @@
-/// The read-only status API on 127.0.0.1:8771 (`_web_server.py`), which
+/// The read-only status API on 127.0.0.1:8771, which
 /// steam-backlog-enforcer and screen-locker read.
 ///
 /// `GET` only: no route mints a credit, settles a day or unlocks anything. It

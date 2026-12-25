@@ -1,4 +1,4 @@
-/// Everything the lock shows, as signs and numbers (`_viewmodel.py`): one
+/// Everything the lock shows, as signs and numbers: one
 /// decision, pool and probe in, one [ViewModel] out. No words.
 library;
 

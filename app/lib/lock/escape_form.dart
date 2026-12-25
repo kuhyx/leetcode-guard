@@ -1,4 +1,4 @@
-/// Draws the form of a way out over the lock (`_escape_form.py`).
+/// Draws the form of a way out over the lock.
 library;
 
 import 'package:design_system/design_system.dart';

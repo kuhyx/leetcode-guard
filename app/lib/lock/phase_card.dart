@@ -1,5 +1,5 @@
 /// What leads the list: the theory card with the button that opens the tutor,
-/// or the unit whose problems are shown (`_view_phase.py`).
+/// or the unit whose problems are shown.
 library;
 
 import 'package:design_system/design_system.dart';

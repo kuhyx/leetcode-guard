@@ -1,5 +1,8 @@
 # Flutter status app and its snapshot contract (shipped)
 
+This doc names the old Python files.
+The file `app/lib/guard/name.dart` now does the job of `_name.py`.
+
 Spec agreed 2026-10-23; shipped (tkinter window deleted, app on the phone).
 The decisions and the snapshot schema below are the record both sides build on.
 
@@ -42,11 +45,11 @@ acceptance rate).
    newest stable Flutter pinned in `.fvmrc`, exact-pinned deps (dependency
    freshness rule). Shared icon family (`app-icon` skill). UI from
    `unified-design-system` tokens.
-9. **Done/verify.** Installed on phone 23181JEGR08034 (`phone-deploy` skill);
-   desktop screenshotted in Xephyr. Numbers match
-   `python3 -m leetcode_guard._status --summary` at the same moment. Network
-   off → stale banner, never `0`. `flutter test` with 100% coverage of `lib/`
-   except platform glue. Python side: 100% branch coverage, ruff/mypy/pylint.
+9. **You check it.** You start the app on the phone and on the PC.
+   Both show the same as `leetcode-guard --status`.
+   With no network, the app says that its data is old.
+   It never shows `0` then.
+   The tests run all of `lib/`.
 
 ## Snapshot schema v1 (the contract both sides build against)
 

@@ -1,7 +1,6 @@
-/// The SQL counterpart of the `req:` gate (`leetcode_coach/shape.py`): a
+/// The SQL counterpart of the `req:` gate: a
 /// `shape:` message states the output shape and is judged mechanically. And the
-/// one-line notes kuhy reads from the phase gate
-/// (`leetcode_coach/gate_notes.py`).
+/// one-line notes kuhy reads from the phase gate.
 library;
 
 import 'package:leetcode_guard/guard/coach/req_check.dart';

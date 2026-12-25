@@ -1,4 +1,4 @@
-/// Read-only view of the gate's state (`_status.py`): the ledger and the pool
+/// Read-only view of the gate's state: the ledger and the pool
 /// cache answer everything, so nothing here can start a network fetch.
 library;
 

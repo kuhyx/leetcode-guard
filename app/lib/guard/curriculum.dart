@@ -1,5 +1,4 @@
-/// The order topics are taught in, and which block a problem belongs to
-/// (`_curriculum.py`).
+/// The order topics are taught in, and which block a problem belongs to.
 library;
 
 import 'package:leetcode_guard/guard/files.dart';

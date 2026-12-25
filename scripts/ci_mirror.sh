@@ -12,22 +12,17 @@
 #              picks its interpreter), rebuilt only when requirements.txt changes
 #              (hash-gated so day-to-day runs stay fast);
 #   precommit  `pre-commit run --all-files`;
-#   python     run the clean venv's python with the given args (the Xvfb verify
-#              hooks use it: `language: system` python3 has no python-xlib)
 #   pytest     `python -m pytest -n auto --dist worksteal` in that clean venv
 #              (CI_MIRROR_WORKERS=6 under a 4 GiB cap: 24 workers get OOM-killed)
 #              (extra args are passed through);
-#   render     the real-Tk renders under Xvfb.
-#              The suite mocks tkinter away, so without this a widget
-#              regression is green in the suite and broken on screen;
 #   flutter-test I/N  shard I of N of app/test (scripts/flutter_test_shard.sh;
 #              one ci-mirror-flutter-test-N hook each, not part of `all`);
 #   all        every stage above but flutter-test, in that order (the default).
 #
 # Each stage is its own manual-stage pre-commit hook (ci-venv, ci-precommit,
-# ci-pytest, ci-render) so no single call outlives the 60 s action cap;
-# `scripts/check_gate_stamp.sh full` runs them all. pytest and render call
-# ensure_venv themselves, so either is safe to run alone.
+# ci-pytest) so no single call outlives the 60 s action cap;
+# `scripts/check_gate_stamp.sh full` runs them all. pytest calls
+# ensure_venv itself, so it is safe to run alone.
 # ============================================================================
 
 set -euo pipefail
@@ -43,7 +38,6 @@ cd "$ROOT"
 readonly VENV_DIR="$ROOT/.ci-mirror-venv"
 readonly HASH_FILE="$VENV_DIR/.requirements.sha256"
 readonly REQ_PATH="$ROOT/$REQUIREMENTS_FILE"
-readonly RENDER_STATES=(locked unlocked escape outage production)
 
 log() { printf 'ci-mirror: %s\n' "$1" >&2; }
 
@@ -59,18 +53,15 @@ require_file() {
     fi
 }
 
-# A clean venv built only from the requirements file. uv resolves and caches
-# the git+ deps (8 of them, rebuilt from source by pip every time: 52 s cold,
-# the no-limit gate's 60 s cut, 2026-12-14); `--seed` keeps pip in the venv for
-# the editable install below. Without uv, plain venv + pip, as before.
+# A clean venv built only from the requirements file. Without uv, plain venv + pip.
 build_venv() {
     if command -v uv >/dev/null 2>&1; then
         # The interpreter `python3 -m venv` would use: a bare `--python python3`
-        # lets uv prefer its managed 3.15 (pylint pins 3.14; --jobs=2 lost R0801).
+        # lets uv prefer its managed, newer one.
         local base
         base="${CI_MIRROR_PYTHON:-$(python3 -c 'import sys; print(sys.executable)')}" \
             || fail "python3 for the clean venv"
-        uv venv --quiet --seed --python "$base" "$VENV_DIR" \
+        uv venv --quiet --python "$base" "$VENV_DIR" \
             || fail "uv venv for the clean venv"
         uv pip install --quiet --python "$VENV_DIR/bin/python" -r "$REQ_PATH" \
             || fail "uv pip install -r $REQUIREMENTS_FILE (a dep may be undeclared)"
@@ -112,61 +103,11 @@ run_precommit_all_files() {
     pre-commit run --all-files || fail "pre-commit --all-files"
 }
 
-# Same flags as the Tests workflow. The 100% branch-coverage bar lives in
-# pyproject addopts, and pytest-cov merges the xdist workers' data.
 run_pytest_clean_venv() {
     ensure_venv
     log "pytest in the clean venv"
     "$VENV_DIR/bin/python" -m pytest -n "${CI_MIRROR_WORKERS:-auto}" -q --dist worksteal "$@" \
         || fail "pytest (clean requirements.txt venv)"
-}
-
-# Every state renders concurrently, each on its own Xvfb. `-n <base> -a`
-# gives each one a different starting display number: xvfb-run -a only checks
-# lock files, so five started at once from the same base would race for :99.
-run_real_tk_render() {
-    if [[ ! -f scripts/screenshot_states.py ]]; then
-        return
-    fi
-    if ! command -v xvfb-run >/dev/null 2>&1; then
-        log "xvfb-run not installed -- SKIPPING the real-Tk render"
-        return
-    fi
-    ensure_venv
-    log "real-Tk render under Xvfb"
-    "$VENV_DIR/bin/python" -m pip install --quiet -e . --no-deps \
-        || fail "editable install for the render check"
-
-    local logdir
-    logdir="$(mktemp -d)"
-    # shellcheck disable=SC2064  # expand now: logdir is local to this function
-    trap "rm -rf '$logdir'" EXIT
-
-    local -a pids=()
-    local i state
-    for i in "${!RENDER_STATES[@]}"; do
-        state="${RENDER_STATES[$i]}"
-        xvfb-run -n "$((200 + 10 * i))" -a -s "-screen 0 1600x1200x24" \
-            "$VENV_DIR/bin/python" scripts/screenshot_states.py "$state" \
-            >"$logdir/$state.log" 2>&1 &
-        pids+=("$!")
-    done
-
-    # Wait for every render before judging any, so one failure cannot hide
-    # another and no Xvfb is left running behind an early exit.
-    local -a failed=()
-    for i in "${!RENDER_STATES[@]}"; do
-        state="${RENDER_STATES[$i]}"
-        if ! wait "${pids[$i]}"; then
-            failed+=("$state")
-            log "--- render output: $state ---"
-            cat "$logdir/$state.log" >&2
-        fi
-    done
-    if ((${#failed[@]})); then
-        fail "real-Tk render failed for state(s): ${failed[*]}"
-    fi
-    log "real-Tk render passed for: ${RENDER_STATES[*]}"
 }
 
 main() {
@@ -178,17 +119,14 @@ main() {
         venv) ensure_venv ;;
         precommit) run_precommit_all_files ;;
         pytest) run_pytest_clean_venv "$@" ;;
-        render) run_real_tk_render ;;
-        python) ensure_venv && exec "$VENV_DIR/bin/python" "$@" ;;
         flutter-test) bash "$ROOT/scripts/flutter_test_shard.sh" "$@" ;;
         all)
             ensure_venv
             run_precommit_all_files
             run_pytest_clean_venv "$@"
-            run_real_tk_render
             log "all gates passed — safe to push"
             ;;
-        *) fail "unknown stage '$stage' (venv|precommit|pytest|render|python|flutter-test|all)" ;;
+        *) fail "unknown stage '$stage' (venv|precommit|pytest|flutter-test|all)" ;;
     esac
 }
 

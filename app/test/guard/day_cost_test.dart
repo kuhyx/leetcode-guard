@@ -7,7 +7,7 @@ import 'package:test/test.dart';
 import 'golden.dart';
 
 void main() {
-  test('every day costs what Python says (scripts/dart_parity.py)', () {
+  test('every day costs what the golden table says', () {
     final text = File('test/guard/golden/day_cost.json').readAsStringSync();
     final rows = (jsonDecode(text) as List).cast<List<dynamic>>();
     expect(rows, hasLength(300));

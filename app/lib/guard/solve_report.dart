@@ -1,5 +1,4 @@
-/// The flagged-solve report: what `--flagged` prints and `get_flagged` returns
-/// (`_attempt_report.py`).
+/// The flagged-solve report: what `--flagged` prints and `get_flagged` returns.
 ///
 /// It writes nothing. For display only: nothing that decides may import it.
 library;

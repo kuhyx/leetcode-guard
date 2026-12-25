@@ -1,5 +1,5 @@
 /// A problem statement's HTML as markdown (`html.parser` as
-/// `leetcode_coach/fetch_problem.py` uses it).
+/// `fetch_problem.dart` uses it).
 ///
 /// It reads tags, comments and references as Python's parser does, so a
 /// broken page gives the same text. Like there, what follows an unfinished

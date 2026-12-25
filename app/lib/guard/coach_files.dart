@@ -1,5 +1,4 @@
-/// Reading the coach's session files as Python does, for the two readers
-/// (`_coach_log.py`, `_coach_reviews.py`).
+/// Reading the coach's session files as Python does, for the two readers.
 library;
 
 import 'dart:convert';

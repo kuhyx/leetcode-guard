@@ -1,4 +1,4 @@
-/// Too long away from the exercise locks again (`_study_leash.py`).
+/// Too long away from the exercise locks again.
 library;
 
 import 'dart:async';

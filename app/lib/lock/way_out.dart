@@ -1,6 +1,5 @@
-/// The form that asks for a written reason before a way out
-/// (`_escape_flow.py`, `_escape_form.py`): what is typed, and what a press on
-/// submit does. Drawn by `escape_form.dart`.
+/// The form that asks for a written reason before a way out: what is typed, and
+/// what a press on submit does. Drawn by `escape_form.dart`.
 library;
 
 import 'dart:math';

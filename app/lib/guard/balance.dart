@@ -1,4 +1,4 @@
-/// Which entries count, and what is left to spend (`_balance.py`).
+/// Which entries count, and what is left to spend.
 ///
 /// The balance is worked out from the entries each time; a stored total would
 /// be one number to edit. The rule is lopsided on purpose:
@@ -67,8 +67,8 @@ class Balance {
     if (unpriced.isNotEmpty) {
       guardLog(
         '${unpriced.length} solved problem(s) have no trusted difficulty row '
-        'and count as Easy (1 credit): run `python3 -m leetcode_guard '
-        '--backfill-difficulty`',
+        'and count as Easy (1 credit): run '
+        '`leetcode-guard --backfill-difficulty`',
       );
     }
     if (discounted > 0) {

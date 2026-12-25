@@ -1,5 +1,4 @@
-/// The part of the delayed checks that needs no tutor read
-/// (`_delayed_view.py`).
+/// The part of the delayed checks that needs no tutor read.
 ///
 /// A delayed check was solved before it was offered, so "solved problems are
 /// dropped" would hide it. It stays until a solve at or after its offer.

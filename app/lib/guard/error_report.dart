@@ -1,4 +1,4 @@
-/// Error and slow-wait reports for the app-errors spool (`_errors.py`, and
+/// Error and slow-wait reports for the app-errors spool (and
 /// the part of `gatelock._error_spool` it uses).
 ///
 /// The Python lockers append to the same file, so a line goes out through the

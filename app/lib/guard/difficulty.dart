@@ -1,4 +1,4 @@
-/// What a solve is worth: Easy 1, Medium 2, Hard 4 (`_difficulty.py`).
+/// What a solve is worth: Easy 1, Medium 2, Hard 4.
 ///
 /// The ledger's rows all say `amount: 1`; the weight is looked up each time,
 /// so a new price list never rewrites a signed row. The list itself is signed

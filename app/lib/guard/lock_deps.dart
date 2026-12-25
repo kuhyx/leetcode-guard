@@ -1,5 +1,4 @@
-/// What the lock is given and what one run of it changes (`_lock_deps.py`,
-/// `_lock_state.py`).
+/// What the lock is given and what one run of it changes.
 ///
 /// What its parts ask of each other is in `lock_parts.dart`.
 library;

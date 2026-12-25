@@ -1,5 +1,4 @@
-/// `--flagged`: solves that took long although their theory was taught
-/// (`_flagged_cli.py`).
+/// `--flagged`: solves that took long although their theory was taught.
 ///
 /// It reads the ledger, `attempts.json` and the coach log and writes nothing
 /// else. A terminal diagnostic: nothing that decides may import it.

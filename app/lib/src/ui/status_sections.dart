@@ -18,7 +18,7 @@ import 'package:leetcode_guard/src/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The icon of each gate state Python publishes (`GateState` in
-/// `leetcode_guard/_gate_state.py`); anything else is a question mark.
+/// `gate.dart`); anything else is a question mark.
 IconData gateStateIcon(String? state) => switch (state) {
   'not-started' => Icons.hourglass_empty,
   'already-charged' => Icons.done_all,

@@ -1,5 +1,4 @@
-/// The LeetCode name in the settings, and the client made of them
-/// (`_settings.py`).
+/// The LeetCode name in the settings, and the client made of them.
 library;
 
 import 'dart:convert';

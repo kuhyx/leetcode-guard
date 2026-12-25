@@ -1,4 +1,4 @@
-/// Turns the browser's bell into a short burst of checks (`_lock_nudge.py`).
+/// Turns the browser's bell into a short burst of checks.
 ///
 /// LeetCode's list of solves can lag the verdict the browser showed, so one
 /// look is not enough. The bell is not authenticated: rings within the

@@ -1,5 +1,4 @@
-/// The problems LeetCode has, as last fetched (`_problem.py`,
-/// `_pool_cache.py`).
+/// The problems LeetCode has, as last fetched.
 library;
 
 import 'dart:io';

@@ -1,5 +1,5 @@
-/// The problems that wait: the tutor's twins (`_twins.py`) and the shipped list
-/// of delayed checks (`_delayed_checks.py`).
+/// The problems that wait: the tutor's twins and the shipped list
+/// of delayed checks.
 ///
 /// Both only decide which rows the list shows, so nothing here throws and a
 /// broken file means none, with a line in the log.

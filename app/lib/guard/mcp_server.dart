@@ -1,4 +1,4 @@
-/// The read-only MCP server exposing the gate's state (`_mcp.py`): JSON-RPC,
+/// The read-only MCP server exposing the gate's state: JSON-RPC,
 /// one message a line, answering as the Python SDK does.
 ///
 /// Read only: no tool grants a credit, unlocks or writes a file, the

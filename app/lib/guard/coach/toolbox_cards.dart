@@ -1,6 +1,5 @@
-/// Toolbox entries as post-mortem cards, the one way to grow the toolbox
-/// (`leetcode_coach/toolbox_cards.py`), and the cards block of a local reply
-/// (`leetcode_coach/local_cards.py`).
+/// Toolbox entries as post-mortem cards, the one way to grow the toolbox, and
+/// the cards block of a local reply.
 ///
 /// A front lists the properties of an entry and the back is its name, so the
 /// card asks which tool has exactly these properties. All cards share one
@@ -28,7 +27,7 @@ const _frontPrefix = 'Toolbox: ';
 /// [FormatException] when it is no JSON object.
 typedef ToolboxLoader = Json Function(String path);
 
-/// Runs the card builder (`make_cards.py`) on the JSON [cards]; `output` is
+/// Runs the card builder on the JSON [cards]; `output` is
 /// its standard output followed by its error output.
 typedef CardBuilder = Future<({int exitCode, String output})> Function(
   String cards,

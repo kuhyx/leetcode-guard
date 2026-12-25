@@ -1,5 +1,4 @@
-/// The tutor's signed files, read to decide with (`_tutor_read.py`,
-/// `_tutor_signed.py`).
+/// The tutor's signed files, read to decide with.
 ///
 /// `ledger.json` has its minutes, `module_state.json` a row each time a module
 /// is finished or taken back. Both are signed row by row with the shared key,

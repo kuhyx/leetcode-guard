@@ -1,6 +1,5 @@
 /// What joins the coach's modules into one program: the adapters between the
-/// seams of one module and the functions of another
-/// (`leetcode_coach/relay/coach.py`, `leetcode_coach/toolbox_cards.py`).
+/// seams of one module and the functions of another.
 library;
 
 import 'dart:io';

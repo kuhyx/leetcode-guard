@@ -1,5 +1,5 @@
 /// The command lines of the coach's programs, read as Python's `argparse`
-/// reads them (`fetch_problem.py`, `review_cli.py`): the same words are
+/// reads them: the same words are
 /// accepted, and a refusal has the same `error:` line and exit code 2.
 library;
 

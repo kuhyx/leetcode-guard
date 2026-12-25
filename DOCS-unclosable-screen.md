@@ -1,5 +1,8 @@
 # Can i3 hold a screen that you can not close? (2026-12-24)
 
+This doc names the old Python files.
+The file `app/lib/guard/name.dart` now does the job of `_name.py`.
+
 Yes. The first test ran on a hidden screen (Xvfb, i3 4.25.1).
 Now the lock can use it: LeetCode on the left, Claude on the right.
 **It is off** until the i3 config has the mode from `app/tool/i3-exercise.conf`.
@@ -133,5 +136,5 @@ We ran a test on Android 16. The home button then took us out of the task.
 Build first: `cd app && dart build cli -t bin/exercise_hold.dart -o build/hold`.
 
 - `scripts/verify_exercise_hold.py`: the Dart program alone.
-- `scripts/verify_lock_hold.py`: the real lock with it.
+- `scripts/verify_dart_lock.sh` checks the lock on a fake screen.
 - `scripts/verify_search_tab.py`: it checks the second tab with a real browser. You need the web for it.

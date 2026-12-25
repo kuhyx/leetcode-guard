@@ -143,10 +143,7 @@ void main() {
   });
 
   testWidgets('the E2E lock sits in the app bar, icon only', (tester) async {
-    await pumpApp(
-      tester,
-      lockAction: const E2ePassphraseButton(locked: true),
-    );
+    await pumpApp(tester, lockAction: const E2ePassphraseButton(locked: true));
     final lock = find.descendant(
       of: find.byType(AppBar),
       matching: find.byIcon(Icons.lock),

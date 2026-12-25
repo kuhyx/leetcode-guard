@@ -1,5 +1,4 @@
-/// "Done N of M" for a day the gate still holds (`_gate_progress.py`,
-/// `_earned_today.py`).
+/// "Done N of M" for a day the gate still holds.
 ///
 /// The guard signs the fact because only it knows the price; earned_time pays
 /// the shutdown bonus in proportion. The row is kind `progress`, which no

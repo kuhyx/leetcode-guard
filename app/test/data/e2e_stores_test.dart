@@ -27,7 +27,7 @@ void main() {
     await db.seal(kStatusHashNode, 'h1');
   });
 
-  test('paths match the PC side (leetcode_guard/_e2e.py)', () {
+  test('paths match the PC side (lib/guard/e2e.dart)', () {
     expect(kStatusPath, 'leetcode-guard/snapshot-e2e/status');
     expect(kHeartbeatNode, 'leetcode-guard/snapshot-e2e/heartbeat');
     expect(kStatusHashNode, 'leetcode-guard/snapshot-e2e/status_hash');
@@ -45,10 +45,7 @@ void main() {
     final body = await source.fetch();
     expect(body, jsonEncode(_status));
     expect(Snapshot.tryParse(body!), isNotNull);
-    expect(
-      parseHeartbeat(await source.heartbeat()),
-      DateTime.parse(_beat),
-    );
+    expect(parseHeartbeat(await source.heartbeat()), DateTime.parse(_beat));
     expect(await source.statusHash(), jsonEncode('h1'));
   });
 

@@ -1,5 +1,5 @@
 /// What the offline coach tells the model, and the check that a reply ends
-/// on one task (`leetcode_coach/local_prompt.py`).
+/// on one task.
 library;
 
 import 'package:leetcode_guard/guard/coach/python_text.dart';

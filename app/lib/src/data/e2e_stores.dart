@@ -1,5 +1,5 @@
 /// The phone's half of leetcode-guard's end-to-end encryption; the PC's half
-/// is `leetcode_guard/_e2e.py`, and the two must agree on every path here.
+/// is `lib/guard/e2e.dart`, and the two must agree on every path here.
 ///
 /// RTDB only ever holds ciphertext under:
 /// * `leetcode-guard/snapshot-e2e/{status,status_hash,heartbeat}`, written

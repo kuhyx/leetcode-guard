@@ -4,18 +4,11 @@
 #
 # The guard and the coach are Dart: scripts/build_dart.sh makes a copy of their
 # programs under ~/.local/lib/leetcode-guard, and the systemd units run that
-# copy.
-#
-# The Python package goes into the SYSTEM python's user site-packages, not a
-# venv: focus_project still imports it from there. Testing in a dev venv and shipping to
-# /usr/bin/python3 is how diet_guard was silently dead for three days, so the
-# imports are verified with that exact interpreter.
+# copy. The tray is the one Python program left; it needs only the system
+# python and its GTK bindings.
 #
 # Idempotent. Safe to re-run after any change. The build is skipped while the
-# sources match, the system-python pip while its stamp matches, and the MCP
-# venv setup (scripts/setup_mcp.sh, same idea) runs beside them
-# (scripts/install_mcp_phase.sh). `--force` redoes all three whatever the
-# stamps say.
+# sources match; `--force` builds anyway.
 # ============================================================================
 
 set -euo pipefail
@@ -25,33 +18,12 @@ readonly REPO_DIR
 readonly SYSTEM_PYTHON="${INSTALL_PYTHON:-/usr/bin/python3}"  # seam for tests only
 readonly UNIT_DIR="${HOME}/.config/systemd/user"
 readonly HMAC_KEY="/etc/workout-locker/hmac.key"
-readonly GATELOCK_SRC="${HOME}/src/utils/gatelock"
-readonly COACH_SRC="${HOME}/src/utils/leetcode_coach"
-readonly RUNTIME_IMPORTS="import leetcode_guard, leetcode_coach, gatelock, crdt_sync, nacl, argon2, sickdays, focus_project, kuhy_credit, requests, genanki"
 # What the units run. The build command is a seam for tests only.
 readonly GUARD_LIVE="${HOME}/.local/lib/leetcode-guard/current"
 readonly GUARD_BUILD="${INSTALL_BUILD:-${REPO_DIR}/scripts/build_dart.sh}"
-# What the last verified install was made from. The install is editable, so
-# code edits never need it; only pyproject.toml or a moved repo does, and
-# redoing it re-cloned the utils monorepo once per git pin on every deploy.
-readonly INSTALL_STAMP="${XDG_STATE_HOME:-${HOME}/.local/state}/leetcode-guard/install.sha256"
 
 log() { printf 'install: %s\n' "$1" >&2; }
 fail() { printf 'install: FAILED -- %s\n' "$1" >&2; exit 1; }
-
-# shellcheck source=scripts/install_mcp_phase.sh
-source "${REPO_DIR}/scripts/install_mcp_phase.sh"
-
-# The user site is shared with every other locker's install: if one of them
-# swapped a dependency since our last install, the listing differs and our
-# pins go back in, as they did when every deploy reinstalled.
-install_key() {
-    {
-        printf '%s\n' "$REPO_DIR"
-        cat "$REPO_DIR/pyproject.toml" 2>/dev/null || true
-        "$SYSTEM_PYTHON" -m pip list --user --format=freeze 2>/dev/null || true
-    } | sha256sum | cut -d' ' -f1
-}
 
 build_guard() {
     local -a force=()
@@ -60,68 +32,6 @@ build_guard() {
     # The same command by hand as in the units.
     mkdir -p "${HOME}/.local/bin"
     ln -sfn "$GUARD_LIVE/bin/leetcode-guard" "${HOME}/.local/bin/leetcode-guard"
-}
-
-install_package() {
-    # Imports must still resolve: the stamp never vouches for a broken site.
-    if [[ "${INSTALL_FORCE:-0}" != 1 && -f "$INSTALL_STAMP" \
-        && "$(cat "$INSTALL_STAMP")" == "$(install_key)" ]] \
-        && "$SYSTEM_PYTHON" -c "$RUNTIME_IMPORTS" >/dev/null 2>&1; then
-        log "pyproject.toml unchanged since the last verified install -- pip skipped"
-        return
-    fi
-    rm -f -- "$INSTALL_STAMP"
-    log "installing into the system python's user site-packages"
-    "$SYSTEM_PYTHON" -m pip install --user --break-system-packages -e "$REPO_DIR" \
-        || fail "pip install"
-}
-
-preserve_editable() {
-    # `pip install -e .` resolves our pinned `<name> @ git+...` dependencies
-    # and installs them NON-editably, silently replacing an editable install
-    # pointing at ~/src/utils/<name>. That breaks live editing across every
-    # consumer (gatelock: all four lockers), and it is invisible until someone
-    # edits the library and wonders why nothing changed. Caught twice by hand
-    # for gatelock; now handled here for both.
-    local module="$1" src="$2"
-    if [[ ! -d "$src" ]]; then
-        return
-    fi
-    drop_shadow_dir "$module"
-    local resolved
-    resolved="$(cd / && "$SYSTEM_PYTHON" -P -c "import $module; print($module.__file__)" 2>/dev/null || true)"
-    if [[ "$resolved" == "$src"* ]]; then
-        log "$module is still editable ($src)"
-        return
-    fi
-    log "restoring the editable $module install at $src"
-    "$SYSTEM_PYTHON" -m pip install --user --break-system-packages -q --no-deps -e "$src" \
-        || fail "could not restore the editable $module"
-    drop_shadow_dir "$module"
-}
-
-drop_shadow_dir() {
-    # pip's uninstall of a non-editable copy can leave an empty <module>/ dir
-    # (only __pycache__) in user site. As a namespace package it shadows the
-    # editable finder: `import gatelock` succeeds but has no members, so
-    # verify_imports passes while every lock and harvest run dies on import
-    # (2026-11-11). Remove it only when it holds no source files.
-    local dir
-    dir="$("$SYSTEM_PYTHON" -m site --user-site)/$1"
-    if [[ -d "$dir" && -z "$(find "$dir" -type f -not -path '*/__pycache__/*' -print -quit)" ]]; then
-        log "removing empty shadow dir $dir"
-        rm -rf "$dir"
-    fi
-}
-
-verify_imports() {
-    # The check that matters: every runtime dependency must resolve for the
-    # interpreter systemd will launch, not for whatever is on $PATH now.
-    log "verifying imports with $SYSTEM_PYTHON"
-    "$SYSTEM_PYTHON" -c "$RUNTIME_IMPORTS; print('imports OK')" \
-        || fail "a runtime dependency is missing from the system python"
-    mkdir -p "$(dirname "$INSTALL_STAMP")"
-    install_key >"$INSTALL_STAMP"
 }
 
 ensure_hmac_key() {
@@ -209,31 +119,13 @@ install_tray() {
     fi
 }
 
-# pip clones the whole kuhyx/utils monorepo (~125 MB) once per pinned git+
-# dependency into TMPDIR, here and in the MCP venv setup. /tmp is a tmpfs other
-# jobs fill: on 2026-11-21 the seventh clone hit "unable to write file" and the
-# deploy failed. So the install runs with a disk-backed TMPDIR, removed on exit.
-use_disk_tmpdir() {
-    local base="${XDG_CACHE_HOME:-${HOME}/.cache}"
-    mkdir -p "$base"
-    INSTALL_TMPDIR="$(mktemp -d "$base/leetcode-guard-install.XXXXXX")"
-    trap cleanup EXIT
-    export TMPDIR="$INSTALL_TMPDIR"
-}
-
 main() {
     if [[ "${1:-}" == "--force" ]]; then
         export INSTALL_FORCE=1
     elif (($#)); then
         fail "unknown argument '$1' (the only one is --force)"
     fi
-    use_disk_tmpdir
-    start_mcp_setup
     build_guard
-    install_package
-    preserve_editable gatelock "$GATELOCK_SRC"
-    preserve_editable leetcode_coach "$COACH_SRC"
-    verify_imports
     # The /leetcode skill, the `leetcode` command and `leetcode-coach`, which
     # the skill texts and the Stop hook in ~/.claude/hooks run; after
     # build_guard, which makes the program.
@@ -243,11 +135,10 @@ main() {
     install_coach_relay
     install_tray
     "${REPO_DIR}/scripts/install_nudge_extension.sh"
-    finish_mcp_setup
     log "done. Try: leetcode-guard --check"
 }
 
-# Sourced by run.sh for the dependency steps alone; executed, it installs all.
+# Sourced by run.sh for the build step alone; executed, it installs all.
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
     main "$@"
 fi

@@ -1,5 +1,4 @@
-/// Turns accepted answers into credits, and seeds the first run
-/// (`_harvest.py`).
+/// Turns accepted answers into credits, and seeds the first run.
 ///
 /// A credit is keyed on LeetCode's submission id, so asking again adds nothing
 /// and there is no cap and no time window. The first run would find weeks of

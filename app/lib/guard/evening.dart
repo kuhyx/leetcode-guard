@@ -1,4 +1,4 @@
-/// `--evening`: this gate as one rung of the evening chain (`_evening.py`).
+/// `--evening`: this gate as one rung of the evening chain.
 ///
 /// Paid means a signed `charge` row from LeetCode for today, the row the
 /// shutdown ladder pays for: a day settled by the escape hatch or an outage

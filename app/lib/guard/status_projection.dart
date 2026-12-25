@@ -1,5 +1,4 @@
-/// What `--status --by` shows: the position now and on a typed date
-/// (`_status_projection.py`).
+/// What `--status --by` shows: the position now and on a typed date.
 ///
 /// Everything reads files only, except [fetchLiveProgress].
 library;

@@ -1,4 +1,4 @@
-/// The LeetCode sign-in, which the guard can do without (`_auth.py`).
+/// The LeetCode sign-in, which the guard can do without.
 ///
 /// Cookies only tell which problems are already solved, so that the list can
 /// leave them out. They never decide whether a solve counts.

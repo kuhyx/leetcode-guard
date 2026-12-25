@@ -10,17 +10,6 @@ import 'package:test/test.dart';
 import 'golden.dart';
 import 'home.dart';
 
-/// Python that takes the lock its own attempt store takes, says so and waits.
-const _hold = '''
-import sys
-from leetcode_guard import _attempt_paths
-from leetcode_guard._attempt_lock import LockTiming, exclusive
-path = _attempt_paths.ATTEMPTS_FILE
-with exclusive(path.with_name(path.name + ".lock"), LockTiming()) as held:
-    print(held, flush=True)
-    sys.stdin.readline()
-''';
-
 Future<void> _noWait(Duration _) async {}
 
 DateTime _at(num seconds) =>
@@ -132,20 +121,13 @@ void main() {
     expect(log.single, startsWith('could not write'));
   });
 
-  test('while Python holds the lock every write is skipped', () async {
+  test('while another holds the lock every write is skipped', () async {
     final files = tempHome();
-    final python = await Process.start(
-      'python3',
-      ['-c', _hold],
-      environment: {'HOME': files.home, 'PYTHONPATH': '..'},
-    );
-    addTearDown(python.kill);
-    final said = await python.stdout.transform(utf8.decoder).first;
-    expect(said.trim(), 'True');
     final store = AttemptStore.of(
       files,
       timing: const LockTiming(sleep: _noWait),
     );
+    final held = FileLock.tryTake('${store.path}.lock')!;
     final log = catchLog();
     expect(
       await store.addBeat('a', 'editorial', now: _noon),
@@ -163,8 +145,7 @@ void main() {
     );
     expect(File(store.path).existsSync(), isFalse);
     expect(log, everyElement(contains('not obtained in time')));
-    python.stdin.writeln();
-    await python.exitCode;
+    held.release();
     expect(
       await store.addBeat('a', 'editorial', now: _noon),
       WriteOutcome.written,

@@ -1,5 +1,4 @@
-/// The lock from its window's opening to its release (`_lock.py`,
-/// `_lock_poll.py`).
+/// The lock from its window's opening to its release.
 ///
 /// Two mistakes matter here: a window that nothing closes, and a day that is
 /// let go for free. So whatever fails on the way out is logged and passed

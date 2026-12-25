@@ -1,4 +1,4 @@
-/// Study mode survives a restart of the lock process (`_study_restart.py`).
+/// Study mode survives a restart of the lock process.
 ///
 /// The memory is one file under `$XDG_RUNTIME_DIR` holding the day. It is
 /// never ledger state: a reboot or logout clears it, and it only chooses

@@ -1,4 +1,4 @@
-/// The ways out other than a solve (`_lock_release.py`).
+/// The ways out other than a solve.
 ///
 /// Each settles today with a charge at full cost, so the balance may go below
 /// zero: a forgiven day is not a free one.

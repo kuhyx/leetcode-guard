@@ -1,4 +1,4 @@
-/// The GraphQL documents the guard sends (`_queries.py`).
+/// The GraphQL documents the guard sends.
 ///
 /// LeetCode does not show its schema, so these were copied from a browser and
 /// tried on the live site. Python's file says what each one was seen to do.

@@ -36,10 +36,8 @@ repos:
         entry: '(?i)#\s*(noqa|type:\s*ignore)'
         language: pygrep
         types: [python]
-      # monkeypatch.undo() also reverts the autouse path isolation
-      # (_paths_fixture): the rest of the test then writes kuhy's real data
-      # (2026-11-23: it overwrote the live pool_cache.json). Use
-      # monkeypatch.context() for a scoped patch instead.
+      # monkeypatch.undo() also reverts the fixtures that keep a test off the
+      # real files. Use monkeypatch.context() for a scoped patch instead.
       - id: no-monkeypatch-undo
         name: Block monkeypatch.undo() in tests
         entry: 'monkeypatch\.undo\(\)'
@@ -50,12 +48,6 @@ repos:
         entry: '(?i)#\s*ruff:\s*noqa'
         language: pygrep
         types: [python]
-      - id: requirements-sync
-        name: requirements.txt covers all package imports
-        entry: python3 scripts/check_requirements_sync.py --package leetcode_guard
-        language: system
-        pass_filenames: false
-        files: ^(leetcode_guard/.*\.py|requirements\.txt)$
       - id: repo-contract
         name: repo contract (CLAUDE.md Commands + test_changed)
         entry: scripts/check_repo_contract.sh
@@ -79,8 +71,8 @@ repos:
       # The CI mirror, one hook per stage of scripts/ci_mirror.sh so no single
       # call outlives the 60 s action cap (the old single `ci-mirror` hook took
       # 100+ s). ci-venv runs first so a requirements.txt change pays for the
-      # rebuild in its own call; ci-pytest and ci-render re-check the hash and
-      # would rebuild themselves if run alone.
+      # rebuild in its own call; ci-pytest re-checks the hash and would rebuild
+      # it if run alone.
       - id: ci-venv
         name: CI mirror - clean venv from requirements.txt
         entry: bash scripts/ci_mirror.sh venv
@@ -100,14 +92,6 @@ repos:
       - id: ci-pytest
         name: CI mirror - pytest -n auto in the clean venv
         entry: bash scripts/ci_mirror.sh pytest
-        language: system
-        pass_filenames: false
-        always_run: true
-        require_serial: true
-        stages: [manual]
-      - id: ci-render
-        name: CI mirror - real-Tk renders under Xvfb (concurrent)
-        entry: bash scripts/ci_mirror.sh render
         language: system
         pass_filenames: false
         always_run: true
@@ -145,66 +129,13 @@ repos:
         always_run: true
         require_serial: true
         stages: [manual]
-      # Pre-push rather than pre-commit: it needs a real X server and a few
-      # seconds. No unit test can replace it -- over a mocked root a released
-      # grab and a held one look identical, which is the exact state the
-      # 2026-08-05 lockout was in.
-      - id: study-grab
-        name: Study mode really releases the X grab (Xvfb)
-        entry: >-
-          xvfb-run -n 110 -a -s "-screen 0 1600x1200x24"
-          bash scripts/ci_mirror.sh python -m scripts.verify_study_grab
-        language: system
-        pass_filenames: false
-        always_run: true
-        require_serial: true
-        stages: [manual]
-      # The SOLVE row's ``?`` (phase 2 rework chat) is a third way into study
-      # mode, on a SOLVE lock: pressed for real, same grab checks.
-      - id: rework-grab
-        name: A SOLVE row's rework button releases the X grab (Xvfb)
-        entry: >-
-          xvfb-run -n 120 -a -s "-screen 0 1600x1200x24"
-          bash scripts/ci_mirror.sh python -m scripts.verify_study_grab --rework
-        language: system
-        pass_filenames: false
-        always_run: true
-        require_serial: true
-        stages: [manual]
-      # A restart (SIGTERM, then a new process) keeps study mode: real lock
-      # processes on a real X server, judged by holds_grab(). A mocked root
-      # cannot tell a released grab from a held one, so no unit test can.
-      - id: restart-study
-        name: A restart keeps study mode, grab released (Xvfb)
-        entry: >-
-          xvfb-run -n 130 -a -s "-screen 0 1600x1200x24"
-          bash scripts/ci_mirror.sh python -m scripts.verify_restart_study
-        language: system
-        pass_filenames: false
-        always_run: true
-        require_serial: true
-        stages: [manual]
-      # The review-first row, end to end: the real lock per scenario, each on
-      # its own Xvfb (row shown, swap on the tutor's rename, planted file,
-      # failed spawn, working launcher, demo). The id is snake_case on purpose:
-      # it is the module name, and the todo done_check greps for it.
-      - id: verify_review_first
-        name: Review-first row on a real lock (Xvfb)
-        entry: >-
-          xvfb-run -n 140 -a -s "-screen 0 1600x1200x24"
-          bash scripts/ci_mirror.sh python -m scripts.verify_review_first
-        language: system
-        pass_filenames: false
-        always_run: true
-        require_serial: true
-        stages: [manual]
-      # Same reason, for stacking: over a mocked root a tooltip buried under a
-      # surface gatelock keeps raising looks shown (live demo, 2026-11-22).
-      - id: tooltip-stack
-        name: Tooltips stay above a raised lock surface (Xvfb)
-        entry: >-
-          xvfb-run -n 150 -a -s "-screen 0 1600x1200x24"
-          bash scripts/ci_mirror.sh python -m scripts.verify_tooltip_stack
+      # The installed lock on a hidden screen of its own: it holds the keyboard
+      # and the mouse, study mode frees them, and a restart keeps them free.
+      # No unit test can say so -- without a real X server a freed grab and a
+      # held one look the same, the state of the 2026-08-05 lockout.
+      - id: dart-lock
+        name: The lock holds and frees the keyboard and the mouse (Xvfb)
+        entry: scripts/verify_dart_lock.sh
         language: system
         pass_filenames: false
         always_run: true
@@ -213,42 +144,20 @@ repos:
 
   - repo: local
     hooks:
-      - id: screens-fit
-        name: Every lock screen fits 1366x768 (no scrolling required)
-        entry: python3 -m scripts.verify_screen_fits
-        language: system
-        files: '^leetcode_guard/.*\.py$'
-        pass_filenames: false
-        require_serial: true
       - id: no-silent-failures
         name: Block silent failures (swallowed exceptions must log why)
         entry: python3 scripts/check_silent_failures.py
         language: system
         types: [python]
-      # The fixtures assert what LeetCode's `status` field means, and on
-      # 2026-08-14 they asserted it wrongly -- a null was documented as "signed
-      # out" when it actually means "never attempted". Every solved-state test
-      # passed against that fixture while the code shipped the same error, so
-      # this asks the live endpoint instead. Skips loudly (exit 0) when the
-      # cookie has expired, because that is a precondition failure and the
-      # cookie dies every two weeks; it fails only if the semantics move.
-      - id: solved-semantics
-        name: LeetCode status still means what the fixtures claim (network)
-        entry: python3 -m scripts.verify_solved_semantics
-        language: system
-        pass_filenames: false
-        always_run: true
-        require_serial: true
-        stages: [manual]
-
-      # The fixtures for recentSubmissionList (every status, public, 20 rows)
-      # repeat what was measured on 2026-11-21. This asks the live endpoint
-      # whether the keys, the string timestamp and the 20-row cap still hold.
-      # No cookie needed; skips loudly (exit 0) when LeetCode cannot be
-      # reached or answers "could not check", fails only if the shape moved.
-      - id: recent-submissions
-        name: recentSubmissionList still has the fixtures' shape (network)
-        entry: python3 -m scripts.verify_recent_submissions
+      # The test fixtures say what LeetCode answers, and on 2026-08-14 they said
+      # it wrongly: a null `status` was "signed out", but it means "never
+      # attempted". Every test passed on that. So this asks LeetCode itself,
+      # about `status` and about recentSubmissionList (keys, string timestamp,
+      # 20 rows). Skips loudly (exit 0) when LeetCode or the cookie, which dies
+      # every two weeks, does not answer; it fails only if the shape moved.
+      - id: leetcode-shapes
+        name: LeetCode still answers what the fixtures claim (network)
+        entry: scripts/leetcode_shapes.sh
         language: system
         pass_filenames: false
         always_run: true

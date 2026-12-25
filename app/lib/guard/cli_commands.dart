@@ -1,5 +1,5 @@
 /// The subcommands that print and exit: probe, status, check, cache, login
-/// and sync (`_cli_commands.py`).
+/// and sync.
 library;
 
 import 'package:leetcode_guard/guard/day_cost.dart';

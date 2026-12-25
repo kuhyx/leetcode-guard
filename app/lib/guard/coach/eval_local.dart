@@ -1,5 +1,4 @@
-/// The scripted acceptance run of the local coach on two-sum
-/// (`leetcode_coach/eval_local.py`).
+/// The scripted acceptance run of the local coach on two-sum.
 ///
 /// Six canned turns of a student, a demand for the code, a buggy paste and a
 /// give-up among them. It passes only if on every reply the no-solution gate

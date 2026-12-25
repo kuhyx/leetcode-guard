@@ -1,5 +1,5 @@
 /// `delayed_checks_seen.json`: what was offered as a delayed check, and when it
-/// was solved (`_delayed_seen.py`).
+/// was solved.
 ///
 /// Display data for the tutor's post-mortem: not signed, and only written by
 /// the harvest's delayed line.

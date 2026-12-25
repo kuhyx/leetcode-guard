@@ -1,4 +1,4 @@
-/// What the lock's window shows, from the last poll (`_lock.py`).
+/// What the lock's window shows, from the last poll.
 library;
 
 import 'package:leetcode_guard/guard/delayed_view.dart';

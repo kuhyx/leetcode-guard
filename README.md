@@ -131,7 +131,6 @@ In that case, it reads the `local` list of solves from this `device` instead.
 It tells you so on the screen.
 It does not treat "cannot check" as "not solved".
 
-`scripts/setup_cookies.py` still does the job, with the same `stdin` and `0600` steps.
 But it writes the file first.
 Then it asks you to check the keys.
 So you should pick `--login`.
@@ -206,7 +205,7 @@ It holds the call for as long as that takes.
 At boot, a catch up run can beat `X` to the start.
 
 **The gate does not take hold until 2026-08-04.**
-The `GATE_START_DATE` line in `_constants.py` sets that date.
+The `GATE_START_DATE` line in `files.dart` sets that date.
 Until then, each timed run skips the `network` call and exits at once.
 `systemd` has no `not before date X` rule for `OnCalendar`.
 So the gate's choice holds the start date.
@@ -229,7 +228,7 @@ It has the same role as the `workout-status` icon of `screen-locker`.
 - The tool makes it new each `60s`.
 - A right click gives `Refresh` and `Quit tray icon`.
 
-The state app took the place of the `tkinter` `window`.
+The state app took the place of an old `window`.
 We built it in `Flutter`.
 The phone runs it, and a Chrome `--app` `window` runs it on the `desktop`.
 The app reads a still view of the state, for show only.
@@ -254,7 +253,7 @@ leetcode-guard-status --state      # it prints the shade of the tray icon: `ok`,
 ```bash
 leetcode-guard              # it shows a demo lock, safe with a local grab and a close button
 leetcode-guard --production # it runs the real lock
-leetcode-guard --production --evening  # it runs a step of the night chain (`_evening.py`)
+leetcode-guard --production --evening  # it runs a step of the night chain (`evening.dart`)
                                    # it gives back 0 when paid, 10 at the night's end, 3 with no `X`
 leetcode-guard --check      # it shows the whole choice for this day, and it writes nothing
 leetcode-guard --status     # it reads your place in the ledger from disk, with no network
@@ -281,7 +280,7 @@ The `harvest` job still runs, and it counts each solve that you make.
 
 The tool sends `errors` to the `app-errors` queue of the board with no noise.
 It also sends each freeze of the lock `window` that lasts more than `1 s`.
-`leetcode_guard/_errors.py` holds that code.
+`app/lib/guard/error_report.dart` holds that code.
 The `kuhyx/utils` repo has the full facts in `DOCS-app-errors.md`.
 
 ## A key puts a seal on the ledger
@@ -296,7 +295,8 @@ The real lock runs that `sync` first, so each PC makes the same choice.
 ## These steps test the code
 
 ```bash
-python3 -m pytest              # it runs 1765 tests and needs 100% branch coverage
+(cd app && dart test test/guard)  # it tests the rules
+python3 -m pytest                # it tests the scripts
 pre-commit run --all-files     # it runs `ruff ALL`, strict `mypy`, all of `pylint`, and `bandit`
 ```
 

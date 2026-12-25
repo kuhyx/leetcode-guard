@@ -1,5 +1,4 @@
-/// Steps 1 and 5 on a cheap model, and the rules every feedback obeys
-/// (`leetcode_coach/relay/graders.py`).
+/// Steps 1 and 5 on a cheap model, and the rules every feedback obeys.
 ///
 /// When no model answers the step passes `unverified`: a grader outage must
 /// never wall the user in. Feedback may not name a toolbox entry too early and

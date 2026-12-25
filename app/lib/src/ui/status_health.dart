@@ -58,7 +58,7 @@ Widget integritySection(BuildContext context, StatusData? s) {
 }
 
 /// The icon of each problem-pool source (`PoolSource` in
-/// `leetcode_guard/_pool_resolve.py`), and whether it is a warning.
+/// `pool_resolve.dart`), and whether it is a warning.
 (IconData, bool) poolSourceIcon(String? source) => switch (source) {
   final String s when s.startsWith('live') => (
     Icons.cloud_done_outlined,

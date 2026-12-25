@@ -1,5 +1,4 @@
-/// Files that other processes read and write too (`_atomic_json.py`,
-/// `_attempt_lock.py`).
+/// Files that other processes read and write too.
 ///
 /// `dart:io` cannot make a file only its owner can read, and its own file
 /// locks do not stop Python's `flock`. So this asks the C library.

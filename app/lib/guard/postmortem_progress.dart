@@ -1,5 +1,4 @@
-/// The tutor's running post-mortem for the app's progress card
-/// (`_postmortem_progress.py`).
+/// The tutor's running post-mortem for the app's progress card.
 ///
 /// Display only: the file is unsigned. It holds no clock of ours, so the
 /// snapshot changes only when the stage does.

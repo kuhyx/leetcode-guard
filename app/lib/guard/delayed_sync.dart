@@ -1,4 +1,4 @@
-/// The harvest's delayed-checks step (`_delayed_sync.py`): the only writer of
+/// The harvest's delayed-checks step: the only writer of
 /// the record of offers and solves. Credits and the lock never read it.
 library;
 

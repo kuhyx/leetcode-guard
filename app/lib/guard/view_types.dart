@@ -1,9 +1,4 @@
-/// What one surface remembers besides its widgets (`_view_types.py`).
-///
-/// The widget records (`RowWiring`, `UnitBar`, `PhaseWidgets`, `SurfaceDecor`,
-/// `GuardView` and the widget lists of `ProblemList`) are Tk and have no twin.
-/// The same goes for the whole of `_view_credit.py`: it only draws a logo on a
-/// Tk canvas, so it is ported with no code.
+/// What one surface remembers besides its widgets.
 library;
 
 import 'package:leetcode_guard/guard/view_rows.dart';

@@ -1,5 +1,4 @@
-/// The one-off repair of a review clear the live rule missed, and its command
-/// (`_review_clear_repair.py`, `_review_clear_cli.py`).
+/// The one-off repair of a review clear the live rule missed, and its command.
 ///
 /// It mints only on signed evidence: the tutor's review minutes of that day,
 /// the day's charge, and due rows written after the day ended with every card

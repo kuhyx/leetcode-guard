@@ -1,5 +1,5 @@
 /// The seven request kinds and their limits
-/// (`leetcode_coach/relay/protocol.py`, DOCS-coach-relay.md 2 and 4).
+/// (DOCS-coach-relay.md 2 and 4).
 ///
 /// [parseRequest] is the only door into the relay: a request is checked here,
 /// field by field, before anything builds a path or reaches a model.

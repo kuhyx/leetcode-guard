@@ -1,5 +1,4 @@
-/// The shape that every card of a post-mortem must have
-/// (`leetcode_coach/card_rules.py`).
+/// The shape that every card of a post-mortem must have.
 ///
 /// Short on purpose: a card that breaks a rule is named, so that the model
 /// shortens it instead of shipping a paragraph. A yes/no or either/or

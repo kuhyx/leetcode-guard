@@ -1,6 +1,5 @@
 /// The credits for getting something done with the tutor, one each and on top
-/// of the minutes (`_theory_finish.py`, `_theory_redone.py`,
-/// `_review_clear.py`).
+/// of the minutes.
 ///
 /// - A module done today, once for ever: its id has no day in it.
 /// - A unit learned again after a post-mortem, once for each revision.

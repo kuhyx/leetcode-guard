@@ -1,5 +1,4 @@
-/// `history/<slug>.json`: the copied submissions of one problem
-/// (`_history_store.py`, which documents the shape and the reader's contract).
+/// `history/<slug>.json`: the copied submissions of one problem.
 ///
 /// For display only: nothing that mints, charges or unlocks may import this
 /// library. Python writes the same files.

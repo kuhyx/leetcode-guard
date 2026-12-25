@@ -1,5 +1,5 @@
 /// The bytes of the status API as Python's `BaseHTTPRequestHandler` reads and
-/// writes them (`_web_server.py`).
+/// writes them.
 ///
 /// Written by hand because `HttpServer` answers HTTP/1.1 with other headers and
 /// refusals, and the Python is HTTP/1.0 with one answer per connection.

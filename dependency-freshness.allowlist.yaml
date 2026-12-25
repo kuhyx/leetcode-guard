@@ -3,17 +3,6 @@
 # they carry no `expires`.
 
 exceptions:
-  - ecosystem: gittag
-    package: kuhy-credit
-    pinned: "0.3.6"
-    latest_known: "0.3.7"
-    reason: >-
-      freedays 0.4.6 (its newest release) pins kuhy-credit 0.3.6 exactly, so
-      pip cannot resolve 0.3.7 next to it (ResolutionImpossible, 2026-12-20).
-      0.3.7 only touches the example app's repo contract and its web lockfile,
-      nothing this repo imports. Clears when freedays is released on 0.3.7.
-    blocked_by: "transitive:freedays@0.4.6"
-
   - ecosystem: pub
     package: test
     pinned: "1.32.0"
@@ -30,11 +19,8 @@ exceptions:
     pinned: "3.14"
     latest_known: "3.15.2"
     reason: >-
-      The guard deploys on Arch's system /usr/bin/python3 (3.14.10, CLAUDE.md
-      "The deployment path is system python"), so CI's test jobs test that
-      minor. On 3.15 pylint --jobs pickles the linter through dill and
-      crashes (pyproject [tool.pylint.main] note), which kept
-      test_pylint_dup_memo red from 2026-11-22. Bump when Arch's python is
+      The tray and the scripts run on Arch's system /usr/bin/python3
+      (3.14.10), so their tests run on that minor. Bump when Arch's python is
       3.15. 2026-11-27.
     blocked_by: "arch:python"
     expires: "2027-02-24"

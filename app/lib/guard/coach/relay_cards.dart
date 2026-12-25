@@ -1,5 +1,4 @@
-/// Step 5's reward: the post-mortem's property cards, from the answer key
-/// (`leetcode_coach/relay/cards.py`).
+/// Step 5's reward: the post-mortem's property cards, from the answer key.
 ///
 /// A card failure only fills `error`; the step stays passed.
 library;

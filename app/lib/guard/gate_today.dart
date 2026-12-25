@@ -1,5 +1,4 @@
-/// Today's verdict, with everything looked up that `decide` is told
-/// (`_gate_today.py`, `_workday_penalty.py`).
+/// Today's verdict, with everything looked up that `decide` is told.
 library;
 
 import 'package:leetcode_guard/guard/day_cost.dart';

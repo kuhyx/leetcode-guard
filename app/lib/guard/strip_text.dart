@@ -1,5 +1,4 @@
-/// What the study strip says while an exercise is open
-/// (`_study_strip_text.py`).
+/// What the study strip says while an exercise is open.
 library;
 
 import 'package:leetcode_guard/guard/glyphs.dart';

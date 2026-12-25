@@ -1,5 +1,4 @@
-/// A LeetCode problem as markdown, and the program that prints it
-/// (`leetcode_coach/fetch_problem.py`).
+/// A LeetCode problem as markdown, and the program that prints it.
 ///
 /// It asks LeetCode's public address without a login, so a premium problem
 /// has no statement here.
@@ -180,7 +179,7 @@ String renderProblem(Json question, String lang) {
 }
 
 const _commandLine = CommandLine(
-  'fetch_problem.py',
+  'leetcode-coach fetch',
   about: 'Fetch a LeetCode problem statement + starter code as markdown.',
   words: ['problem'],
   options: [(name: '--lang', needed: false, choices: null)],

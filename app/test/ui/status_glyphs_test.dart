@@ -9,7 +9,7 @@ import 'package:leetcode_guard/src/ui/status_health.dart';
 import 'package:leetcode_guard/src/ui/status_sections.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// `GateState` values in `leetcode_guard/_gate_state.py` (2026-11-10).
+/// `GateState` values in `gate.dart` (2026-11-10).
 const _gateStates = [
   'not-started',
   'already-charged',

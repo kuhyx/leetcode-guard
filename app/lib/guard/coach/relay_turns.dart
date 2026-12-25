@@ -1,5 +1,5 @@
 /// Session start, chat, hint, reveal and run-code
-/// (`leetcode_coach/relay/turns.py`, DOCS-coach-relay.md 2).
+/// (DOCS-coach-relay.md 2).
 ///
 /// Every user line is logged and shown before the model is asked. Code is
 /// refused while step 2 is neither passed nor forced, checked before the phase

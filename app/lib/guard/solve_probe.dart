@@ -1,4 +1,4 @@
-/// What someone solved lately, or that nobody can say (`_submissions.py`).
+/// What someone solved lately, or that nobody can say.
 ///
 /// LeetCode answers an old session or too many questions with HTTP 200 and
 /// nothing in it. Taking that for "nothing solved" would be a lock that never

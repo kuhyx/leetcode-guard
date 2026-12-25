@@ -1,4 +1,4 @@
-/// Going into study mode and back (`_lock_study.py`, `_study_restart.py`).
+/// Going into study mode and back.
 library;
 
 import 'package:leetcode_guard/guard/day_cost.dart';

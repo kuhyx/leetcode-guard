@@ -1,4 +1,4 @@
-/// The Ollama transport of the coach (`leetcode_coach/local_backend.py`), and
+/// The Ollama transport of the coach, and
 /// the HTTP call and the errors that every model backend shares.
 ///
 /// One answer per call and no streaming: the no-solution gate judges the

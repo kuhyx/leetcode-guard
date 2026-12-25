@@ -1,4 +1,4 @@
-/// The one place that talks to LeetCode (`_leetcode.py`, `_throttle.py`).
+/// The one place that talks to LeetCode.
 ///
 /// Everything else takes a [Post], so its tests need no network.
 library;

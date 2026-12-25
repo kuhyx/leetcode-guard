@@ -1,7 +1,7 @@
 /// Asks LeetCode, from inside its own page, what was solved lately.
 ///
 /// The page is logged in, so the app needs no password and no cookie of its
-/// own. The answer has two values, as `_submissions.py` has on the PC:
+/// own. The answer has two values, as `submission.dart` has on the PC:
 /// LeetCode answers a dead session with HTTP 200 and nulls, and that is
 /// "cannot check", never "not solved".
 library;
@@ -13,7 +13,7 @@ const kSolveChannel = 'LeetGuardSolves';
 
 /// Runs in the page; posts one JSON text to [kSolveChannel] each time.
 ///
-/// `recentAcSubmissionList` is the query the PC uses (`_queries.py`); LeetCode
+/// `recentAcSubmissionList` is the query the PC uses; LeetCode
 /// caps it at 20 rows. Any failure posts `null`.
 const kSolveProbe =
     '''

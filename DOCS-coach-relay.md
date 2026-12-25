@@ -1,5 +1,8 @@
 # Coach relay contract (v1): desktop + phone -> PC coach backend
 
+This doc names the old Python files.
+The file `app/lib/guard/coach/name.dart` now does the job of `_name.py`.
+
 Binding for **P** (Python relay + backend: `leetcode_coach/relay/`, unit, `install.sh`, `session_log` / `_coach_log` /
 `phase` / snapshot changes) and **F** (Flutter: Coach tab UI, `coach.dart`, the RTDB client and the wrapper's `/coach/*`
 proxy in `app/lib/desktop/`). Spec: `DOCS-coach-ui-spec.md`. Modelled on `~/src/tutor/DOCS-contract.md` §4-5; deviations in
@@ -207,30 +210,14 @@ stays `<date>-<slug>.jsonl`, dated at `session_start`, so one file can hold seve
 
 ## 6. Systemd unit (`leetcode-coach-relay.service`, repo root, enabled by `install.sh`)
 
-```ini
-[Unit]
-Description=LeetCode coach relay: app desktop (loopback :8777) + phone (RTDB)
-Documentation=file://%h/src/leetcode-guard/DOCS-coach-relay.md
+You find the unit in `leetcode-coach-relay.service`.
+It starts the Dart program `leetcode-coach relay`.
 
-[Service]
-Type=simple
-# System python + user site-packages; no WorkingDirectory/PYTHONPATH/venv (CLAUDE.md).
-# A user unit's PATH lacks ~/.local/bin: without it `claude` is missing, every turn an "outage".
-Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
-ExecStart=/usr/bin/python3 -m leetcode_coach.relay
-# SIGTERM to the relay only (it drains the running request); spares the claude child (tutor).
-KillMode=mixed
-Restart=always
-RestartSec=5s
-
-[Install]
-# Up from login (from boot under linger), like leetcode-guard-web.service; needs no X.
-WantedBy=default.target
-```
-
-`install.sh` checks `/usr/bin/python3 -c 'import leetcode_coach.relay'`, then `enable` + `restart` (new code on reinstall). The
-live-session pointer (sid, log path, claude session id) is `~/.local/share/leetcode-coach/relay/live.json`; a restart
-rebuilds state from the log.
+You run `install.sh`.
+It builds the Dart program.
+Then it starts the unit again.
+The file `~/.local/share/leetcode-coach/relay/live.json` names the live session.
+After a new start the program reads the log again.
 
 ## 7. Test seams and ownership
 

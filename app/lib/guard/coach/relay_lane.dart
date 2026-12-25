@@ -1,5 +1,5 @@
 /// The one paced serial lane both transports feed
-/// (`leetcode_coach/relay/lane.py`, DOCS-coach-relay.md 1).
+/// (DOCS-coach-relay.md 1).
 ///
 /// FIFO by arrival; one request runs at a time and none overtakes an earlier
 /// one. At most one request *starts* every `pace` seconds, desktop and phone

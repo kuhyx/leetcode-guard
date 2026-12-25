@@ -1,4 +1,4 @@
-/// Everything the guard knows, gathered into one object (`_status_full.py`).
+/// Everything the guard knows, gathered into one object.
 ///
 /// Offline and read-only.
 library;

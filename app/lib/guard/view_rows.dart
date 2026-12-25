@@ -1,5 +1,5 @@
-/// The suggestion rows of the lock as data (`_viewmodel_source.py`) and the
-/// loop that formats a pool into them (`_viewmodel_lines.py`).
+/// The suggestion rows of the lock as data and the
+/// loop that formats a pool into them.
 library;
 
 import 'dart:math';

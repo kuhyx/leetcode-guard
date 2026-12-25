@@ -1,5 +1,4 @@
-/// The harvest's display-only lines, each fenced so it cannot stop a harvest
-/// (`_display_lines.py`).
+/// The harvest's display-only lines, each fenced so it cannot stop a harvest.
 library;
 
 import 'package:http/http.dart' as http;

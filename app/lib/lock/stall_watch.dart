@@ -1,4 +1,4 @@
-/// Says why the window stood still (`_stall_watchdog.py`).
+/// Says why the window stood still.
 ///
 /// Drawing and the rules share one thread, so the line comes right after the
 /// stall and not during it. The state of the PC is still the one of the stall:

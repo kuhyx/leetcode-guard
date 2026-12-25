@@ -1,5 +1,8 @@
 # A cleared review pays 1 credit (2026-11-27)
 
+This doc names the old Python files.
+The file `app/lib/guard/name.dart` now does the job of `_name.py`.
+
 kuhy, 2026-11-24: he cleared every due prefix-sums card while the lock was up and got nothing.
 His six review minutes were half of the 12-minute theory credit, and clearing the queue paid
 nothing by itself. From 2026-11-27 clearing every due card of the current unit pays 1 credit.

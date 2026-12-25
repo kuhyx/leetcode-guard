@@ -1,5 +1,5 @@
 /// The claim a full-screen locker publishes while it holds the screen, and how
-/// the other lockers' claims are read (`_claims.py`).
+/// the other lockers' claims are read.
 ///
 /// The Python lockers read and write the same files. A claim is alive while
 /// its owner holds the `flock` on it, whatever its text says.

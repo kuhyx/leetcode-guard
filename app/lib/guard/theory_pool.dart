@@ -1,4 +1,4 @@
-/// The day's minutes that pay: 12 of them are one credit (`_theory_pool.py`).
+/// The day's minutes that pay: 12 of them are one credit.
 ///
 /// Lesson minutes of the current unit and review minutes of any unit share
 /// one counter. When the unit changes during the day, the review minutes that

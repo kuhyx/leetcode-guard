@@ -1,5 +1,8 @@
 # Guided coaching UI + chat in the status app (shipped spec)
 
+This doc names the old Python files.
+The file `app/lib/guard/coach/name.dart` now does the job of `_name.py`.
+
 Spec agreed 2026-10-23 (kuhy: Q1 b, Q2 yes, Q5 a, rest as recommended; relay
 modelled on ~/src/tutor, see its DOCS-relay.md).
 

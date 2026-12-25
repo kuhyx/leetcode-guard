@@ -1,5 +1,8 @@
 # Scrolling suggestion list and the browser nudge
 
+This doc names the old Python files.
+The file `app/lib/guard/name.dart` now does the job of `_name.py`.
+
 Both shipped 2026-10-03. Each has one rule that keeps it from becoming a bypass.
 
 ## The list scrolls through the whole unsolved pool
@@ -65,12 +68,16 @@ Two independent faults, each enough on its own; neither raised an error.
 Live check without minting a credit: click **Run** on any problem; the page's
 DevTools console logs `[leetcode-guard] verdict poll`. Run ids never ring.
 
-Measured: the extension rings 2-7 ms after the verdict
-(`scripts/verify_nudge_extension.py`, headless Helium against a mock); the lock
-repaints ~4 ms after LeetCode answers (`scripts/verify_nudge_latency.py`), so
-end to end is one LeetCode round trip, ~0.3 s, plus any feed lag.
-`verify_nudge_latency.py --port 8799 --lag 0.5`: note ~5 ms, credit ~630 ms
-(1.3 s under the old ladder).
+LeetCode tells the page that you passed.
+Then `extension/` calls the lock in `2-7 ms`.
+The lock draws the new state in `4 ms`.
+You see the change in about `0.3 s`.
+This script checks it on its own network:
+
+```bash
+unshare -Un --map-current-user --keep-caps sh -c \
+  'ip link set lo up && exec python3 scripts/verify_nudge_extension.py'
+```
 
 The extension also reports the open problem. While a LeetCode problem tab is
 visible, `extension/relay.js` POSTs `{"slug": ..., "tab": ...}` to
@@ -98,9 +105,9 @@ owed (the number `needed` of `/api/theory`, floor 1 while a lock is up).
   `_earned_today` is in `DISPLAY_PRODUCERS` of `test_display_only_imports.py`,
   so nothing that decides, charges or credits may import it. A read that fails
   is `None` and draws no filled dot.
-- **Layout** (`_strip_dots.py`): dots up to 26 px with a gap of half a dot (at
-  least 4 px), wrapped onto rows. Past 100 px of rows the dots shrink one pixel
-  at a time down to 8 px; past that the grid grows taller. The window has no
-  fixed height (`_geometry` places it, the contents size it), so no dot is ever
-  clipped or dropped. `scripts/screenshot_strip.py EARNED OWED OUT.png` photographs it.
+- **Dots** (`app/lib/lock/strip_dots.dart`): a big dot has a width of `26 px`.
+  A lot of dots need more room.
+  Then the lock makes them small, down to `8 px`.
+  After that it gives the window more room.
+  You always see all dots.
 - Nothing owed keeps the `✓`, drawn on the same canvas.

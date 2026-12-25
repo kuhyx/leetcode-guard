@@ -1,5 +1,8 @@
 # Requirements-first LeetCode coach (shipped spec)
 
+This doc names the old Python files.
+The file `app/lib/guard/coach/name.dart` now does the job of `_name.py`.
+
 Spec agreed 2026-10-23 (kuhy typed `override` on round 2, so every ➡️ below is
 the decision). Source note: todo backlog "leetcode: build a tool that coaches me
 to derive solutions myself (requirements-first)".

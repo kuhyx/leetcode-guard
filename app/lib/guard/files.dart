@@ -1,5 +1,5 @@
 /// Where the guard's files are, and those of its neighbours it only reads
-/// (the paths of `_constants.py`; its other values stand where they are used).
+/// (other constants stand where they are used).
 library;
 
 import 'dart:convert';
@@ -76,7 +76,7 @@ class GuardFiles {
   String get workdayPenalty => wakeAlarm('workday_penalty.json');
 }
 
-/// The JSON object in [path] (`_read_json.py`). Null when there is no such
+/// The JSON object in [path]. Null when there is no such
 /// file, and, with a line in the log, when it is no JSON object.
 Json? readJsonObject(String path) {
   final file = File(path);

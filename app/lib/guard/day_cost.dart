@@ -1,4 +1,4 @@
-/// What a day costs, and where a day begins (`_daycost.py`).
+/// What a day costs, and where a day begins.
 ///
 /// Prices are dated and never re-written: the debt prices every uncharged day
 /// since the start, so a flat new price would make debt out of past days. The

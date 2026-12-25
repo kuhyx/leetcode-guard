@@ -1,5 +1,5 @@
-/// The rationed way out of a lock: gatelock's `_escape.py`, with the limits of
-/// the guard's own hatch (`_escape_flow.py`).
+/// The rationed way out of a lock: gatelock's own, with the limits of
+/// the guard's own hatch.
 ///
 /// A few uses per week, month and quarter, then the hatch is gone. Each use in
 /// the last 30 days doubles the wait, costs a written reason, and is signed.

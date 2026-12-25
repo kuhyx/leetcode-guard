@@ -1,5 +1,5 @@
 /// A small HTTP server on the loopback, shared by the heartbeat listener and
-/// the nudge bell (`_loopback_listener.py`).
+/// the nudge bell.
 library;
 
 import 'dart:io';

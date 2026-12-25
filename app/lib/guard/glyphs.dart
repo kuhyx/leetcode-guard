@@ -1,4 +1,4 @@
-/// The signs of the lock: glyphs and numbers, no words (`_glyphs.py`).
+/// The signs of the lock: glyphs and numbers, no words.
 ///
 /// Only signs of the basic plane that show as text: a colour emoji looks out
 /// of place on the lock and is missing from many fonts.

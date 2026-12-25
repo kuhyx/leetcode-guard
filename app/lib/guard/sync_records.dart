@@ -1,5 +1,4 @@
-/// What goes into the sync and what comes back (`_sync_records.py`,
-/// `_sync_merge.py`, `_sync_token.py`).
+/// What goes into the sync and what comes back.
 ///
 /// One record per ledger entry, so a merge can only add rows. A row of another
 /// PC is signed again with this PC's key, because each PC has its own.

@@ -1,5 +1,5 @@
 /// The statement's worked examples and the starter's function name, for
-/// run_code (`leetcode_coach/relay/examples.py`).
+/// run_code.
 ///
 /// LeetCode writes an example as `Input:` / `Output:` lines, with or without
 /// bold, code spans or a fence, so one line scan reads all of them. A value

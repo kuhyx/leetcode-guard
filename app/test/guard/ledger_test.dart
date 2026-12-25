@@ -30,7 +30,7 @@ void main() {
   });
   tearDown(() => dir.deleteSync(recursive: true));
 
-  test('signs and writes what Python does (scripts/dart_parity.py)', () {
+  test('signs and writes what the golden rows say', () {
     final golden = jsonDecode(
       File('test/guard/golden/signed.json').readAsStringSync(),
     ) as Map<String, dynamic>;

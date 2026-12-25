@@ -1,4 +1,4 @@
-/// Why LeetCode cannot be reached (`_netcheck.py`).
+/// Why LeetCode cannot be reached.
 ///
 /// An unplugged cable and a blocked name must not unlock like a real outage,
 /// so there are three failure verdicts and only `remoteOutage` opens the gate.

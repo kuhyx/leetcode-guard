@@ -4,20 +4,17 @@
 #
 # The live guard and coach are the copy that scripts/build_dart.sh makes from
 # the clone at ~/src/leetcode-guard; the /leetcode skill reads coach/ in that
-# clone, and focus_project imports the Python package from it (editable
-# install). So a deploy is:
+# clone. So a deploy is:
 #   1. fast-forward that clone (refuse a diverged tree or a dirty deployed
 #      path: concurrent sessions edit it, so never stash, reset or merge).
 #      The guard's own sources in app/ count as deployed; another session's
 #      uncommitted edits to the rest of app/ (the phone and web app), and
 #      toolbox entries that a coaching session added, are pulled past and
 #      kept; git refuses a pull that would overwrite one;
-#   2. run install.sh from it (guard and coach, package, units, coach relay,
-#      coach links, tray, MCP venv). The copy is built only when its sources
+#   2. run install.sh from it (guard and coach, units, coach relay, coach
+#      links, tray). The copy is built only when its sources
 #      changed.
-#      Its two pip phases run side by side and are skipped while their stamps
-#      match, which keeps a deploy under the 60 s action cap (2026-11-21: 68 s).
-#      `deploy.sh --force` reinstalls both;
+#      `deploy.sh --force` builds it anyway;
 #   3. restart the two long-running units so they load the new code, keep
 #      the snapshot path watch enabled and running, and keep a running lock
 #      out of swap (set-property, never a restart);
@@ -28,14 +25,13 @@
 # timer run; a lock that is up keeps its own copy until it ends. Idempotent: a
 # rerun with nothing to pull reinstalls and rechecks.
 #
-# Test seams: DEPLOY_LIVE_DIR, DEPLOY_PYTHON, DEPLOY_HEALTH_TIMEOUT,
+# Test seams: DEPLOY_LIVE_DIR, DEPLOY_HEALTH_TIMEOUT,
 # DEPLOY_CGROUP_ROOT.
 # ============================================================================
 
 set -euo pipefail
 
 readonly LIVE_DIR="${DEPLOY_LIVE_DIR:-${HOME}/src/leetcode-guard}"
-readonly SYSTEM_PYTHON="${DEPLOY_PYTHON:-/usr/bin/python3}"
 readonly HEALTH_TIMEOUT="${DEPLOY_HEALTH_TIMEOUT:-20}"
 readonly CGROUP_ROOT="${DEPLOY_CGROUP_ROOT:-/sys/fs/cgroup}"
 readonly LOCK_UNIT=leetcode-guard.service
@@ -112,7 +108,7 @@ check_units() {
     log "ok: services active and fresh, timers scheduled, snapshot watch active"
 }
 
-# The unit pins MemorySwapMax=0 (a swapped idle lock stalls its Tk loop for
+# The unit pins MemorySwapMax=0 (a swapped idle lock stalls its window for
 # over a second, 2026-11-22). A lock that is up keeps the cgroup it started
 # with, so set the limit on it live; restarting it would re-lock the screen.
 limit_lock_swap() {
@@ -162,18 +158,6 @@ EOF_LINKS
     log "ok: the coach answers from $(readlink -f "$COACH")"
 }
 
-check_imports() {
-    # focus_project must load the package from the live clone; anything else
-    # means it runs code this deploy did not update.
-    local where live
-    where="$(cd / && "$SYSTEM_PYTHON" -P -c 'import leetcode_guard, leetcode_guard._cli, gatelock; print(leetcode_guard.__file__)')" \
-        || fail "health: imports -- leetcode_guard (or its _cli / gatelock) does not import with $SYSTEM_PYTHON"
-    live="$(cd "$LIVE_DIR" && pwd -P)"
-    [[ "$where" == "$live"/* ]] \
-        || fail "health: imports -- leetcode_guard loads from $where, not $live"
-    log "ok: imports resolve to $live"
-}
-
 main() {
     local started
     started="$(date +%s)"
@@ -187,7 +171,6 @@ main() {
     probe_url relay "$RELAY_URL" '"beat"'
     check_guard
     check_coach
-    check_imports
     log "health OK"
 }
 

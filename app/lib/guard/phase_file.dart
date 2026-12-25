@@ -1,5 +1,4 @@
-/// The signed `theory_phase.json`, which tells the tutor what it may teach
-/// (`_phase_file.py`).
+/// The signed `theory_phase.json`, which tells the tutor what it may teach.
 ///
 /// The tutor teaches nothing without a good file, so one that cannot be signed
 /// is not written and the old one stays. It is also the guard's own memory:

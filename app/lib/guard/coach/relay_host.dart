@@ -1,6 +1,6 @@
-/// What grading and the chat turns need from the session backend
-/// (`leetcode_coach/relay/coach.py`): the members of `Coach` they use, and in
-/// [HostDeps] its `Deps` plus the modules that ride along with them.
+/// What grading and the chat turns need from the session backend: the members
+/// of `Coach` they use, and in [HostDeps] its `Deps` plus the modules that ride
+/// along with them.
 library;
 
 import 'package:leetcode_guard/guard/coach/answer_key.dart';

@@ -1,5 +1,4 @@
-/// Tomorrow's lock today, writing nothing: the clock, the line and the note
-/// (`_tomorrow.py`).
+/// Tomorrow's lock today, writing nothing: the clock, the line and the note.
 library;
 
 import 'package:leetcode_guard/guard/day_cost.dart';

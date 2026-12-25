@@ -1,5 +1,4 @@
-/// The snapshot's `status.lock` block: the PC lock's rows, as data
-/// (`_snapshot_lock.py`).
+/// The snapshot's `status.lock` block: the PC lock's rows, as data.
 ///
 /// Built through the lock's own [lockRows], so the phone cannot drift from it.
 /// Display-only: nothing that decides, charges or credits may import this.

@@ -1,5 +1,4 @@
-/// Checks the rows the user scrolls to against LeetCode, a batch at a time
-/// (`_lock_reveal.py`).
+/// Checks the rows the user scrolls to against LeetCode, a batch at a time.
 ///
 /// Only the top of the pool was confirmed before the window opened: a request
 /// per problem would trip the rate limit. A solve found here leaves the pool

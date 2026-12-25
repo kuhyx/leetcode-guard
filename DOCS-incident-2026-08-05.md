@@ -1,5 +1,8 @@
 # Incident 2026-08-05 — lock offered no way to solve the problem it demanded
 
+This doc names the old Python files.
+The file `app/lib/guard/name.dart` now does the job of `_name.py`.
+
 **Severity: high.** The guard locked the entire PC and left no route to the one
 action that unlocks it. User was fully stuck and had to have the services killed
 from an already-running terminal session. Without that session, the only exits

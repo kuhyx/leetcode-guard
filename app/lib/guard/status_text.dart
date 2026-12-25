@@ -1,5 +1,5 @@
-/// The status snapshot as `--status` text and as flat data for the MCP
-/// (`_status_format.py`). Nothing here reads a file or the clock.
+/// The status snapshot as `--status` text and as flat data for the MCP. Nothing
+/// here reads a file or the clock.
 library;
 
 import 'package:leetcode_guard/guard/difficulty.dart';

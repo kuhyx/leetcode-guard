@@ -1,4 +1,4 @@
-/// One accepted solve, as LeetCode lists it (`_submissions.py`).
+/// One accepted solve, as LeetCode lists it.
 library;
 
 /// An accepted submission.

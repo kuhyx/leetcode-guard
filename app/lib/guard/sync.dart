@@ -1,4 +1,4 @@
-/// The ledger mirrored across devices (`_sync.py`).
+/// The ledger mirrored across devices.
 ///
 /// One record per ledger entry, so a merge only adds rows. The backend holds
 /// ciphertext only, and no failure here keeps the lock shut.

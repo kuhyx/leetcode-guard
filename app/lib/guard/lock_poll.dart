@@ -1,4 +1,4 @@
-/// Runs the solve check again and again (`_poller.py`), and never stops
+/// Runs the solve check again and again, and never stops
 /// looking: a dead loop is a lock that cannot see the solve that releases it.
 library;
 

@@ -1,4 +1,4 @@
-/// The current unit for the read-only views (`_status_unit.py`). "Cannot
+/// The current unit for the read-only views. "Cannot
 /// check" is never zero. Display only: nothing that pays may import it.
 library;
 

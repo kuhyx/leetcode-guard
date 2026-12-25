@@ -1,6 +1,6 @@
-/// Judges kuhy's requirement list, and ambiguous code, on a cheap model
-/// (`leetcode_coach/req_check.py`): haiku, then the free chain, and when
-/// neither answers the gate fails open (`unverified`).
+/// Judges kuhy's requirement list, and ambiguous code, on a cheap model: haiku,
+/// then the free chain, and when neither answers the gate fails open
+/// (`unverified`).
 ///
 /// The checker may only name missing properties of the toolbox vocabulary.
 /// That is enforced here: any other word is dropped, since an entry name is a

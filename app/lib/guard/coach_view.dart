@@ -1,4 +1,4 @@
-/// The coach-derived blocks of the Coach tab (`_coach_view.py`).
+/// The coach-derived blocks of the Coach tab.
 ///
 /// The coach package (`leetcode_coach.progress` and `how_to`) has no Dart
 /// twin, so its functions come in from outside. No rule of it is derived here.

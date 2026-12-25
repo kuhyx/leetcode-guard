@@ -1,4 +1,4 @@
-/// The scrolling list of problems (`_view_problems.py`, `_view_scroll.py`).
+/// The scrolling list of problems.
 library;
 
 import 'dart:math';

@@ -1,5 +1,8 @@
 # Who consumes `solved_today`, and what it buys
 
+This doc names the old Python files.
+The file `app/lib/guard/name.dart` now does the job of `_name.py`.
+
 The cross-repo contract is `leetcode_guard.solved_today` (the ledger read)
 and the loopback endpoint in `leetcode_guard._web_server`. Both publish a
 *fact* -- never a number of hours; the hour values belong to the consumers.

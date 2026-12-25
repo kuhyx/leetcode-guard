@@ -1,5 +1,4 @@
-/// Grades steps 1, 2, 3 and 5, or lets the user continue (force)
-/// (`leetcode_coach/relay/grading.py`).
+/// Grades steps 1, 2, 3 and 5, or lets the user continue (force).
 ///
 /// Every graded try is one `grade` event, which the step machine reads back.
 /// The grade reaches the coach as a note on its next turn and the chat at

@@ -1,12 +1,11 @@
-/// The relay assembled: backend, lane, loopback API, phone link, ticker
-/// (`leetcode_coach/relay/app.py`).
+/// The relay assembled: backend, lane, loopback API, phone link, ticker.
 ///
 /// Every wait is injectable so the end-to-end test runs at test speed: the
 /// 3 s pace, the Accepted ticker, the heartbeat and the rescan. The phone
 /// link connects beside the rest and retries with backoff, so a Firebase
 /// outage at boot never delays the desktop.
 ///
-/// [runRelay] is `leetcode_coach/relay/__main__.py`: run until SIGTERM or
+/// [runRelay] runs until SIGTERM or
 /// SIGINT, let the running request finish, exit 0. The phone path signs in as
 /// crdt_sync app `leetcode_coach_relay`; `$LEETCODE_COACH_RTDB_URL` skips the
 /// sign-in (tests). The process must `exit` with the code it gets.

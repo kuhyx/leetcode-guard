@@ -1,4 +1,4 @@
-/// Holds the exercise on the screen while study mode is on (`_hold.py`).
+/// Holds the exercise on the screen while study mode is on.
 ///
 /// The program `exercise_hold` puts LeetCode or the tutor in fullscreen with
 /// i3's shortcuts off. The pipe to its stdin is the safety line: the hold ends

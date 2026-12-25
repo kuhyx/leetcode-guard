@@ -1,5 +1,4 @@
-/// RTDB streaming: Server-Sent Events, reconnected until told to stop
-/// (`leetcode_coach/relay/sse.py`).
+/// RTDB streaming: Server-Sent Events, reconnected until told to stop.
 ///
 /// Each (re)connect starts with a `put` of the whole node at `/`, so a
 /// consumer that applies `put`/`patch` events is correct again after any drop.

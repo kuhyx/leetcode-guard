@@ -1,5 +1,4 @@
-/// Work derived from a file's bytes and the HMAC key's bytes, remembered
-/// (`_content_memo.py`).
+/// Work derived from a file's bytes and the HMAC key's bytes, remembered.
 ///
 /// Keyed on digests of the bytes, so an edited file or a rotated key is a new
 /// key; file times could miss a same-size rewrite.

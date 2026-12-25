@@ -1,6 +1,6 @@
 # The commands and the method, as the status app's Coach tab shows them
 
-Quoted verbatim from `how_to.py`; `tests/test_how_to.py` fails if they differ.
+Quoted verbatim from `coach_real.dart`; `coach_real_test.dart` fails if they differ.
 SKILL.md section 3 is the full method; this is its one-line-per-step form.
 
 Commands:

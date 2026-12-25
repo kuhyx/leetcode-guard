@@ -1,5 +1,5 @@
 /// Puts the lock's window, its hold on the screen, its turn among the other
-/// lockers, study mode and the rules together (`_lock.py`, `LeetcodeGuard`).
+/// lockers, study mode and the rules together.
 library;
 
 import 'dart:async';

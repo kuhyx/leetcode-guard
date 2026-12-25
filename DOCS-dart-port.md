@@ -2,8 +2,8 @@
 
 Dart runs the lock, the web server, the commands and the coach.
 The `systemd` units start a built copy in `~/.local/lib/leetcode-guard/current`.
-`focus_project` still reads the ledger through the old package.
-So we keep the old package on the PC until `focus_project` moves too.
+We took out the old Python program.
+The tray and the script tests still use Python.
 
 | Part | Job | State |
 | --- | --- | --- |
@@ -14,12 +14,12 @@ So we keep the old package on the PC until `focus_project` moves too.
 | 4 | Command line, harvest, `MCP` server | Dart runs it |
 | 5 | Lock window | Dart runs it |
 | 6 | Coach | Dart runs it |
-| 7 | Delete the Python | not yet |
+| 7 | Delete the Python | done |
 
 You find the code in `app/lib/guard/`.
 You find the tests in `app/test/guard/`.
 This code does not use Flutter.
-Dart writes the same files as Python.
+Dart writes the same files as Python did.
 Dart reads the free days and the sick days.
 Dart does not write them.
 
@@ -43,23 +43,10 @@ scripts/verify_dart_lock.sh
 cd app; dart test test/guard
 ```
 
-## You check that Dart does what Python does
+## You ask the real LeetCode
 
-This command saves what Python says:
-
-```bash
-PYTHONPATH=. python3 scripts/dart_parity.py
-```
-
-You run it when you change a rule in Python.
-You then change the Dart code too.
-You skip this for the night lock when LeetCode is down.
-Python ends the day at once.
-Dart ends the day when the lock ends.
-This command checks the real files on your PC:
+This script asks LeetCode and checks the shape of what it sends:
 
 ```bash
-PYTHONPATH=. python3 scripts/dart_parity.py --live
+scripts/leetcode_shapes.sh
 ```
-
-It only reads your files.

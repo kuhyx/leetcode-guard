@@ -1,5 +1,4 @@
-/// A /leetcode coaching loop without Claude
-/// (`leetcode_coach/local_session.py`).
+/// A /leetcode coaching loop without Claude.
 ///
 /// Entered by `leetcode --local` (Ollama only), or by the REPL mid-session when
 /// Claude reports a usage limit (`free`: OmniRoute first, Ollama only when the
@@ -62,7 +61,7 @@ String openingMessage(List<String> stuck) {
 bool isQuit(String block) =>
     const {'quit', 'exit'}.contains(pythonStrip(block).toLowerCase());
 
-/// The fetcher (`fetch_problem.py`) with its output taken as a text.
+/// The fetcher with its output taken as a text.
 Future<Finished> runFetcher(
   String problem, {
   FetchProblem fetch = fetchProblem,
@@ -227,7 +226,7 @@ class LocalSession {
       if (ok) return;
       out.writeln('\n...');
       next = await coach.respond(
-        'make_cards.py rejected the cards:\n$said\n'
+        'leetcode-coach cards rejected the cards:\n$said\n'
         'Fix the named card and emit the whole ```cards block again.',
       );
     }

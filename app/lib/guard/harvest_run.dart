@@ -1,5 +1,4 @@
-/// Credits solves made while no lock window is up: the one-minute harvest
-/// (`_harvest_run.py`).
+/// Credits solves made while no lock window is up: the one-minute harvest.
 ///
 /// It never holds the instance lock, never writes while a lock is up, never
 /// seeds, and settles only in a run that minted a credit.

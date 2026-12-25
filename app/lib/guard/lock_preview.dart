@@ -1,5 +1,5 @@
 /// `--tomorrow`: opens tomorrow's lock window today, writing nothing
-/// (`_tomorrow.py`, `cmd_tomorrow`).
+/// (`--tomorrow`).
 ///
 /// The demo cannot say what the gate will want tomorrow: it deletes its ledger
 /// every run. This is the same window over the real ledger with the clock one

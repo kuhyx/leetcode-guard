@@ -1,5 +1,8 @@
 # Debt — missed days raise the daily quota by one until repaid
 
+This doc names the old Python files.
+The file `app/lib/guard/name.dart` now does the job of `_name.py`.
+
 Design record for the rule added on 2026-09-11. Decided in a planning session
 after an eight-day vacation (2026-09-03 → 09-10) that, under the old policy,
 cost nothing.

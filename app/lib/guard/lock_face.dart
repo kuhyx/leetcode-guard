@@ -1,5 +1,4 @@
-/// What the lock shows, and what study mode asks of it (`_lock.py`,
-/// `_lock_poll.py`).
+/// What the lock shows, and what study mode asks of it.
 library;
 
 import 'dart:async';

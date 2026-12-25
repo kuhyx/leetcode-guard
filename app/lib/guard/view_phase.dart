@@ -1,4 +1,4 @@
-/// The theory-first screens as data (`_viewmodel_phase.py`): which screen, its
+/// The theory-first screens as data: which screen, its
 /// card or bar, how tall. Reads nothing and decides nothing.
 library;
 

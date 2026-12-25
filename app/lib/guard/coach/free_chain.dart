@@ -1,4 +1,4 @@
-/// The coach's models once Claude is out (`leetcode_coach/free_chain.py`):
+/// The coach's models once Claude is out:
 /// OmniRoute, then Ollama.
 ///
 /// A model that is down, answers nothing or cannot hold the prompt hands over

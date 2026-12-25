@@ -1,5 +1,4 @@
-/// The LeetCode profile of the Profile tab: its query and its reading
-/// (`_profile.py`, `_profile_query.py`).
+/// The LeetCode profile of the Profile tab: its query and its reading.
 ///
 /// For display only: nothing that decides, charges or credits may read it. A
 /// figure that cannot be read is null, never zero.

@@ -18,7 +18,7 @@ import tempfile
 import time
 from typing import Any
 
-from leetcode_guard.tests._hold_desk import HOLD, URL, Desk
+from hold_desk import HOLD, URL, Desk
 
 WIKI = "https://en.wikipedia.org/wiki/Binary_search"
 LIST = "https://en.wikipedia.org/wiki/Linked_list"

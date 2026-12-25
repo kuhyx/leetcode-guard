@@ -1,5 +1,4 @@
-/// A minimal RTDB REST client: GET/PUT/PATCH/DELETE and SSE streams
-/// (`leetcode_coach/relay/rtdb.py`).
+/// A minimal RTDB REST client: GET/PUT/PATCH/DELETE and SSE streams.
 ///
 /// Every call authenticates with `?auth=<idToken>` (RTDB REST has no header
 /// form), so errors name the method, the path and the status only: never a URL

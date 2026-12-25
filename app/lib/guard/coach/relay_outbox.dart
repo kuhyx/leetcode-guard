@@ -1,5 +1,4 @@
-/// The phone mirror's writes, in order, in their own loop
-/// (`leetcode_coach/relay/outbox.py`).
+/// The phone mirror's writes, in order, in their own loop.
 ///
 /// A hanging Firebase must never stall the desktop: the lane only *enqueues*
 /// (chat lines, `state`, the heartbeat, a result) and this outbox writes them,

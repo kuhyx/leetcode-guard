@@ -1,4 +1,4 @@
-/// The one-minute harvester's `history:` line (`_history_sync.py`).
+/// The one-minute harvester's `history:` line.
 ///
 /// Each run copies one problem: at most one page of its list plus
 /// [codeBudget] reads of one submission, so that LeetCode's rate limit, which

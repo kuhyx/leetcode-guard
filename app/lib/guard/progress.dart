@@ -1,5 +1,4 @@
-/// Solved and total counts per difficulty, as the profile says
-/// (`_progress.py`).
+/// Solved and total counts per difficulty, as the profile says.
 ///
 /// For display only: nothing that charges or credits may read the cache, or
 /// editing it would be a bypass. "Could not check" is null, never zeros.

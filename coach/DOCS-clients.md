@@ -2,11 +2,11 @@
 
 Moved out of `SKILL.md` (250-line cap); none of it is coaching instruction.
 
-The right client is `leetcode <url>` (this package's `leetcode` launcher,
+The right client is `leetcode <url>` (this repo's `leetcode` launcher,
 symlinked from `~/.local/bin`): a print-mode loop on opus
 (`LEETCODE_MODEL=sonnet` or `fable` to switch) that also runs
 the req-before-code gate and the session log (`leetcode report`). The Stop
-hook (`stop_gate.py`) sends back a reply with a pasteable line or an early
+hook (`stop_gate.dart`) sends back a reply with a pasteable line or an early
 toolbox name, but the TUI has already streamed it (2026-09-21: the blocked
 `for` loop was visible above the rewrite); print mode waits. TUI: best-effort.
 
@@ -15,14 +15,14 @@ toolbox name, but the TUI has already streamed it (2026-09-21: the blocked
 Claude can say that you hit your `limit`.
 Then the `REPL`, the `relay` coach and the `graders` each switch the model.
 They keep the chat so far and move to the free chain.
-`free_chain.py` holds the code for that chain.
+`free_chain.dart` holds the code for that chain.
 The user kuhy set it up on `2026-11-27`.
-The chain tries `OmniRoute` `free-best` at `127.0.0.1:20128` first, through `omniroute_backend.py`.
+The chain tries `OmniRoute` `free-best` at `127.0.0.1:20128` first, through `omniroute_backend.dart`.
 It reads the key from `~/.config/omniroute/api_key`.
 Next it tries `Ollama`, when the first `server` is down or sends back nothing.
 It does the same when the prompt does not fit.
 One `timeout` spans the whole chain.
-That chain has no hooks, so `local_coach.py` runs the same checks on each draft.
+That chain has no hooks, so `local_coach.dart` runs the same checks on each draft.
 After three drafts that leak, the coach holds back the last draft.
 The `system prompt` holds all of `SKILL.md` above `## Model and client`, but not part 1.
 It also holds `CLAUDE-post-mortem.md`.
@@ -30,7 +30,7 @@ It also holds `CLAUDE-post-mortem.md`.
 
 ## The req-before-code gate (DOCS-coach-spec.md decisions 4-8)
 
-Both REPL paths run `phase.PhaseGate` on every block kuhy sends:
+Both REPL paths run `PhaseGate` (`phase.dart`) on every block kuhy sends:
 
 - `req: ...` is the requirement list. `req_check` judges it on
   `claude -p --model haiku` (no tools, hooks or session file), then on the
@@ -43,13 +43,13 @@ Both REPL paths run `phase.PhaseGate` on every block kuhy sends:
   was unverifiable, or came back incomplete three times (then the `code`
   event carries `req_incomplete: true`).
 - Until the first `code` event, a reply naming a toolbox entry or alias is
-  bounced (`leak.py`: the Stop hook on the Claude path, `local_coach` on the
+  bounced (`stop_gate.dart`: the Stop hook on the Claude path, `local_coach` on the
   local one), except names kuhy already typed (not the statement: its tags
   and hints name the answer).
 - Each reply's `<!-- rung:Hn -->` marker is logged and stripped.
 
 Every step lands in `~/.local/share/leetcode-coach/sessions/<date>-<slug>.jsonl`
-(`session_log.py`; `leetcode_guard._coach_log` reads the same contract). The
+(`session_log.dart`; `coach_log.dart` of the guard reads the same contract). The
 REPL exports the file as `LEETCODE_COACH_LOG`, which is how the Stop hook and
 the card builder (`postmortem`) find it. `leetcode report` prints, per file,
 req-before-code, highest rung, reveal and every req_check verdict.

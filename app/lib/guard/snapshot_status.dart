@@ -1,4 +1,4 @@
-/// The snapshot's `status` block (`_snapshot_status.py`).
+/// The snapshot's `status` block.
 ///
 /// A sentence that explains a rule is written here, where the rule is, and
 /// sent as text, so that the app never works a rule out by itself.

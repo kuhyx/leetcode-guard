@@ -1,5 +1,4 @@
-/// `attempts.json`: heartbeats, submissions and theory snapshots per day
-/// (`_attempt_store.py`, `_attempt_io.py`, `_attempt_paths.py`).
+/// `attempts.json`: heartbeats, submissions and theory snapshots per day.
 ///
 /// Every write reads, changes and writes under the lock Python takes too, so
 /// neither loses the other's update. No I/O trouble reaches the caller. For

@@ -1,5 +1,4 @@
-/// The lock's smaller marks: acknowledged solves and warning notes
-/// (`_viewmodel_marks.py`).
+/// The lock's smaller marks: acknowledged solves and warning notes.
 library;
 
 import 'package:leetcode_guard/guard/gate.dart';

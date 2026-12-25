@@ -1,5 +1,5 @@
-/// The suggestion list and an honest account of where it came from
-/// (`_pool_resolve.py`): the one place that decides what the lock offers.
+/// The suggestion list and an honest account of where it came from: the one
+/// place that decides what the lock offers.
 library;
 
 import 'dart:math';

@@ -1,5 +1,5 @@
 /// The coaching REPL of /leetcode, which only ever shows the reply that the
-/// gate let through (`leetcode_coach/leetcode_repl.py`).
+/// gate let through.
 ///
 /// In the interactive TUI a Stop hook runs after the reply has streamed, so a
 /// refused reply is already on screen before its rewrite. `claude -p` returns

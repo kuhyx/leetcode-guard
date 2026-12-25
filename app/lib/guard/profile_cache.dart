@@ -1,5 +1,4 @@
-/// The profile mirror, and when LeetCode is asked again
-/// (`_profile_cache.py`).
+/// The profile mirror, and when LeetCode is asked again.
 ///
 /// It is fetched at most every [profileTtlSeconds], or at once when the credit
 /// count moved: LeetCode answers a rate limit like an expired session, so a

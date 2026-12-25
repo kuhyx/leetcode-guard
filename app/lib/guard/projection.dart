@@ -1,5 +1,4 @@
-/// How many problems will be solved by a date, if the gate stays fed
-/// (`_projection.py`).
+/// How many problems will be solved by a date, if the gate stays fed.
 ///
 /// The sum is every gated day's base price, plus the whole debt, minus what is
 /// banked. The surcharge is not added: it is the debt being repaid, and adding

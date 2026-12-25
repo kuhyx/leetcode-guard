@@ -1,5 +1,5 @@
 /// What the session files say about one problem, and the event that is
-/// written without a session (`leetcode_coach/progress.py`).
+/// written without a session.
 ///
 /// The due re-tests and the cluster counts are in `coach_real.dart`; this is
 /// the rest, which the commands of the coach need.

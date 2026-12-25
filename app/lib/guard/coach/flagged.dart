@@ -1,5 +1,4 @@
-/// The guard's report of flagged solves, the evidence a review starts from
-/// (`leetcode_coach/flagged.py`).
+/// The guard's report of flagged solves, the evidence a review starts from.
 ///
 /// "Could not check" is not "nothing flagged": a report that cannot be made or
 /// read throws [CouldNotCheck]; only an empty list means nothing to review.

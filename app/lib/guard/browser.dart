@@ -1,5 +1,5 @@
-/// Opens a problem in the real browser, and the tutor on a route
-/// (`_browser.py`). It only starts programs and knows nothing about locks.
+/// Opens a problem in the real browser, and the tutor on a route. It only
+/// starts programs and knows nothing about locks.
 ///
 /// Each runs under `systemd-run --user --scope` when that exists: a browser
 /// in the lock's own cgroup would die with the lock.

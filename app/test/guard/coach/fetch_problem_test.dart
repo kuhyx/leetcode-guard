@@ -88,7 +88,7 @@ void main() {
       if ('${row['out']}'.startsWith('usage: ')) {
         expect(
           '$out',
-          startsWith('usage: fetch_problem.py [-h] [--lang LANG]'),
+          startsWith('usage: leetcode-coach fetch [-h] [--lang LANG]'),
         );
         expect('$out', contains('Fetch a LeetCode problem statement'));
       } else {

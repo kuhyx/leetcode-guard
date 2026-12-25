@@ -1,5 +1,4 @@
-/// Keeps LeetCode cookies, but only once LeetCode has accepted them
-/// (`_login.py`).
+/// Keeps LeetCode cookies, but only once LeetCode has accepted them.
 ///
 /// A dead session answers with nulls instead of an error, so nothing is saved
 /// unless a live question comes back with a status. The values are read from

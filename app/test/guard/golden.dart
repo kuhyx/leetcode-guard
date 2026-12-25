@@ -5,13 +5,13 @@ import 'package:leetcode_guard/guard/ledger.dart';
 import 'package:leetcode_guard/guard/signed_json.dart';
 import 'package:test/test.dart';
 
-/// The key `scripts/dart_parity.py` signs with.
+/// The key the golden rows are signed with.
 final goldenKey = HmacKey(utf8.encode('secret'));
 
 /// The moment its entries are written.
 final goldenNow = DateTime.utc(2026, 12, 24, 11, 30, 1, 0, 250);
 
-/// What Python answered (`scripts/dart_parity.py`): one file, or a folder of
+/// What Python answered: one file, or a folder of
 /// numbered ones.
 List<dynamic> golden(String name) {
   final path = 'test/guard/golden/$name';

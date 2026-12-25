@@ -1,4 +1,4 @@
-/// Where the dots of the study strip go (`_strip_dots.py`): filled for credits
+/// Where the dots of the study strip go: filled for credits
 /// earned, hollow for credits owed. A dot is never cut and never left out.
 library;
 

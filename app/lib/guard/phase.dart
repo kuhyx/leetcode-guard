@@ -1,5 +1,4 @@
-/// Theory first: which unit is current, and what of it is left (`_phase.py`,
-/// `_phase_inputs.py`).
+/// Theory first: which unit is current, and what of it is left.
 ///
 /// The units go in teaching order. The current one is the first that is not
 /// finished: its theory is not done, or one of its free Easy problems is not

@@ -1,4 +1,4 @@
-/// The command line and the one-shot dispatch (`_cli_args.py`, with the two
+/// The command line and the one-shot dispatch (with the two
 /// flag rules of `_cli.main`).
 ///
 /// The parser copies what argparse does for this command line: long options

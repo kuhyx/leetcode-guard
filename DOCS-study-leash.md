@@ -5,7 +5,7 @@ He pressed `Open` and then closed the LeetCode page.
 The PC stayed free, and he just saw a small strip.
 The lock did not make him solve a thing.
 
-The cause was in `_study.py`: that mode had no end of its own.
+The cause was in `lock_study.dart`: that mode had no end of its own.
 On `2026-12-24` it ran from 11:00, and he had no LeetCode page up.
 
 ## The lock now ends this on its own
@@ -40,7 +40,7 @@ If it did, you could press it all day and skip the work.
 
 | Case | Why |
 |---|---|
-| No python-xlib, an X error, or no window manager | "cannot check" is not "away"; the first two are logged once |
+| No X library, an X error, or no window manager | "cannot check" is not "away"; the first two are logged once |
 | Another lock (diet, workout) is on the screen | counting stops until it is gone |
 | Claude, on the held exercise screen only (`DOCS-unclosable-screen.md`) | the page is next to it, and asking for help is fine |
 | A frozen or sleeping PC | one tick counts 2 s at most |
@@ -50,7 +50,7 @@ If it did, you could press it all day and skip the work.
 
 It sees the front window, but it does not see your work.
 You can leave the LeetCode page up and do no work.
-The code in `_study_leash.py` does not change your score or your days.
+The code in `study_leash.dart` does not change your score or your days.
 
 When the lock comes back, it drops the mark from `DOCS-restart-study.md`.
 If it kept the mark, `systemctl restart` would free the PC.
@@ -60,9 +60,9 @@ If you run `systemctl restart` in the free mode, you get your full time back.
 
 | File | What it does |
 |---|---|
-| `_focus_sight.py` | reads the front window once a second, in its own thread |
+| `focus_sight.dart` | reads the front window once a second, in its own thread |
 | the same thread | a slow X server cannot freeze the lock |
-| `_study_leash.py` | counts, then calls `back_to_lock` |
-| `leetcode_guard/tests/test_study_leash.py` | the rules above, with a fake X |
-| `scripts/verify_study_leash.py` | asks a real i3 on a hidden screen |
+| `study_leash.dart` | counts, then goes back to the lock |
+| `study_leash_test.dart` | the rules above, with a fake X |
+| `focus_sight_test.dart` | reads the front window |
 | its three cases | exercise in front, another window in front, all closed |

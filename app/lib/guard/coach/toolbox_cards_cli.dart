@@ -1,5 +1,4 @@
-/// The command line of the toolbox cards
-/// (`leetcode_coach/toolbox_cards.py`).
+/// The command line of the toolbox cards.
 ///
 /// `cards <name>...` prints the JSON that the card builder reads; `add` is how
 /// the coach writes a new entry. The printed lines are its interface.

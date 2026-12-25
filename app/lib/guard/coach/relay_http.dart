@@ -1,5 +1,5 @@
 /// The desktop's loopback API on 127.0.0.1:8777
-/// (`leetcode_coach/relay/http_api.py`, DOCS-coach-relay.md 1 and 4).
+/// (DOCS-coach-relay.md 1 and 4).
 ///
 /// It binds the loopback address, refuses a `Host` other than its own (DNS
 /// rebinding), takes POST bodies only as `application/json` and grants no

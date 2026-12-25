@@ -15,7 +15,7 @@ import 'package:leetcode_guard/src/search_sites.dart';
 
 export 'package:leetcode_guard/src/search_sites.dart';
 
-/// `WM_CLASS` of the extra tab. `_focus_sight.py` knows the same name.
+/// `WM_CLASS` of the extra tab. `focus_sight.dart` knows the same name.
 const kSearchClass = 'leetcode-search';
 
 const _kStart = 'https://duckduckgo.com/';

@@ -1,5 +1,5 @@
 /// The session backend every request runs against
-/// (`leetcode_coach/relay/coach.py`, DOCS-coach-relay.md 2-3).
+/// (DOCS-coach-relay.md 2-3).
 ///
 /// One live session at a time. [Coach.handle] runs one validated request (the
 /// lane already serialises; the coach's own lock also fences the Accepted

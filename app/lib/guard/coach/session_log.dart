@@ -1,6 +1,5 @@
 /// The coach's log of one problem on one day: a file
-/// `<YYYY-MM-DD>-<slug>.jsonl` with one event a line
-/// (`leetcode_coach/session_log.py`).
+/// `<YYYY-MM-DD>-<slug>.jsonl` with one event a line.
 ///
 /// `coach_log.dart` and the phone read the same files, so a new kind of fact
 /// is a field on an event there already is, and a new event name comes in

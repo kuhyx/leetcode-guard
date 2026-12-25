@@ -1,5 +1,4 @@
-/// The shape of `attempts.json`: one record per local day and problem
-/// (`_attempt_model.py`).
+/// The shape of `attempts.json`: one record per local day and problem.
 ///
 /// Anyone can edit the file, so it is for display only: nothing that decides
 /// may import this library.
