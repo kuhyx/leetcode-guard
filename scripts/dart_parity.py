@@ -372,7 +372,7 @@ def main() -> int:
 
 def study() -> int:
     """Do the same for the study rules, which have scripts of their own."""
-    names = ["dart_parity_study.py", "dart_parity_theory.py"]
+    names = [f"dart_parity_{part}.py" for part in ("study", "theory", "client")]
     if "--live" in sys.argv[1:]:
         names = ["dart_parity_live.py"]
     codes = []
