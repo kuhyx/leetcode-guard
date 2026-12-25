@@ -104,13 +104,15 @@ const currentBase = 2;
 const _original = Pricing([1, 1, 1, 1, 1, 2, 2], penaltyCost: 2);
 const _interim = Pricing([2, 1, 1, 1, 2, 2, 2], penaltyCost: 2);
 final _interimFrom = Day(2026, 9, 21);
-final _currentFrom = Day(2026, 10, 7);
+
+/// The first day the tiered price applies.
+final repriceDate = Day(2026, 10, 7);
 
 /// The prices of [day]'s era; [base] stands in for the live Tue-Thu price
 /// (a what-if), which changes nothing that is owed for the past.
 Pricing pricingFor(Day day, {int base = currentBase}) {
   if (day < _interimFrom) return _original;
-  return day < _currentFrom ? _interim : Pricing.tiered(base);
+  return day < repriceDate ? _interim : Pricing.tiered(base);
 }
 
 /// How many credits [day] takes.
