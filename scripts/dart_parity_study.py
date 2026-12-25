@@ -26,6 +26,7 @@ from leetcode_guard import (
     _constants,
     _curriculum,
     _phase_file,
+    _push_trigger,
     _tutor_signed,
 )
 from leetcode_guard._ledger import LedgerEntry, sign, to_json
@@ -34,6 +35,10 @@ from leetcode_guard._phase_inputs import gather_phase
 
 if TYPE_CHECKING:
     from leetcode_guard._phase import PhaseState
+
+# A case makes its own ledger the production one, and each save of that one asks
+# systemd for a push of the REAL snapshot: 19 500 of them on 25 Dec 2026.
+mock.patch.object(_push_trigger, "_spawn").start()
 
 GOLDEN = Path(__file__).resolve().parents[1] / "app/test/guard/golden"
 TODAY = date(2026, 12, 24)
