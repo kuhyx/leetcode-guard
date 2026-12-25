@@ -83,3 +83,6 @@ androidComponents {
         )
     }
 }
+
+// The Dart code compiles beside Kotlin, dex and packaging: see flutter_worker.gradle.
+apply(from = rootProject.file("flutter_worker.gradle"))
