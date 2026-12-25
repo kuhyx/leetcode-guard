@@ -24,3 +24,14 @@ exceptions:
       3.15. 2026-11-27.
     blocked_by: "arch:python"
     expires: "2027-02-24"
+
+  - ecosystem: gittag
+    package: design_system
+    pinned: "0.7.5"
+    latest_known: "0.7.5"
+    reason: >-
+      app/pubspec.yaml overrides design_system to 0.7.5, the one component set:
+      kuhy_credit 0.4.1 names design_system 0.7.1 exactly, and no kuhy-credit
+      tag names 0.7.5 yet (0.4.3, the newest, names 0.7.4). The override goes
+      when kuhy_credit is released on 0.7.5. 2026-12-25.
+    blocked_by: "transitive:kuhy_credit@0.4.1"
