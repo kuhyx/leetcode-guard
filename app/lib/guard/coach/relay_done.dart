@@ -10,7 +10,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:leetcode_guard/guard/coach/relay_protocol.dart';
+import 'package:leetcode_guard/guard/coach/python_text.dart';
 import 'package:leetcode_guard/guard/coach_files.dart';
 import 'package:leetcode_guard/guard/ledger.dart' show guardLog;
 import 'package:leetcode_guard/guard/safe_file.dart';

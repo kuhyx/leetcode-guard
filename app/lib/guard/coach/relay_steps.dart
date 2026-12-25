@@ -9,7 +9,6 @@ library;
 import 'package:leetcode_guard/guard/coach/phase.dart';
 import 'package:leetcode_guard/guard/coach/python_text.dart';
 import 'package:leetcode_guard/guard/files.dart';
-import 'package:leetcode_guard/guard/signed_json.dart';
 
 /// The steps by number.
 const stepNames = {
@@ -25,24 +24,6 @@ const forceAfter = 3;
 
 /// The step only an Accepted passes.
 const implementStep = 4;
-
-/// [value] as Python's `str()` writes a JSON scalar.
-String pythonStr(Object? value) => switch (value) {
-  null => 'None',
-  true => 'True',
-  false => 'False',
-  final String text => text,
-  final double number => pythonFloat(number),
-  final List<Object?> list => '[${list.map(_repr).join(', ')}]',
-  final Map<Object?, Object?> map => '{${map.entries.map(_pair).join(', ')}}',
-  _ => '$value',
-};
-
-String _pair(MapEntry<Object?, Object?> e) =>
-    '${_repr(e.key)}: ${_repr(e.value)}';
-
-String _repr(Object? value) =>
-    value is String ? pythonRepr(value) : pythonStr(value);
 
 /// One step as the state shows it.
 class Step {

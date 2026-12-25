@@ -8,6 +8,7 @@ library;
 
 import 'package:leetcode_guard/guard/coach/html_entities.dart';
 import 'package:leetcode_guard/guard/coach/python_text.dart';
+import 'package:leetcode_guard/guard/sync_records.dart' show pythonStrip;
 
 const _gap = r'[\t\n\r\f ]';
 const _value =
@@ -203,5 +204,5 @@ final _manyBlank = RegExp('\n{3,}');
 /// [html] as markdown-like text; `<pre>` keeps its line breaks and spaces.
 String htmlToText(String html) {
   final parser = _Parser(html)..read();
-  return trimBoth('${parser.markdown.out}'.replaceAll(_manyBlank, '\n\n'));
+  return pythonStrip('${parser.markdown.out}'.replaceAll(_manyBlank, '\n\n'));
 }

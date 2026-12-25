@@ -7,8 +7,8 @@ library;
 
 import 'dart:convert';
 
+import 'package:leetcode_guard/guard/coach/python_text.dart';
 import 'package:leetcode_guard/guard/coach_files.dart' show isBlank;
-import 'package:leetcode_guard/guard/signed_json.dart' show pythonFloat;
 
 /// The request kinds that are ever run.
 const requestKinds = [
@@ -103,18 +103,6 @@ class Request {
   /// `desktop` (loopback API) or `phone` (RTDB).
   final String transport;
 }
-
-/// [value] as `json.dumps(value, ensure_ascii=False)`: the done-map's lines,
-/// the size limit of a request.
-String unicodeJson(Object? value) => switch (value) {
-  final Map<String, Object?> map => '{${map.entries.map(_member).join(', ')}}',
-  final List<Object?> list => '[${list.map(unicodeJson).join(', ')}]',
-  final double number => pythonFloat(number),
-  _ => jsonEncode(value),
-};
-
-String _member(MapEntry<String, Object?> one) =>
-    '${jsonEncode(one.key)}: ${unicodeJson(one.value)}';
 
 Never _bad(String message) => throw BadRequestError(message);
 

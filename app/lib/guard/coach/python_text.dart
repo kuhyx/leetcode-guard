@@ -9,18 +9,11 @@ import 'package:leetcode_guard/guard/signed_json.dart';
 const pythonSpace =
     r'[\t-\r\x1c- \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]';
 
-final _before = RegExp('^$pythonSpace+');
 final _after = RegExp('$pythonSpace+\$');
 final _hidden = RegExp(r'[\p{C}\p{Z}]', unicode: true);
 
-/// [text] as `str.lstrip` leaves it.
-String trimStart(String text) => text.replaceFirst(_before, '');
-
 /// [text] as `str.rstrip` leaves it.
 String trimEnd(String text) => text.replaceFirst(_after, '');
-
-/// [text] as `str.strip` leaves it.
-String trimBoth(String text) => trimEnd(trimStart(text));
 
 String _escaped(int rune) {
   final hex = rune.toRadixString(16);
