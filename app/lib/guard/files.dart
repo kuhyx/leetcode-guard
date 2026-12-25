@@ -75,8 +75,8 @@ class GuardFiles {
   String get workdayPenalty => wakeAlarm('workday_penalty.json');
 }
 
-/// The JSON object in [path]. Null when there is no such file, and, with a
-/// line in the log, when it is no JSON object.
+/// The JSON object in [path] (`_read_json.py`). Null when there is no such
+/// file, and, with a line in the log, when it is no JSON object.
 Json? readJsonObject(String path) {
   final file = File(path);
   if (!file.existsSync()) return null;
