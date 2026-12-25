@@ -9,6 +9,7 @@ status and a body that a fake session gives back.
 from __future__ import annotations
 
 from dataclasses import astuple
+from functools import partial
 import json
 from pathlib import Path
 import sys
@@ -20,6 +21,7 @@ from dart_parity_study import write_golden
 from leetcode_guard import _queries
 from leetcode_guard._auth import load_cookies, rejected_state
 from leetcode_guard._leetcode import looks_like_leetcode, post_graphql
+from leetcode_guard._submissions import fetch_recent_ac
 
 COOKIE_FILES = [
     None,
@@ -120,11 +122,46 @@ def answers() -> list[dict[str, object]]:
     return rows
 
 
+def _rows() -> list[object]:
+    """Submission lists, good and bad."""
+    good = {"id": "7", "title": "Two Sum", "titleSlug": "two-sum", "lang": "cpp"}
+    return [
+        None,
+        [],
+        {},
+        "x",
+        3,
+        2.5,
+        True,
+        [good | {"timestamp": "1798150000"}],
+        [good | {"timestamp": 1798150000}, {"id": 8, "titleSlug": "a", "timestamp": 1}],
+        [good | {"timestamp": odd} for odd in (True, None, "0x10", "", "1.5", 1.5)],
+        [1, None, {"id": 1}, {"titleSlug": "a"}, {"id": 1, "titleSlug": ""}],
+        [good, good | {"timestamp": " 5 "}],
+    ]
+
+
+def probes() -> list[dict[str, object]]:
+    """What each answer says about the solves."""
+    field = "recentAcSubmissionList"
+    given = [(200, json.dumps({"data": {field: rows}})) for rows in _rows()]
+    rows: list[dict[str, object]] = []
+    for status, body in [*ANSWERS, *given]:
+        session = mock.Mock()
+        session.post.return_value = FakeResponse(status, body)
+        read = fetch_recent_ac(partial(post_graphql, session), "kuhy")
+        solves = [astuple(one) for one in read.submissions]
+        row = {"status": status, "body": body, "usable": read.usable}
+        rows.append(row | {"solves": solves, "reason": read.reason})
+    return rows
+
+
 def main() -> int:
     """Write the golden files of the client."""
     write_golden("client_cookies", cookies())
     write_golden("client_questions", questions())
     write_golden("client_answers", answers())
+    write_golden("client_probes", probes())
     return 0
 
 
