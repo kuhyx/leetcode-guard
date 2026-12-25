@@ -43,6 +43,12 @@ class OffDays {
     return _state(record) == 'sick' && !_keeps(record!, locker);
   }
 
+  /// Whether [day] is sick but keeps [locker] on.
+  bool isSickKeeping(Day day, String locker) {
+    final record = _sick[day.key];
+    return _state(record) == 'sick' && _keeps(record!, locker);
+  }
+
   /// The focus project that takes this gate's place on [day].
   String? focusProject(Day day) {
     final active = _focus.where((project) => project.covers(day)).toList();

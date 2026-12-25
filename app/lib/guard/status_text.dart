@@ -71,7 +71,7 @@ Map<String, Object?> snapshotMap(StatusSnapshot snapshot) {
 
 /// [number] with one decimal as Python writes it: an exact half (a quarter
 /// past or before a whole number) goes to the even digit.
-String _oneDecimal(double number) {
+String oneDecimal(double number) {
   if ((number * 4) % 2 != 1) return number.toStringAsFixed(1);
   return (double.parse(roundedEven(number * 10)) / 10).toStringAsFixed(1);
 }
@@ -80,7 +80,7 @@ String _oneDecimal(double number) {
 String _row(int number, Suggestion item) {
   final mark = item.delayedCheck ? '  ${Glyph.delayedCheck} delayed check' : '';
   return '  ${'$number'.padLeft(2)}. ${item.title} -- ${item.difficulty} - '
-      '${_oneDecimal(item.acRate)}%$mark';
+      '${oneDecimal(item.acRate)}%$mark';
 }
 
 /// The snapshot for a terminal.

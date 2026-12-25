@@ -2,6 +2,8 @@
 /// (`_pool_resolve.py`): the one place that decides what the lock offers.
 library;
 
+import 'dart:math';
+
 import 'package:leetcode_guard/guard/cookies.dart';
 import 'package:leetcode_guard/guard/curriculum.dart';
 import 'package:leetcode_guard/guard/delayed_plan.dart';
@@ -113,17 +115,19 @@ class PoolResolution {
   /// The first [limit] problems, with every offered delayed check kept in: one
   /// that ranks below takes the place of a row at the end.
   List<Problem> window(int limit) {
-    final head = problems.take(limit).toList();
+    // Python slices: a negative limit drops that many rows at the end.
+    final end = limit < 0 ? max(problems.length + limit, 0) : limit;
+    final head = problems.take(end).toList();
     final wanted = delayedSlugs;
     if (wanted.isEmpty) return head;
     wanted.removeAll([for (final problem in head) problem.slug]);
     final extra = [
-      for (final problem in problems.skip(limit))
+      for (final problem in problems.skip(head.length))
         if (wanted.contains(problem.slug)) problem,
     ];
     if (extra.isEmpty) return head;
-    final keep = limit > extra.length ? limit - extra.length : 0;
-    return [...head.take(keep), ...extra.take(limit - keep)];
+    final keep = max(limit - extra.length, 0);
+    return [...head.take(keep), ...extra.take(max(limit - keep, 0))];
   }
 }
 

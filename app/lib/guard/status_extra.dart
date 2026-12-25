@@ -189,6 +189,13 @@ class CacheStatus {
       ? (double.parse(roundedEven(days * 10)) / 10).toStringAsFixed(1)
       : days.toStringAsFixed(1);
 
+  /// [ageDays] as the summary shows it: the exact age changes every minute,
+  /// and a pushed snapshot must stay the same while nothing happens.
+  double? get roundedAgeDays => switch (ageDays) {
+    final days? => double.parse(_tenths(days)),
+    null => null,
+  };
+
   /// All of it in one line.
   String get summary {
     if (!exists) return '$name: none';

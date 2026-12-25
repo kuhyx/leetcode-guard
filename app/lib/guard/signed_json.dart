@@ -107,6 +107,8 @@ class _PythonJson {
 /// [number] as Python's `repr` writes it: the digits are the ones Dart finds,
 /// but Python turns to an exponent earlier, from 1e16 and below 0.0001.
 String pythonFloat(double number) {
+  // `Infinity`, `-Infinity` and `NaN`, spelt as Python's `json` spells them.
+  if (!number.isFinite) return '$number';
   final size = number.abs();
   if (size == 0 || (size >= 1e-4 && size < 1e16)) return '$number';
   final [digits, power] = number.toStringAsExponential().split('e');
