@@ -1,0 +1,6 @@
+[{"file": null, "name": "kuchy"},
+{"file": "", "name": "kuchy"},
+{"file": "  \n", "name": "kuchy"},
+{"file": "kuhy\n", "name": "kuhy"},
+{"file": "  one two \nthree\n", "name": "one two"},
+{"file": "a\r\nb", "name": "a"}]

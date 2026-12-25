@@ -29,23 +29,34 @@ class GuardFiles {
   String get _share => '$home/.local/share';
 
   /// The credits and charges.
-  String get ledger => '$_share/leetcode_guard/ledger.json';
+  String get ledger => data('ledger.json');
 
   /// The signed difficulty of each problem.
-  String get difficulty => '$_share/leetcode_guard/difficulty.json';
+  String get difficulty => data('difficulty.json');
 
   /// The problem pool, as last fetched.
-  String get pool => '$_share/leetcode_guard/pool_cache.json';
+  String get pool => data('pool_cache.json');
 
   /// Which unit is current, signed for the tutor.
-  String get phase => '$_share/leetcode_guard/theory_phase.json';
+  String get phase => data('theory_phase.json');
 
   /// Which units are finished, signed for the tutor.
-  String get unitFinish => '$_share/leetcode_guard/unit_finish.json';
+  String get unitFinish => data('unit_finish.json');
 
   /// One unit, signed so that the tutor tries its post-mortem.
-  String get postmortemPreview =>
-      '$_share/leetcode_guard/postmortem_dry_run.json';
+  String get postmortemPreview => data('postmortem_dry_run.json');
+
+  /// The file [name] in the guard's own data folder.
+  String data(String name) => '$_share/leetcode_guard/$name';
+
+  /// The file [name] in the guard's configuration folder.
+  String config(String name) => '$home/.config/leetcode_guard/$name';
+
+  /// The file [name] of wake-alarm, which the guard only reads.
+  String wakeAlarm(String name) => '$home/.local/state/wake_alarm/$name';
+
+  /// The coach's written sessions.
+  String get coachSessions => '$_share/leetcode-coach/sessions';
 
   /// The tutor's own folder.
   String get tutor => '$_share/tutor';
@@ -61,8 +72,7 @@ class GuardFiles {
       '${focusFolder ?? '$_share/focus_project'}/projects.json';
 
   /// What wake-alarm signs after a missed alarm.
-  String get workdayPenalty =>
-      '$home/.local/state/wake_alarm/workday_penalty.json';
+  String get workdayPenalty => wakeAlarm('workday_penalty.json');
 }
 
 /// The JSON object in [path]. Null when there is no such file, and, with a
