@@ -166,7 +166,7 @@ def main(argv: list[str]) -> int:
     path = write_cookies(session, csrf)
     print(f"\nwrote {path} (mode 600)")
     print("Now confirm it authenticates:")
-    print("    python3 -m leetcode_guard --probe")
+    print("    leetcode-guard --probe")
     print("'auth:' should no longer say 'Not signed in'.\n")
     # Signing in cannot retroactively filter a pool cached while signed out:
     # solved status is per-row data captured at fetch time, so every cached row
@@ -176,7 +176,7 @@ def main(argv: list[str]) -> int:
     print("If you were signed out when the pool was last cached, drop it so the")
     print("next fetch records which problems you have solved:")
     print(f"    rm {POOL_CACHE_FILE}")
-    print("    python3 -m leetcode_guard --probe")
+    print("    leetcode-guard --probe")
     return 0
 
 

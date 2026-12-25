@@ -1,9 +1,9 @@
 #!/bin/bash
 # ============================================================================
-# setup_mcp.sh -- set up the dedicated virtualenv that hosts the MCP server.
+# setup_mcp.sh -- set up the dedicated virtualenv of the Python MCP server.
 #
-# Claude Code spawns `python -m leetcode_guard._mcp` over stdio using the
-# interpreter named in .mcp.json. The MCP SDK lives ONLY in this venv: it is an
+# Claude Code starts the Dart server now (.mcp.json). The Python one stays for
+# its tests and for scripts/dart_parity.py, until the Python goes. The MCP SDK lives ONLY in this venv: it is an
 # optional dependency, deliberately kept out of the system/CLI/systemd python
 # path so the gate itself never has to import it.
 #

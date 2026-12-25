@@ -39,7 +39,10 @@ except ValueError:
     logging.getLogger("leetcode-guard-tray").exception("GTK 3 is not available")
     raise
 
-STATUS_CMD = ["/usr/bin/python3", "-m", "leetcode_guard.status_cli"]
+STATUS_CMD = [
+    str(Path.home() / ".local/lib/leetcode-guard/current/bin/leetcode-guard"),
+    "status-cli",
+]
 DEFAULT_APP_LAUNCHER = (
     Path.home() / "src" / "leetcode-guard" / "app" / "tool" / "leetcode_guard_app.sh"
 )

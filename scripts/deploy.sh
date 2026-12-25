@@ -2,14 +2,16 @@
 # ============================================================================
 # deploy.sh -- the `- deploy:` line in CLAUDE.md: make origin/main live.
 #
-# The live deployment runs from the clone at ~/src/leetcode-guard (editable
-# install into the system python's user site-packages). So a deploy is:
+# The live guard is the copy that scripts/build_dart.sh makes from the clone at
+# ~/src/leetcode-guard; the coach still imports the Python package from that
+# clone (editable install). So a deploy is:
 #   1. fast-forward that clone (refuse a diverged tree or a dirty deployed
 #      path: concurrent sessions edit it, so never stash, reset or merge).
-#      The Flutter app under app/ is not deployed by this script, so another
-#      session's uncommitted edits there are pulled past and kept; git itself
-#      refuses a pull that would overwrite one;
-#   2. run install.sh from it (package, units, coach relay, tray, MCP venv).
+#      The guard's own sources in app/ count as deployed; another session's
+#      uncommitted edits to the rest of app/ (the phone and web app) are
+#      pulled past and kept; git refuses a pull that would overwrite one;
+#   2. run install.sh from it (guard, package, units, coach relay, tray, MCP
+#      venv). The guard is built only when its sources changed.
 #      Its two pip phases run side by side and are skipped while their stamps
 #      match, which keeps a deploy under the 60 s action cap (2026-11-21: 68 s).
 #      `deploy.sh --force` reinstalls both;
@@ -19,8 +21,9 @@
 #   4. health-check, exiting non-zero and naming the first check that fails.
 #
 # Never starts or restarts leetcode-guard.service: that pops a lock window on
-# the live display. It and the harvest oneshot pick the code up on their next
-# timer run. Idempotent: a rerun with nothing to pull reinstalls and rechecks.
+# the live display. It and the harvest oneshot run the new copy on their next
+# timer run; a lock that is up keeps its own copy until it ends. Idempotent: a
+# rerun with nothing to pull reinstalls and rechecks.
 #
 # Test seams: DEPLOY_LIVE_DIR, DEPLOY_PYTHON, DEPLOY_HEALTH_TIMEOUT,
 # DEPLOY_CGROUP_ROOT.
@@ -41,13 +44,18 @@ readonly TIMERS=(leetcode-guard.timer leetcode-guard-harvest.timer)
 # If it stops, the status app silently lags a minute behind again (2026-12-10).
 readonly PATHS=(leetcode-guard-snapshot.path)
 
+# What scripts/build_dart.sh builds the guard from, inside app/.
+readonly GUARD_SOURCES=(app/lib app/bin app/linux app/pubspec.yaml app/pubspec.lock)
+readonly GUARD="${HOME}/.local/lib/leetcode-guard/current/bin/leetcode-guard"
+
 log() { printf 'deploy: %s\n' "$1" >&2; }
 fail() { printf 'deploy: FAILED -- %s\n' "$1" >&2; exit 1; }
 
 update_clone() {
     [[ -d "$LIVE_DIR/.git" ]] || fail "no git clone at $LIVE_DIR"
     local dirty
-    dirty="$(git -C "$LIVE_DIR" status --porcelain -- . ':(exclude)app')"
+    dirty="$(git -C "$LIVE_DIR" status --porcelain -- . ':(exclude)app' &&
+        git -C "$LIVE_DIR" status --porcelain -- "${GUARD_SOURCES[@]}")"
     if [[ -n "$dirty" ]]; then
         printf '%s\n' "$dirty" >&2
         fail "live clone $LIVE_DIR is dirty; commit or remove the edits, nothing was touched"
@@ -120,9 +128,18 @@ check_lock_swap() {
     log "ok: lock is out of swap (memory.swap.max=0)"
 }
 
+check_guard() {
+    # The program that the lock, the harvest and the tray start. --status only
+    # reads; 0, 1 and 2 are its answers, anything else means it is broken.
+    local code=0
+    "$GUARD" --status >/dev/null 2>&1 || code=$?
+    ((code <= 2)) || fail "health: $GUARD --status ended with $code"
+    log "ok: the guard answers from $(readlink -f "$GUARD")"
+}
+
 check_imports() {
-    # The interpreter systemd runs must load the package from the live clone;
-    # anything else means the units run code this deploy did not update.
+    # The coach relay must load the package from the live clone; anything else
+    # means it runs code this deploy did not update.
     local where live
     where="$(cd / && "$SYSTEM_PYTHON" -P -c 'import leetcode_guard, leetcode_guard._cli, gatelock; print(leetcode_guard.__file__)')" \
         || fail "health: imports -- leetcode_guard (or its _cli / gatelock) does not import with $SYSTEM_PYTHON"
@@ -143,6 +160,7 @@ main() {
     check_lock_swap
     probe_url web "$WEB_URL" '"ok": true'
     probe_url relay "$RELAY_URL" '"beat"'
+    check_guard
     check_imports
     log "health OK"
 }

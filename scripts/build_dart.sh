@@ -55,15 +55,22 @@ build_programs() {
     "$FLUTTER" pub get --offline --enforce-lockfile >&2 \
         || "$FLUTTER" pub get --enforce-lockfile >&2 \
         || fail "flutter pub get"
+    # A program that an earlier build left here must not pass for a new one.
+    rm -rf build/dart
+    # Side by side: one after the other they need over a minute on a laptop.
+    local -a jobs=()
     # One call per program: with several in bin/, a call without -t refuses.
     for name in "${PROGRAMS[@]}"; do
-        "$DART" build cli -t "bin/$name.dart" -o "build/dart/$name" >&2 \
-            || fail "dart build cli bin/$name.dart"
+        "$DART" build cli -t "bin/$name.dart" -o "build/dart/$name" >&2 &
+        jobs+=("$!:dart build cli bin/$name.dart")
     done
-    "$DART" build cli -t bin/exercise_hold.dart -o build/dart/hold >&2 \
-        || fail "dart build cli bin/exercise_hold.dart"
-    "$FLUTTER" build linux --release -t lib/lock/main.dart >&2 \
-        || fail "flutter build linux"
+    "$DART" build cli -t bin/exercise_hold.dart -o build/dart/hold >&2 &
+    jobs+=("$!:dart build cli bin/exercise_hold.dart")
+    "$FLUTTER" build linux --release -t lib/lock/main.dart >&2 &
+    jobs+=("$!:flutter build linux")
+    for name in "${jobs[@]}"; do
+        wait "${name%%:*}" || fail "${name#*:}"
+    done
 
     mkdir -p "$out/bin" "$out/cli" "$out/hold" "$out/lock" "$out/share"
     for name in "${PROGRAMS[@]}"; do
