@@ -1,9 +1,9 @@
 # Dart runs LeetCode Guard
 
-Dart runs the lock, the web server and the commands.
+Dart runs the lock, the web server, the commands and the coach.
 The `systemd` units start a built copy in `~/.local/lib/leetcode-guard/current`.
-The coach is still Python, and it reads the ledger through the old package.
-So we keep the old package on the PC until the coach moves too.
+`focus_project` still reads the ledger through the old package.
+So we keep the old package on the PC until `focus_project` moves too.
 
 | Part | Job | State |
 | --- | --- | --- |
@@ -13,7 +13,8 @@ So we keep the old package on the PC until the coach moves too.
 | 3 | Web server | Dart runs it |
 | 4 | Command line, harvest, `MCP` server | Dart runs it |
 | 5 | Lock window | Dart runs it |
-| 6 | Move the coach, then delete the Python | not yet |
+| 6 | Coach | Dart runs it |
+| 7 | Delete the Python | not yet |
 
 You find the code in `app/lib/guard/`.
 You find the tests in `app/test/guard/`.
