@@ -1,4 +1,4 @@
-/// Lock the PC today, or not (`_gate.py`).
+/// Lock the PC today, or not (`_gate.py`, `_gate_state.py`).
 ///
 /// [decide] only reads what it is given; [GateDecision.apply] writes.
 library;

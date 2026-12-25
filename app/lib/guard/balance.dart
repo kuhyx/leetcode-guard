@@ -12,6 +12,24 @@ import 'package:leetcode_guard/guard/difficulty.dart';
 import 'package:leetcode_guard/guard/ledger.dart';
 import 'package:leetcode_guard/guard/ledger_entry.dart';
 
+/// The slug a credit is priced by; null when it is worth its stated amount.
+String? _pricedSlug(LedgerEntry entry, Map<String, String>? levels) {
+  final slug = entry.detail['title_slug'] ?? '';
+  final priced =
+      levels != null &&
+      slug.isNotEmpty &&
+      entry.detail['source'] == Source.leetcode;
+  return priced ? slug : null;
+}
+
+/// What one credit is worth: its amount, times the difficulty in [levels] for
+/// a LeetCode solve. A problem not listed there counts as Easy.
+int creditValue(LedgerEntry entry, Map<String, String>? levels) {
+  final slug = _pricedSlug(entry, levels);
+  if (slug == null) return entry.amount;
+  return entry.amount * (difficultyWeights[levels![slug]] ?? 1);
+}
+
 /// What was earned and spent, in credits.
 class Balance {
   /// A balance as counted by [Balance.of].
@@ -38,17 +56,12 @@ class Balance {
         discounted += entry.amount;
         continue;
       }
-      final slug = entry.detail['title_slug'] ?? '';
-      if (levels == null ||
-          slug.isEmpty ||
-          entry.detail['source'] != Source.leetcode) {
-        credits += entry.amount;
-        continue;
-      }
-      final level = levels[slug];
+      credits += creditValue(entry, levels);
+      final slug = _pricedSlug(entry, levels);
+      if (slug == null) continue;
+      final level = levels![slug];
       if (level == null) unpriced.add(slug);
       solves.update(level ?? unknown, (count) => count + 1);
-      credits += entry.amount * (difficultyWeights[level] ?? 1);
     }
     if (unpriced.isNotEmpty) {
       guardLog(
