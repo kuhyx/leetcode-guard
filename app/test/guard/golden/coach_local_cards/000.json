@@ -1,0 +1,12 @@
+[{"reply": "plain", "shown": "plain", "payload": null},
+{"reply": "a\n```cards\n{\"toolbox\": [\"dict\", \"Stack\"]}\n```\nb ", "shown": "a\n\nb", "payload": {"toolbox": ["dict", "Stack"]}, "got": {"ok": [true, "made\nwarn"]}, "input": ["{\"slug\": \"toolbox\", \"cards\": [{\"front\": \"Toolbox: lookup, keyed?\", \"back\": \"Hash map\"}, {\"front\": \"Toolbox: lifo?\", \"back\": \"Stack\"}]}"]},
+{"reply": "```cards \u0085\n{\"slug\": \"s\", \"cards\": [{\"front\": \"\u017c?\", \"back\": \"b\", \"n\": 1.5}]}```", "shown": "", "payload": {"slug": "s", "cards": [{"front": "\u017c?", "back": "b", "n": 1.5}]}, "got": {"ok": [true, "made\nwarn"]}, "input": ["{\"slug\": \"s\", \"cards\": [{\"front\": \"\\u017c?\", \"back\": \"b\", \"n\": 1.5}]}"]},
+{"reply": "```cards\nnot json\n```", "shown": "", "payload": {"invalid": "not json\n"}, "got": {"ok": [false, "cards block is not a JSON object: 'not json\\n'"]}, "input": []},
+{"reply": "```cards\n[1, 2.0, true, false, null, \"it's\", {\"a\": []}]\n```", "shown": "", "payload": {"invalid": [1, 2.0, true, false, null, "it's", {"a": []}]}, "got": {"ok": [false, "cards block is not a JSON object: [1, 2.0, True, False, None, \"it's\", {'a': []}]"]}, "input": []},
+{"reply": "```cards\nnull\n```", "shown": "", "payload": {"invalid": null}, "got": {"ok": [false, "cards block is not a JSON object: None"]}, "input": []},
+{"reply": "```cards\n{\"toolbox\": \"ab\"}\n```", "shown": "", "payload": {"toolbox": "ab"}, "got": {"ok": [false, "'a' is not in the toolbox"]}, "input": []},
+{"reply": "```cards\n{\"toolbox\": {\"2p\": 1}}\n```", "shown": "", "payload": {"toolbox": {"2p": 1}}, "got": {"ok": [true, "made\nwarn"]}, "input": ["{\"slug\": \"toolbox\", \"cards\": [{\"front\": \"Toolbox: sorted, linear, pair?\", \"back\": \"Two  Pointers\"}]}"]},
+{"reply": "```cards\n{\"toolbox\": [\"no\"]}\n```", "shown": "", "payload": {"toolbox": ["no"]}, "got": {"ok": [false, "'no' is not in the toolbox"]}, "input": []},
+{"reply": "```cards\n{\"invalid\": 7}\n```", "shown": "", "payload": {"invalid": 7}, "got": {"ok": [false, "cards block is not a JSON object: 7"]}, "input": []},
+{"reply": "```cards {}\n```", "shown": "```cards {}\n```", "payload": null},
+{"reply": "```cards\n{}\n``` x ```cards\n{}\n```", "shown": "x ```cards\n{}\n```", "payload": {}, "got": {"ok": [true, "made\nwarn"]}, "input": ["{}"]}]
