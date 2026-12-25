@@ -42,12 +42,13 @@ external int _write(int descriptor, Pointer<Uint8> bytes, int count);
 external int _close(int descriptor);
 
 /// Adds [text] at the end of [path], whoever else is adding to it.
-void _appendLine(String path, String text) {
+/// A new file gets [mode], cut down by the umask.
+void appendLine(String path, String text, {int mode = _everyone}) {
   final name = Uint8List.fromList([...utf8.encode(path), 0]);
   final descriptor = _open(
     name.address,
     _writeOnly | _create | _append | _closeOnExec,
-    _everyone,
+    mode,
   );
   if (descriptor < 0) throw FileSystemException('cannot open', path);
   try {
@@ -143,7 +144,7 @@ class ErrorReporter {
     });
     final line = '${plainJson(_sorted(entry))}\n';
     Directory(spool).createSync(recursive: true);
-    _appendLine('$spool/$app.jsonl', line);
+    appendLine('$spool/$app.jsonl', line);
   }
 
   /// [value] with the keys of every map in order.

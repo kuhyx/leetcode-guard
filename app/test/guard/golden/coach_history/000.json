@@ -1,0 +1,9 @@
+[{"kind": "mirror", "text": null, "code": 0, "out": "No mirrored submissions for two-sum yet.\n", "err": ""},
+{"kind": "mirror", "text": "", "code": 0, "out": "The submission mirror for two-sum is unreadable.\n", "err": ""},
+{"kind": "mirror", "text": "not json", "code": 0, "out": "The submission mirror for two-sum is unreadable.\n", "err": ""},
+{"kind": "mirror", "text": "[]", "code": 0, "out": "The submission mirror for two-sum is unreadable.\n", "err": ""},
+{"kind": "mirror", "text": "{}", "code": 0, "out": "The submission mirror for two-sum is unreadable.\n", "err": ""},
+{"kind": "mirror", "text": "{\"submissions\": 5}", "code": 0, "out": "The submission mirror for two-sum is unreadable.\n", "err": ""},
+{"kind": "mirror", "text": "{\"submissions\": []}", "code": 0, "out": "# kuhy's submissions on two-sum: 0 submissions (0 accepted)\n", "err": ""},
+{"kind": "mirror", "text": "\ufeff{\"submissions\": []}", "code": 0, "out": "The submission mirror for two-sum is unreadable.\n", "err": ""},
+{"kind": "mirror", "text": "{\"submissions\": [1, \"a\", null]}", "code": 0, "out": "# kuhy's submissions on two-sum: 0 submissions (0 accepted)\n", "err": ""}]

@@ -1,0 +1,12 @@
+[{"kind": "report", "printed": "", "error": "the guard CLI printed something that is not JSON (Expecting value: line 1 column 1 (char 0))"},
+{"kind": "report", "printed": "no", "error": "the guard CLI printed something that is not JSON (Expecting value: line 1 column 1 (char 0))"},
+{"kind": "report", "printed": "[]", "error": "the guard report has no flagged list"},
+{"kind": "report", "printed": "{}", "error": "the guard report has no flagged list"},
+{"kind": "report", "printed": "{\"flagged\": {}}", "error": "the guard report has no flagged list"},
+{"kind": "report", "printed": "{\"flagged\": [1]}", "error": "the guard report has a flagged row without a slug"},
+{"kind": "report", "printed": "{\"flagged\": [{\"slug\": 1}]}", "error": "the guard report has a flagged row without a slug"},
+{"kind": "report", "printed": "{\"flagged\": []}", "slugs": [], "rows": []},
+{"kind": "report", "printed": "{\"flagged\": [{\"slug\": \"two-sum\", \"accepted_at\": \"2026-12-01T10:00:00+00:00\", \"active_seconds\": 1290, \"span_seconds\": 90, \"failed\": {\"Wrong Answer\": 2, \"Time Limit Exceeded\": 1}, \"first_submission_active_seconds\": 150, \"tab_seconds\": {\"description\": 630, \"editorial\": 30, \"x\": \"y\"}, \"theory\": \"arrays\"}, {\"slug\": \"b\"}]}", "slugs": ["b", "two-sum"], "rows": [{"slug": "two-sum", "accepted_at": "2026-12-01T10:00:00+00:00", "active_seconds": 1290, "span_seconds": 90, "failed": {"Wrong Answer": 2, "Time Limit Exceeded": 1}, "first_submission_active_seconds": 150, "tab_seconds": {"description": 630, "editorial": 30, "x": "y"}, "theory": "arrays"}, {"slug": "b"}]},
+{"kind": "line", "row": {"slug": "two-sum", "accepted_at": "2026-12-01T10:00:00+00:00", "active_seconds": 1290, "span_seconds": 90, "failed": {"Wrong Answer": 2, "Time Limit Exceeded": 1}, "first_submission_active_seconds": 150, "tab_seconds": {"description": 630, "editorial": 30, "x": "y"}, "theory": "arrays"}, "line": "two-sum  accepted 2026-12-01T10:00:00+00:00  active 22m  span 2m  failed Wrong Answer 2, Time Limit Exceeded 1  first submit 2m  tabs description 10m, editorial 0m, x n/a  theory arrays"},
+{"kind": "line", "row": {"slug": "b"}, "line": "b  accepted n/a  active n/a  span n/a  failed none  first submit n/a  tabs none  theory n/a"},
+{"kind": "line", "row": {"slug": "c", "accepted_at": null, "active_seconds": null, "span_seconds": 1.5, "failed": {}, "first_submission_active_seconds": "3", "tab_seconds": [], "theory": null}, "line": "c  accepted None  active n/a  span n/a  failed none  first submit n/a  tabs none  theory None"}]
