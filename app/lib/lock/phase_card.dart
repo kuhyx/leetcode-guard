@@ -129,7 +129,7 @@ class TheoryPanel extends StatelessWidget {
           ),
           if (route != null && learn != null)
             GlyphButton(
-              glyph: card.button,
+              icon: _icon(card.button),
               tip: 'learn',
               // The tutor could not be opened: that stays in sight.
               tone: card.button == Glyph.noEntry ? AppButtonTone.danger : null,
@@ -140,3 +140,12 @@ class TheoryPanel extends StatelessWidget {
     );
   }
 }
+
+/// The icon of the button that [sign] names.
+IconData _icon(String sign) => switch (sign) {
+  Glyph.review => Icons.refresh,
+  Glyph.flagged => Icons.flag,
+  Glyph.plan => Icons.menu,
+  Glyph.noEntry => Icons.block,
+  _ => Icons.play_arrow,
+};

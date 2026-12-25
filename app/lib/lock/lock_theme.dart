@@ -73,7 +73,7 @@ class LockTheme {
 class GlyphButton extends StatelessWidget {
   /// Without [onPressed] it cannot be pressed.
   const new({
-    required this.glyph,
+    required this.icon,
     required this.tip,
     required this.onPressed,
     this.tone,
@@ -82,7 +82,7 @@ class GlyphButton extends StatelessWidget {
   });
 
   /// The sign.
-  final String glyph;
+  final IconData icon;
 
   /// The word.
   final String tip;
@@ -98,16 +98,7 @@ class GlyphButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sign = Text(
-      glyph,
-      style: const TextStyle(
-        fontFamily: 'Arial',
-        // Else the arrows come from the colour emoji font.
-        fontFamilyFallback: ['DejaVu Sans', 'DejaVuSansMono'],
-        fontSize: AppButtonSize.icon,
-        fontWeight: FontWeight.bold,
-      ),
-    );
+    final sign = Icon(icon);
     return Tooltip(
       message: tip,
       waitDuration: const Duration(milliseconds: 500),

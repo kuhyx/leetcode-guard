@@ -72,12 +72,12 @@ class StripView extends StatelessWidget {
               children: [
                 if (text.extraTab)
                   GlyphButton(
-                    glyph: Glyph.otherTab,
+                    icon: Icons.swap_horiz,
                     tip: 'tab',
                     onPressed: hooks.onTab,
                   ),
                 GlyphButton(
-                  glyph: Glyph.back,
+                  icon: Icons.undo,
                   tip: 'relock',
                   onPressed: hooks.onBack,
                 ),

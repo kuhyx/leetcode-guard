@@ -64,8 +64,8 @@ void main() {
     expect(tester.takeException(), isNull);
   }
 
-  AppButtonTone? toneOf(WidgetTester tester, String glyph) =>
-      tester.widget<GlyphButton>(find.widgetWithText(GlyphButton, glyph)).tone;
+  AppButtonTone? toneOf(WidgetTester tester, IconData icon) =>
+      tester.widget<GlyphButton>(find.widgetWithIcon(GlyphButton, icon)).tone;
 
   testWidgets('the way out is there before anything else', (tester) async {
     await open(tester);
@@ -83,10 +83,10 @@ void main() {
     expect(find.text('A${Glyph.sep}B'), findsExactly(2));
     final right = tester.getCenter(find.text('HEAD').last);
     expect(small.area.contains(right), isTrue);
-    await tester.tap(find.text(Glyph.open).last);
+    await tester.tap(find.byIcon(Icons.open_in_new).last);
     expect(did, ['open url3']);
     // Its place is kept, but nothing is drawn there and nothing can be hit.
-    expect(find.text(Glyph.rework).hitTestable(), findsNothing);
+    expect(find.byIcon(Icons.question_mark).hitTestable(), findsNothing);
     window.paint(shown(unlocked: true));
     await show(tester, window);
     expect(tester.widget<Padlock>(find.byType(Padlock).first).open, isTrue);
@@ -100,7 +100,7 @@ void main() {
     await show(tester, window);
     for (final part in [
       find.textContaining('leetcode-guard.service'),
-      find.widgetWithText(GlyphButton, Glyph.escape),
+      find.widgetWithIcon(GlyphButton, Icons.logout),
       find.byType(EscapeForm),
     ]) {
       final box = tester.getRect(part);
@@ -146,8 +146,8 @@ void main() {
     await show(tester, window);
     expect(find.text('arrays 1/3'), findsOne);
     // The second row has no slug to talk about.
-    expect(find.text(Glyph.rework).hitTestable(), findsExactly(2));
-    await tester.tap(find.text(Glyph.rework).last);
+    expect(find.byIcon(Icons.question_mark).hitTestable(), findsExactly(2));
+    await tester.tap(find.byIcon(Icons.question_mark).last);
     expect(did, ['rework slug3']);
   });
 
@@ -169,12 +169,12 @@ void main() {
     final window = await open(tester);
     window.paint(shown(screen: theory(Glyph.learn, part: 0.5)));
     await show(tester, window);
-    await tester.tap(find.text(Glyph.learn));
+    await tester.tap(find.byIcon(Icons.play_arrow));
     expect(did, ['learn /learn/a/b']);
-    expect(toneOf(tester, Glyph.learn), isNull);
+    expect(toneOf(tester, Icons.play_arrow), isNull);
     window.paint(shown(screen: theory(Glyph.noEntry, mark: '◌')));
     await show(tester, window);
-    expect(toneOf(tester, Glyph.noEntry), AppButtonTone.danger);
+    expect(toneOf(tester, Icons.block), AppButtonTone.danger);
     expect(find.text('◌'), findsOne);
   });
 
@@ -197,15 +197,15 @@ void main() {
     final window = await open(tester);
     window.paint(shown());
     await show(tester, window);
-    expect(find.text(Glyph.escape), findsNothing);
+    expect(find.byIcon(Icons.logout), findsNothing);
     window.paint(shown(showEscape: true));
     await show(tester, window);
-    await tester.tap(find.text(Glyph.escape));
+    await tester.tap(find.byIcon(Icons.logout));
     expect(did, ['escape']);
     final tracker = freshTracker();
     window.openForm(tracker, did.add);
     await show(tester, window);
-    final submit = find.widgetWithText(GlyphButton, Glyph.submit);
+    final submit = find.widgetWithIcon(GlyphButton, Icons.check);
     await tester.tap(submit);
     await show(tester, window);
     expect(find.text(Glyph.blind), findsOne);
@@ -240,8 +240,8 @@ void main() {
       stop: 'stop evening',
     );
     await show(tester, window);
-    await tester.tap(find.text(Glyph.close));
-    await tester.tap(find.text(Glyph.endEvening));
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(find.byIcon(Icons.nightlight));
     expect(did, ['close', 'end']);
     expect(find.textContaining('stop evening'), findsOne);
   });
@@ -265,11 +265,11 @@ void main() {
       );
       await show(tester, window);
       expect(find.text(Glyph.solved), text.paid ? findsOne : findsNothing);
-      final bottom = tester.getRect(find.text(Glyph.back)).bottom;
+      final bottom = tester.getRect(find.byIcon(Icons.undo)).bottom;
       expect(bottom, lessThan(tester.view.physicalSize.height));
     }
-    await tester.tap(find.text(Glyph.back));
-    await tester.tap(find.text(Glyph.otherTab));
+    await tester.tap(find.byIcon(Icons.undo));
+    await tester.tap(find.byIcon(Icons.swap_horiz));
     expect(did, ['back', 'tab']);
   });
 

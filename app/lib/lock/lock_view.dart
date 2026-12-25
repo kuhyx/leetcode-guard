@@ -75,7 +75,7 @@ class LockView extends StatelessWidget {
               left: _corner,
               top: _corner,
               child: GlyphButton(
-                glyph: Glyph.close,
+                icon: Icons.close,
                 tip: 'close',
                 tone: AppButtonTone.danger,
                 onPressed: close,
@@ -86,7 +86,7 @@ class LockView extends StatelessWidget {
               right: _corner,
               top: _corner,
               child: GlyphButton(
-                glyph: Glyph.endEvening,
+                icon: Icons.nightlight,
                 tip: 'end',
                 onPressed: end,
               ),
@@ -159,7 +159,7 @@ class _Column extends StatelessWidget {
         ),
         if (escape != null && (model?.showEscape ?? false))
           GlyphButton(
-            glyph: Glyph.escape,
+            icon: Icons.logout,
             tip: 'escape',
             tone: AppButtonTone.danger,
             onPressed: escape,

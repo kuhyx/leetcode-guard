@@ -75,7 +75,7 @@ class EscapeForm extends StatelessWidget {
           if (form.failed)
             Text(Glyph.blind, style: theme.title(AppPalette.danger)),
           GlyphButton(
-            glyph: Glyph.submit,
+            icon: Icons.check,
             tip: 'submit',
             tone: AppButtonTone.warning,
             onPressed: form.submit,

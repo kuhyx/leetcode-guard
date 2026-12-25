@@ -178,7 +178,7 @@ class ProblemRow extends StatelessWidget {
           ),
           if (open != null)
             GlyphButton(
-              glyph: Glyph.open,
+              icon: Icons.open_in_new,
               tip: 'open',
               onPressed: () => open(line.url),
             ),
@@ -190,7 +190,7 @@ class ProblemRow extends StatelessWidget {
             maintainAnimation: true,
             maintainState: true,
             child: GlyphButton(
-              glyph: Glyph.rework,
+              icon: Icons.question_mark,
               tip: 'rework',
               quiet: true,
               onPressed: asks ? () => talk(line.slug) : null,
