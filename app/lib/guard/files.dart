@@ -6,6 +6,9 @@ import 'dart:io';
 
 import 'package:leetcode_guard/guard/ledger.dart';
 
+/// A JSON object.
+typedef Json = Map<String, Object?>;
+
 /// The paths under one home folder.
 class GuardFiles {
   /// The files under [home]; [focusFolder] replaces the focus project's.
@@ -64,12 +67,12 @@ class GuardFiles {
 
 /// The JSON object in [path]. Null when there is no such file, and, with a
 /// line in the log, when it is no JSON object.
-Map<String, Object?>? readJsonObject(String path) {
+Json? readJsonObject(String path) {
   final file = File(path);
   if (!file.existsSync()) return null;
   try {
     final read = jsonDecode(file.readAsStringSync());
-    if (read is Map<String, Object?>) return read;
+    if (read is Json) return read;
     guardLog('$path holds no JSON object');
   } on Exception catch (error) {
     guardLog('cannot read $path: $error');

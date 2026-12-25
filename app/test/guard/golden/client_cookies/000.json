@@ -1,0 +1,10 @@
+[{"file": null, "cookies": null, "note": "Not signed in -- problems you have already solved are NOT filtered out of this list."},
+{"file": "", "cookies": null, "note": "Cookie file PATH is unreadable -- continuing signed out."},
+{"file": "{", "cookies": null, "note": "Cookie file PATH is unreadable -- continuing signed out."},
+{"file": "[]", "cookies": null, "note": "Cookie file PATH is not a JSON object -- continuing signed out."},
+{"file": "{}", "cookies": null, "note": "Cookie file PATH is missing LEETCODE_SESSION/csrftoken -- continuing signed out."},
+{"file": "{\"LEETCODE_SESSION\": \"s\"}", "cookies": null, "note": "Cookie file PATH is missing LEETCODE_SESSION/csrftoken -- continuing signed out."},
+{"file": "{\"LEETCODE_SESSION\": \"s\", \"csrftoken\": \"\"}", "cookies": null, "note": "Cookie file PATH is missing LEETCODE_SESSION/csrftoken -- continuing signed out."},
+{"file": "{\"LEETCODE_SESSION\": 1, \"csrftoken\": \"c\"}", "cookies": null, "note": "Cookie file PATH is missing LEETCODE_SESSION/csrftoken -- continuing signed out."},
+{"file": "{\"LEETCODE_SESSION\": \"s\", \"csrftoken\": \"c\", \"more\": 1}", "cookies": ["s", "c"], "note": "Cookies loaded -- LeetCode's own solved-filter applies only while it still accepts them."},
+{"rejected": "LeetCode rejected the stored session (it expires about every two weeks) -- already-solved problems are NOT filtered out. Re-paste LEETCODE_SESSION and csrftoken to fix."}]
