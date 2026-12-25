@@ -131,11 +131,8 @@ class TheoryPanel extends StatelessWidget {
             GlyphButton(
               glyph: card.button,
               tip: 'learn',
-              style: theme.learn(AppPalette.onFill),
               // The tutor could not be opened: that stays in sight.
-              fill: card.button == Glyph.noEntry
-                  ? AppPalette.danger
-                  : AppPalette.accent,
+              tone: card.button == Glyph.noEntry ? AppButtonTone.danger : null,
               onPressed: () => learn(route),
             ),
         ],

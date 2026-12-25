@@ -180,7 +180,6 @@ class ProblemRow extends StatelessWidget {
             GlyphButton(
               glyph: Glyph.open,
               tip: 'open',
-              style: theme.subtitle(AppPalette.onFill, bold: true),
               onPressed: () => open(line.url),
             ),
           SizedBox(width: theme.sm),
@@ -193,8 +192,7 @@ class ProblemRow extends StatelessWidget {
             child: GlyphButton(
               glyph: Glyph.rework,
               tip: 'rework',
-              style: theme.subtitle(AppPalette.accent, bold: true),
-              fill: AppPalette.inkRaised1,
+              quiet: true,
               onPressed: asks ? () => talk(line.slug) : null,
             ),
           ),

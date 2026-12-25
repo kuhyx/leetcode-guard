@@ -62,7 +62,7 @@ void main() {
     await openPostmortems(tester);
     final bars = find.descendant(
       of: key('pm-bar-1'),
-      matching: find.byType(Container),
+      matching: find.byType(ColoredBox),
     );
     final heights = bars.evaluate().map((e) => e.size!.height);
     expect(heights, contains(2));

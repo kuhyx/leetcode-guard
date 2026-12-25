@@ -21,20 +21,11 @@ class LockApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner: false,
     color: Colors.black,
-    theme: ThemeData(
-      brightness: Brightness.dark,
-      fontFamily: 'Arial',
-      colorScheme: const ColorScheme.dark(
-        primary: AppPalette.accent,
-        onPrimary: AppPalette.onFill,
-        surface: AppPalette.ink,
-        error: AppPalette.danger,
-      ),
-    ),
+    theme: buildDarkTheme(),
     home: MediaQuery.withNoTextScaling(
-      child: Material(
-        color: Colors.black,
-        child: ListenableBuilder(
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: ListenableBuilder(
           listenable: window,
           builder: (context, _) => _content(context),
         ),

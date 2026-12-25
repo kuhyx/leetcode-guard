@@ -36,7 +36,6 @@ class StripView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final grid = dotGrid(text.filled, text.hollow, width: stripWidth);
-    final button = theme.body(AppPalette.onFill);
     final title = text.fastPathDown
         ? AppPalette.warning
         : AppPalette.textOnDark;
@@ -66,7 +65,7 @@ class StripView extends StatelessWidget {
             ),
           SizedBox(height: theme.xs),
           SizedBox(
-            height: theme.stripButton,
+            height: AppButtonSize.touch,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: theme.sm,
@@ -75,13 +74,11 @@ class StripView extends StatelessWidget {
                   GlyphButton(
                     glyph: Glyph.otherTab,
                     tip: 'tab',
-                    style: button,
                     onPressed: hooks.onTab,
                   ),
                 GlyphButton(
                   glyph: Glyph.back,
                   tip: 'relock',
-                  style: button,
                   onPressed: hooks.onBack,
                 ),
               ],

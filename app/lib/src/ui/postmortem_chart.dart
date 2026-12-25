@@ -96,10 +96,8 @@ class _Bar extends StatelessWidget {
       selected: selected,
       label: spoken,
       child: ExcludeSemantics(
-        // one-look: a bar of the chart is the tap target
-        child: InkWell(
+        child: AppTap(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
           child: SizedBox(
             width: width,
             child: Column(
@@ -112,21 +110,14 @@ class _Bar extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                Container(
-                  width: width * 0.6,
-                  height: fraction == null
-                      ? AppSpacing.xs
-                      : math.max(2, fraction * kBarMaxHeight),
-                  decoration: BoxDecoration(
-                    color: fraction == null ? null : ink,
-                    border: fraction == null
-                        ? Border.all(color: scheme.onSurfaceVariant)
-                        : null,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(4),
-                    ),
+                if (fraction == null)
+                  AppDot(color: scheme.onSurfaceVariant, hollow: true)
+                else
+                  SizedBox(
+                    width: width * 0.6,
+                    height: math.max(2, fraction * kBarMaxHeight),
+                    child: ColoredBox(color: ink),
                   ),
-                ),
                 // The shared baseline, with a 2 px gap between slots.
                 Container(
                   width: width - 2,

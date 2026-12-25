@@ -64,8 +64,8 @@ void main() {
     expect(tester.takeException(), isNull);
   }
 
-  Color fillOf(WidgetTester tester, String glyph) =>
-      tester.widget<GlyphButton>(find.widgetWithText(GlyphButton, glyph)).fill;
+  AppButtonTone? toneOf(WidgetTester tester, String glyph) =>
+      tester.widget<GlyphButton>(find.widgetWithText(GlyphButton, glyph)).tone;
 
   testWidgets('the way out is there before anything else', (tester) async {
     await open(tester);
@@ -113,7 +113,7 @@ void main() {
     window.paint(shown(problems: 20));
     await show(tester, window);
     final tall = tester.getSize(find.byType(ProblemRows)).height;
-    expect(tall, 8 * 44);
+    expect(tall, 8 * 56);
     await tester.drag(find.byType(ListView), const Offset(0, -100));
     await tester.pumpAndSettle();
     expect(did, isEmpty);
@@ -171,10 +171,10 @@ void main() {
     await show(tester, window);
     await tester.tap(find.text(Glyph.learn));
     expect(did, ['learn /learn/a/b']);
-    expect(fillOf(tester, Glyph.learn), AppPalette.accent);
+    expect(toneOf(tester, Glyph.learn), isNull);
     window.paint(shown(screen: theory(Glyph.noEntry, mark: '◌')));
     await show(tester, window);
-    expect(fillOf(tester, Glyph.noEntry), AppPalette.danger);
+    expect(toneOf(tester, Glyph.noEntry), AppButtonTone.danger);
     expect(find.text('◌'), findsOne);
   });
 
@@ -210,6 +210,10 @@ void main() {
     await show(tester, window);
     expect(find.text(Glyph.blind), findsOne);
     final fields = find.byType(TextField);
+    bool red(int i) =>
+        tester.widget<TextField>(fields.at(i)).decoration!.errorText != null;
+    // The field that refused the form is the red one.
+    expect([red(0), red(1), red(2)], [true, false, false]);
     await tester.enterText(fields.at(0), 'ill');
     await tester.enterText(fields.at(1), 'now');
     window.paint(shown(showEscape: true));

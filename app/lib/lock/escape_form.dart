@@ -21,13 +21,6 @@ class EscapeForm extends StatelessWidget {
 
   Widget _field(WayOutField field, String sign, {int lines = 1}) {
     final refused = form.refused == field;
-    // one-look: the look of gatelock/_theme.py; a low screen gets it smaller
-    final line = OutlineInputBorder(
-      borderRadius: BorderRadius.zero,
-      borderSide: refused
-          ? const BorderSide(color: AppPalette.danger, width: 2)
-          : const BorderSide(color: AppPalette.lineDark),
-    );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: theme.sm,
@@ -44,18 +37,9 @@ class EscapeForm extends StatelessWidget {
             maxLines: lines,
             style: theme.body(AppPalette.textOnDark),
             cursorColor: AppPalette.accent,
-            decoration: InputDecoration(
-              isDense: true, // one-look: lock window
-              filled: true, // one-look: lock window
-              fillColor: AppPalette.ink, // one-look: lock window
-              enabledBorder: line, // one-look: lock window
-              focusedBorder:
-                  refused // one-look: lock window
-                  ? line
-                  : line.copyWith(
-                      borderSide: const BorderSide(color: AppPalette.accent),
-                    ),
-            ),
+            // The theme draws the field; an empty error line turns a refused
+            // one red.
+            decoration: InputDecoration(errorText: refused ? '' : null),
           ),
         ),
       ],
@@ -93,8 +77,7 @@ class EscapeForm extends StatelessWidget {
           GlyphButton(
             glyph: Glyph.submit,
             tip: 'submit',
-            style: theme.title(AppPalette.onFill),
-            fill: AppPalette.warning,
+            tone: AppButtonTone.warning,
             onPressed: form.submit,
           ),
         ],

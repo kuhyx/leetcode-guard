@@ -5,6 +5,7 @@ library;
 import 'dart:async';
 import 'dart:ui' show Rect;
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/foundation.dart';
 import 'package:leetcode_guard/guard/breakglass.dart';
 import 'package:leetcode_guard/guard/escape_tracker.dart';
@@ -65,7 +66,7 @@ double stripHeight(StripText text, LockTheme theme) {
       theme.xs +
       dots +
       theme.xs +
-      theme.stripButton +
+      AppButtonSize.touch +
       theme.sm;
 }
 

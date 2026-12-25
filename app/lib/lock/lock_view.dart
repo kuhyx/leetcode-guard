@@ -37,7 +37,6 @@ class LockView extends StatelessWidget {
     final model = window.model;
     final form = window.form;
     final hooks = window.hooks;
-    final button = theme.title(AppPalette.onFill);
     return ColoredBox(
       color: AppPalette.ink,
       child: Stack(
@@ -78,8 +77,7 @@ class LockView extends StatelessWidget {
               child: GlyphButton(
                 glyph: Glyph.close,
                 tip: 'close',
-                style: button,
-                fill: AppPalette.danger,
+                tone: AppButtonTone.danger,
                 onPressed: close,
               ),
             ),
@@ -90,7 +88,6 @@ class LockView extends StatelessWidget {
               child: GlyphButton(
                 glyph: Glyph.endEvening,
                 tip: 'end',
-                style: button,
                 onPressed: end,
               ),
             ),
@@ -164,8 +161,7 @@ class _Column extends StatelessWidget {
           GlyphButton(
             glyph: Glyph.escape,
             tip: 'escape',
-            style: theme.title(AppPalette.onFill),
-            fill: AppPalette.danger,
+            tone: AppButtonTone.danger,
             onPressed: escape,
           ),
       ],

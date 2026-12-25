@@ -110,40 +110,32 @@ class _StepBodyState extends State<StepBody> {
   Widget build(BuildContext context) {
     final n = widget.n;
     final showInput = _editable || n == 4;
-    // A Material, not a decorated box: the toolbox's list tiles paint their
-    // ink on the nearest Material.
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Material(
-        color: Theme.of(context).colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // What the step asks is spoken only: the header's number and
-              // glyph name it, the field's glyph repeats it.
-              Semantics(
-                label: stepGlyph(n).asks,
-                child: const SizedBox(width: double.infinity),
-              ),
-              if (showInput) _input(),
-              if (_editable && n != 4) ...[
-                const SizedBox(height: AppSpacing.sm),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: FilledButton(
-                    key: Key('submit-$n'),
-                    onPressed: _c.canAct && _ready ? _submit : null,
-                    child: const Icon(Icons.send, semanticLabel: 'Submit'),
-                  ),
-                ),
-              ],
-              if (n != 4) GradeView(n: n, step: widget.step, controller: _c),
-            ],
+    // A card, so the toolbox's list tiles paint their ink on it.
+    return AppCard(
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // What the step asks is spoken only: the header's number and
+          // glyph name it, the field's glyph repeats it.
+          Semantics(
+            label: stepGlyph(n).asks,
+            child: const SizedBox(width: double.infinity),
           ),
-        ),
+          if (showInput) _input(),
+          if (_editable && n != 4) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton(
+                key: Key('submit-$n'),
+                onPressed: _c.canAct && _ready ? _submit : null,
+                child: const Icon(Icons.send, semanticLabel: 'Submit'),
+              ),
+            ),
+          ],
+          if (n != 4) GradeView(n: n, step: widget.step, controller: _c),
+        ],
       ),
     );
   }

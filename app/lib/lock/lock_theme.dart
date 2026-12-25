@@ -33,9 +33,6 @@ class LockTheme {
   TextStyle title(Color color, {bool bold = false}) =>
       _type(24, color, bold: bold);
 
-  /// The sign on the button that opens the tutor.
-  TextStyle learn(Color color) => _type(48, color, bold: true);
-
   /// Counts.
   TextStyle subtitle(Color color, {bool bold = false}) =>
       _type(20, color, bold: bold);
@@ -64,25 +61,23 @@ class LockTheme {
   /// 32 px.
   double get xl => _space(32);
 
-  /// The height of one row of the list.
-  double get row => _space(44);
+  /// The height of one row of the list: a button and the space around it.
+  double get row => AppButtonSize.touch + 2 * xs;
 
   /// The height of a line of the study strip.
   double get stripLine => _space(24);
-
-  /// The height of the study strip's buttons.
-  double get stripButton => _space(32);
 }
 
-/// A button with a sign on it, and one word when the mouse rests on it.
+/// A button with a sign on it, and one word when the mouse rests on it. It has
+/// the one size of every button, on a low monitor too.
 class GlyphButton extends StatelessWidget {
   /// Without [onPressed] it cannot be pressed.
   const new({
     required this.glyph,
     required this.tip,
-    required this.style,
     required this.onPressed,
-    this.fill = AppPalette.accent,
+    this.tone,
+    this.quiet = false,
     super.key,
   });
 
@@ -92,37 +87,37 @@ class GlyphButton extends StatelessWidget {
   /// The word.
   final String tip;
 
-  /// How the sign is drawn.
-  final TextStyle style;
+  /// What the button means when it is not a plain action.
+  final AppButtonTone? tone;
 
-  /// The colour of the button.
-  final Color fill;
+  /// Whether it is the other action of a pair, without the gold.
+  final bool quiet;
 
   /// What a press does.
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final size = style.fontSize!;
+    final sign = Text(
+      glyph,
+      style: const TextStyle(
+        fontFamily: 'Arial',
+        // Else the arrows come from the colour emoji font.
+        fontFamilyFallback: ['DejaVu Sans', 'DejaVuSansMono'],
+        fontSize: AppButtonSize.icon,
+        fontWeight: FontWeight.bold,
+      ),
+    );
     return Tooltip(
       message: tip,
       waitDuration: const Duration(milliseconds: 500),
-      child: TextButton(
-        onPressed: onPressed,
-        // one-look: the look of gatelock/_theme.py; a low screen gets it smaller
-        style: TextButton.styleFrom(
-          backgroundColor: fill,
-          foregroundColor: style.color,
-          textStyle: style,
-          minimumSize: Size(size * 2.2, size * 1.5),
-          padding: EdgeInsets.symmetric(horizontal: size / 3),
-          shape: const RoundedRectangleBorder(),
-          splashFactory: NoSplash.splashFactory,
-          tapTargetSize:
-              MaterialTapTargetSize.shrinkWrap, // one-look: lock window
-        ),
-        child: Text(glyph),
-      ),
+      child: quiet
+          ? OutlinedButton(onPressed: onPressed, child: sign)
+          : FilledButton(
+              onPressed: onPressed,
+              style: tone == null ? null : AppButton.filled(tone!),
+              child: sign,
+            ),
     );
   }
 }
