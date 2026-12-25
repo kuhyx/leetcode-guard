@@ -2,7 +2,7 @@ name: leetcode_guard
 description: "leetcode-guard status: read-only view of the PC's gate snapshot."
 publish_to: 'none'
 
-version: 1.0.3+4
+version: 1.0.4+5
 
 environment:
   sdk: ^3.13.5

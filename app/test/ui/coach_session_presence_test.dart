@@ -110,4 +110,15 @@ void main() {
       hasLength(1),
     );
   });
+
+  // The gallery's failure: the Coach tab under the session screen rebuilt
+  // for two columns while still 332 px wide, and its problem rows broke.
+  testWidgets('widening the window during a session keeps the covered tab '
+      'laid out', (tester) async {
+    final rig = await pumpCoach(tester, size: kPhoneSession, phone: true);
+    await startMissingNumber(tester, rig);
+    tester.view.physicalSize = const Size(1280, 800);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -32,6 +32,11 @@ int gridColumns(double width) => width >= kThreeColumnBreakpoint
 double contentMaxWidth(int columns) =>
     columns * kMaxContentWidth + (columns - 1) * AppSpacing.md;
 
+/// No column is narrower than this. A window wide enough for columns gives
+/// each far more; only a tab under a full-screen route is narrower, since it
+/// keeps its old width while the window size it reads is already the new one.
+const kMinColumnWidth = 360.0;
+
 /// Window height (logical px) from which a one-column tab lists everything
 /// instead of switching sections: nothing a phone has is this tall.
 const kFitMaxHeight = 1400.0;
@@ -80,24 +85,28 @@ class CardGrid extends StatelessWidget {
         if (columns == 1)
           ...cards
         else
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var c = 0; c < columns; c++) ...[
-                if (c > 0) const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = c; i < cards.length; i += columns) cards[i],
-                    ],
-                  ),
-                ),
-              ],
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) => _columns(
+              (constraints.maxWidth ~/ kMinColumnWidth).clamp(1, columns),
+            ),
           ),
         ...footer,
       ],
     );
   }
+
+  Widget _columns(int count) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (var c = 0; c < count; c++) ...[
+        if (c > 0) const SizedBox(width: AppSpacing.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [for (var i = c; i < cards.length; i += count) cards[i]],
+          ),
+        ),
+      ],
+    ],
+  );
 }
