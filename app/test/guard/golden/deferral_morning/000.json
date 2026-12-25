@@ -1,0 +1,12 @@
+[{"file": "{\"date\": \"2026-12-24\", \"outcome\": \"kept\", \"exempt_until\": \"2026-12-24T23:15:00+01:00\", \"hmac\": \"fcc857b5c9deac734ca536a29350afa0756b6503d9334d79eb7ebb89a80d2ef8\"}", "why": "morning session kept, no gate until 23:15"},
+{"file": "{\"date\": \"2026-12-24\", \"outcome\": \"kept\", \"exempt_until\": \"2026-12-25T10:00:00.250000+00:00\", \"hmac\": \"494699600e5e01e7aaac3c0a412e9c47c427c50800213c55a5b6e6da66ae2e30\"}", "why": "morning session kept, no gate until 10:00"},
+{"file": "{\"date\": \"2026-12-24\", \"outcome\": \"kept\", \"exempt_until\": \"2026-12-24T01:00:00+01:00\", \"hmac\": \"776646d35738052c7a364515176a8af139128b31de7f2765e0d88a97fab3f806\"}", "why": null},
+{"file": "{\"date\": \"2026-12-24\", \"outcome\": \"kept\", \"exempt_until\": \"2026-12-25T10:00:00\", \"hmac\": \"46bc0ac178a698ef7378b0762fd510ad165dcb5ac373c09dee211c314c42a122\"}", "why": null},
+{"file": "{\"date\": \"2026-12-24\", \"outcome\": \"kept\", \"exempt_until\": \"soon\", \"hmac\": \"ea1c5ec18eec56e0c08b46e32ddb779ade28eb07f2312265083d5033e93e4845\"}", "why": null},
+{"file": "{\"date\": \"2026-12-24\", \"outcome\": \"kept\", \"exempt_until\": null, \"hmac\": \"3098a43dad2f3a4ce801c5e68427c8dcb83187c945abf1e6ef3db5e6d32dad15\"}", "why": null},
+{"file": "{\"date\": \"2026-12-23\", \"outcome\": \"kept\", \"exempt_until\": \"2026-12-25T10:00+01:00\", \"hmac\": \"fcac32808c7a93ec3604372d58334d8e311c860e1524f3e36c60f5749956484c\"}", "why": null},
+{"file": "{\"date\": \"2026-12-24\", \"exempt_until\": \"2026-12-25T10:00+01:00\", \"hmac\": \"1c0531a0766e63ff1633566dcc69bbe8e26b72df62d78a34ec71b820f0dda6f6\"}", "why": "morning session None, no gate until 10:00"},
+{"file": "{\"date\": \"2026-12-24\", \"outcome\": \"kept\", \"exempt_until\": \"2026-12-24T23:15:00+01:00\"}", "why": null},
+{"file": "[]", "why": null},
+{"file": "{", "why": null},
+{"file": "", "why": null}]
