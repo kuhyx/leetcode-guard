@@ -20,9 +20,10 @@ String canonicalJson(Object? value) =>
 /// [value] as `json.dumps(value)`: how the small state files are written.
 String plainJson(Object? value) => const _PythonJson(item: ', ').write(value);
 
-/// [value] as `json.dumps(value, indent=2)`: how the ledger is written.
-String indentedJson(Object? value) =>
-    const _PythonJson(item: ',', indent: '  ').write(value);
+/// [value] as `json.dumps(value, indent=2)`: how the ledger is written. The
+/// history files use an [indent] of one space.
+String indentedJson(Object? value, {String indent = '  '}) =>
+    _PythonJson(item: ',', indent: indent).write(value);
 
 /// Python's JSON text, to the byte: a signature is over the text.
 class _PythonJson {
