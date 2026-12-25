@@ -59,6 +59,30 @@ class Claim {
   /// An agent release only: the instance id of the lock it lets go of.
   final String released;
 
+  /// This claim with the X grab [held] or not.
+  Claim withGrab({required bool held}) => Claim(
+    app: app,
+    rank: rank,
+    pid: pid,
+    started: started,
+    grab: grab,
+    disableVt: disableVt,
+    instanceId: instanceId,
+    grabHeld: held,
+    released: released,
+  );
+
+  /// How firmly the grab holds; one nobody knows counts as none.
+  int get _strength => switch (grab) {
+    'local' => 1,
+    'global' => 2,
+    _ => 0,
+  };
+
+  /// Whether this app locks at least as firmly as [other].
+  bool atLeastAsStrongAs(Claim other) =>
+      _strength >= other._strength && (disableVt || !other.disableVt);
+
   /// The text of the claim's file.
   String toJson() => plainJson(<String, Object?>{
     'app': app,

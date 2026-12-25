@@ -6,6 +6,7 @@
 /// latest at the deadline, so that no wait leaves the machine unlocked.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
@@ -31,7 +32,7 @@ class Arbiter {
     AgentProof? proof,
   }) : runtimeDir = runtimeDir ?? defaultRuntimeDir(),
        proof = proof ?? AgentProof(),
-       claim = Claim(
+       _claim = Claim(
          app: app,
          rank: rank,
          pid: pid,
@@ -48,8 +49,9 @@ class Arbiter {
   final AgentProof proof;
 
   /// This app's own claim.
-  final Claim claim;
+  Claim get claim => _claim;
 
+  Claim _claim;
   FileLock? _claimLock;
   FileLock? _holderLock;
 
@@ -78,12 +80,26 @@ class Arbiter {
     return _holderLock != null;
   }
 
+  /// Drops the holder lock only: the lower lockers go on waiting for us.
+  void dropHolder() {
+    _holderLock?.release();
+    _holderLock = null;
+  }
+
+  /// Says whether the screen is really held now. Never throws.
+  void setGrabHeld({required bool held}) {
+    if (_claim.grabHeld == held) return;
+    _claim = _claim.withGrab(held: held);
+    for (final lock in [?_claimLock, ?_holderLock]) {
+      _rewrite(lock, _claim.toJson());
+    }
+  }
+
   /// Drops the holder lock and the claim. Call it on every clean way out, or
   /// the next locker waits for an app that has finished.
   void release() {
-    _holderLock?.release();
+    dropHolder();
     _claimLock?.release();
-    _holderLock = null;
     _claimLock = null;
     try {
       File(claimPath).deleteSync();
@@ -98,6 +114,24 @@ class Arbiter {
     final lock = FileLock.tryTake(path, mode: sharedMode);
     if (lock != null) File(lock.heldFile).writeAsStringSync(claim.toJson());
     return lock;
+  }
+
+  /// One write over the old text, with spaces up to its length: a reader never
+  /// finds an empty or a half claim, which would hide this app.
+  void _rewrite(FileLock lock, String text) {
+    try {
+      final file = File(lock.heldFile).openSync(mode: FileMode.append);
+      try {
+        final padded = text.padRight(file.lengthSync());
+        file
+          ..setPositionSync(0)
+          ..writeFromSync(utf8.encode(padded));
+      } finally {
+        file.closeSync();
+      }
+    } on FileSystemException catch (error) {
+      guardLog('could not rewrite claim file in place: $error');
+    }
   }
 }
 
@@ -121,12 +155,13 @@ List<Claim> strongerClaims(Arbiter arbiter) => [
 
 final _running = Stopwatch()..start();
 
-Duration _elapsedSoFar() => _running.elapsed;
+/// How long this process has run; it only goes forward.
+Duration elapsedSoFar() => _running.elapsed;
 
 /// The clock and the sleep of a wait.
 class Timebase {
   /// The real ones; tests pass their own.
-  const new({this.sleep = Future<void>.delayed, this.now = _elapsedSoFar});
+  const new({this.sleep = Future<void>.delayed, this.now = elapsedSoFar});
 
   /// Waits.
   final Future<void> Function(Duration) sleep;
@@ -174,7 +209,8 @@ class QueueResult {
   final bool timedOut;
 }
 
-String _seconds(Duration time) =>
+/// [time] in whole seconds, as the log says it.
+String secondsText(Duration time) =>
     roundedEven(time.inMicroseconds / Duration.microsecondsPerSecond);
 
 /// Waits, showing nothing, until no higher locker lives. [arbiter] must have
@@ -195,7 +231,7 @@ Future<QueueResult> waitForTurn(
     if (blockers.isEmpty) {
       if (seen.isNotEmpty) {
         guardLog(
-          '$app waited ${_seconds(elapsed)}s behind ${seen.join(', ')}; '
+          '$app waited ${secondsText(elapsed)}s behind ${seen.join(', ')}; '
           'arming now',
         );
       }
@@ -212,8 +248,8 @@ Future<QueueResult> waitForTurn(
     if (elapsed >= nextHeartbeat) {
       guardLog(
         '$app has been queued behind ${seen.join(', ')} for '
-        '${_seconds(elapsed)}s with no window -- still waiting '
-        '(deadline ${_seconds(timing.deadline)}s)',
+        '${secondsText(elapsed)}s with no window -- still waiting '
+        '(deadline ${secondsText(timing.deadline)}s)',
       );
       while (nextHeartbeat <= elapsed) {
         nextHeartbeat += timing.heartbeat;
@@ -221,8 +257,9 @@ Future<QueueResult> waitForTurn(
     }
     if (elapsed >= timing.deadline) {
       guardLog(
-        '$app waited ${_seconds(elapsed)}s behind ${seen.join(', ')} and gave '
-        'up waiting -- arming anyway rather than leaving the machine unlocked',
+        '$app waited ${secondsText(elapsed)}s behind ${seen.join(', ')} and '
+        'gave up waiting -- arming anyway rather than leaving the machine '
+        'unlocked',
       );
       return QueueResult(elapsed, seen, timedOut: true);
     }
