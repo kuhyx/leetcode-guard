@@ -32,14 +32,19 @@ external int _flock(int descriptor, int operation);
 @Native<Int32 Function(Int32)>(symbol: 'close', isLeaf: true)
 external int _close(int descriptor);
 
-/// Opens [path], and makes it and its folder when they are missing.
-int _openOwn(String path, [int flags = 0]) {
-  File(path).parent.createSync(recursive: true);
+/// Opens [path]; with [create], makes it and its folder when they are missing.
+int _openOwn(
+  String path, {
+  int flags = 0,
+  bool create = true,
+  int mode = _onlyOwner,
+}) {
+  if (create) File(path).parent.createSync(recursive: true);
   final name = Uint8List.fromList([...utf8.encode(path), 0]);
   final descriptor = _open(
     name.address,
-    _readWrite | _create | _closeOnExec | flags,
-    _onlyOwner,
+    _readWrite | (create ? _create : 0) | _closeOnExec | flags,
+    mode,
   );
   if (descriptor < 0) throw FileSystemException('cannot open', path);
   return descriptor;
@@ -54,7 +59,7 @@ void writeAtomically(String path, String text) {
   final temp = File('$path.$pid.tmp');
   // One left by a process that died may be open to others.
   if (temp.existsSync()) temp.deleteSync();
-  _close(_openOwn(temp.path, _onlyNew));
+  _close(_openOwn(temp.path, flags: _onlyNew));
   temp
     ..writeAsStringSync(text, flush: true)
     ..renameSync(path);
@@ -67,15 +72,24 @@ class FileLock {
 
   /// Takes the lock on [path] now, or gives null when somebody has it.
   ///
-  /// Throws a [FileSystemException] when [path] cannot be opened.
-  static FileLock? tryTake(String path) {
-    final descriptor = _openOwn(path);
+  /// Throws a [FileSystemException] when [path] cannot be opened, which
+  /// without [create] includes a missing file. A new file gets [mode].
+  static FileLock? tryTake(
+    String path, {
+    bool create = true,
+    int mode = _onlyOwner,
+  }) {
+    final descriptor = _openOwn(path, create: create, mode: mode);
     if (_flock(descriptor, _exclusiveNow) == 0) return FileLock._(descriptor);
     _close(descriptor);
     return null;
   }
 
   int? _descriptor;
+
+  /// A path to the very file that is locked, also after its name has gone to
+  /// another file. Only while the lock is held.
+  String get heldFile => '/proc/self/fd/$_descriptor';
 
   /// Gives the lock back. The file stays.
   void release() {

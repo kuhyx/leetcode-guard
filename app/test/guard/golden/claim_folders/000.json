@@ -1,0 +1,6 @@
+[{"env": {"GATELOCK_RUNTIME_DIR": "/a/b", "XDG_RUNTIME_DIR": "/run/x"}, "dir": "/a/b"},
+{"env": {"GATELOCK_RUNTIME_DIR": "", "XDG_RUNTIME_DIR": "/run/x"}, "dir": "/run/x/gatelock"},
+{"env": {"XDG_RUNTIME_DIR": ""}, "dir": "/tmp/gatelock-UID"},
+{"env": {}, "dir": "/tmp/gatelock-UID"},
+{"env": {"TMPDIR": "/dev/shm"}, "dir": "/dev/shm/gatelock-UID"},
+{"env": {"TMPDIR": "/nowhere-at-all"}, "dir": "/tmp/gatelock-UID"}]
