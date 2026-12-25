@@ -1,0 +1,2 @@
+[{"runner": null, "command": ["guard", "--push-snapshot"]},
+{"runner": "/usr/bin/systemd-run", "command": ["/usr/bin/systemd-run", "--user", "--no-block", "--collect", "--quiet", "guard", "--push-snapshot"]}]

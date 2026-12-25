@@ -1,0 +1,4 @@
+[{"slashes": "", "path": "a/b", "text": "text", "status": 204, "reply": "", "error": null, "url": "https://db.example/a/b.json", "body": "\"text\""},
+{"slashes": "//", "path": "leetcode-guard/status", "text": "\u00e9 \"\\ \n\u007f \ud83d\ude00", "status": 200, "reply": "x", "error": null, "url": "https://db.example/leetcode-guard/status.json", "body": "\"\\u00e9 \\\"\\\\ \\n\\u007f \\ud83d\\ude00\""},
+{"slashes": "/", "path": "a", "text": "", "status": 401, "reply": "  {\"error\": \"denied\"}\n", "error": "writing a failed: HTTP 401 {\"error\": \"denied\"}", "url": "https://db.example/a.json", "body": "\"\""},
+{"slashes": "", "path": "a", "text": "t", "status": 500, "reply": "", "error": "writing a failed: HTTP 500 ", "url": "https://db.example/a.json", "body": "\"t\""}]
