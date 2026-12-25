@@ -1,12 +1,13 @@
 /// What the lock does when LeetCode cannot be reached
 /// (`_network_incident.py`).
 ///
-/// The history of incidents is gatelock's escape tracker, which has no Dart
-/// port, so its three answers come in as functions.
+/// The history of incidents is an `EscapeTracker` with [incidentEscape]; its
+/// answers come in as functions.
 library;
 
 import 'dart:math';
 
+import 'package:leetcode_guard/guard/escape_tracker.dart';
 import 'package:leetcode_guard/guard/glyphs.dart';
 import 'package:leetcode_guard/guard/ledger.dart';
 import 'package:leetcode_guard/guard/netcheck.dart';
@@ -26,6 +27,15 @@ const justificationMinChars = 120;
 
 /// How many old accounts the form shows again.
 const historyReviewCount = 10;
+
+/// The way out for a day this machine is offline.
+const incidentEscape = EscapePolicy(
+  name: 'network-incident',
+  perWeek: incidentBudget,
+  perMonth: incidentBudget,
+  perQuarter: incidentBudget,
+  lockoutSeconds: incidentLockoutSeconds,
+);
 
 /// What a diagnosis means for the lock right now.
 class IncidentPolicy {

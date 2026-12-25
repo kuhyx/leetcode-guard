@@ -75,9 +75,10 @@ void main() {
     final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
     final port = server.port;
     expect(await tcpReachable('127.0.0.1', port), isTrue);
+    // Closing the server would free its port for a test that runs beside this.
+    expect(await tcpReachable('127.0.0.2', port), isFalse);
+    expect(log.single, startsWith('anchor 127.0.0.2:$port unreachable: '));
     await server.close();
-    expect(await tcpReachable('127.0.0.1', port), isFalse);
-    expect(log.single, startsWith('anchor 127.0.0.1:$port unreachable: '));
   });
 
   test('the attempt gets the host, port and time limit', () async {
