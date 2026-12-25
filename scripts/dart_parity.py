@@ -372,12 +372,12 @@ def main() -> int:
 
 def study() -> int:
     """Do the same for the study rules, which have scripts of their own."""
-    names = [f"dart_parity_{part}.py" for part in ("study", "theory", "client")]
+    live_script = Path(__file__).with_name("dart_parity_live.py")
+    scripts = sorted(set(live_script.parent.glob("dart_parity_*.py")) - {live_script})
     if "--live" in sys.argv[1:]:
-        names = ["dart_parity_live.py"]
+        scripts = [live_script]
     codes = []
-    for name in names:
-        script = Path(__file__).with_name(name)
+    for script in scripts:
         ran = subprocess.run([sys.executable, str(script)], check=False)
         codes.append(ran.returncode)
     return max(codes)
