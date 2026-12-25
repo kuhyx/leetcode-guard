@@ -38,6 +38,7 @@ class Balance {
     required this.charged,
     required this.discounted,
     required this.solves,
+    this.integrityOk = true,
   });
 
   /// Counts [ledger]. [levels] prices each LeetCode solve by its problem's
@@ -81,6 +82,7 @@ class Balance {
       charged: charged,
       discounted: discounted,
       solves: solves,
+      integrityOk: ledger.keyReadable,
     );
   }
 
@@ -98,6 +100,9 @@ class Balance {
 
   /// Solves by difficulty; for display.
   final Map<String, int> solves;
+
+  /// False when the key was unreadable, so no signature was checked.
+  final bool integrityOk;
 
   /// What is left. Below zero after a day settled without credits (the escape
   /// hatch): it carries on, and the next day costs its full price.

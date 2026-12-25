@@ -1,0 +1,5 @@
+[{"unit": "a", "empty": true, "logged": ["a is in SOLVE but has no unsolved free Easy row: showing the unit's other problems"]},
+{"unit": "a", "empty": true, "logged": []},
+{"unit": "b", "empty": true, "logged": ["b is in SOLVE but has no unsolved free Easy row: showing the unit's other problems"]},
+{"unit": "a", "empty": false, "logged": []},
+{"unit": "a", "empty": true, "logged": ["a is in SOLVE but has no unsolved free Easy row: showing the unit's other problems"]}]
