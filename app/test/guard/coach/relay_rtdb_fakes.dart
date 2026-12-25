@@ -1,0 +1,65 @@
+// The fakes that the relay's tests share.
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:test/test.dart';
+
+/// An in-memory RTDB with one-shot SSE streams.
+class FakeRtdb {
+  final Map<String, Object?> nodes = {};
+  final List<String> calls = [];
+  final List<HttpResponse> streams = [];
+  bool cancel = false;
+  late final HttpServer server;
+
+  String get url => 'http://127.0.0.1:${server.port}';
+
+  Future<void> start() async {
+    server = await HttpServer.bind('127.0.0.1', 0);
+    addTearDown(() => server.close(force: true));
+    server.listen(_serve);
+  }
+
+  Future<void> _serve(HttpRequest request) async {
+    final path = request.uri.path
+        .replaceFirst('/leetcode-guard/coach/', '')
+        .replaceFirst('.json', '');
+    final text = await utf8.decoder.bind(request).join();
+    final answer = request.response;
+    if (request.headers.value('accept') == 'text/event-stream') {
+      answer
+        ..headers.contentType = ContentType('text', 'event-stream')
+        ..bufferOutput = false
+        ..write(
+          cancel
+              ? 'event: cancel\ndata: null\n\n'
+              : 'event: put\ndata: {"path":"/","data":'
+                    '${jsonEncode(nodes['requests'])}}\n\n',
+        );
+      await answer.flush();
+      streams.add(answer);
+      return;
+    }
+    calls.add('${request.method} $path');
+    if (request.method == 'PUT') nodes[path] = jsonDecode(text);
+    if (request.method == 'PATCH') {
+      final old = nodes[path];
+      nodes[path] = <String, Object?>{
+        if (old is Map<String, Object?>) ...old,
+        ...jsonDecode(text) as Map<String, Object?>,
+      };
+    }
+    answer.write(jsonEncode(request.method == 'GET' ? nodes[path] : null));
+    await answer.close();
+  }
+}
+
+Future<void> until(bool Function() done) async {
+  for (var i = 0; i < 500 && !done(); i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+  expect(done(), isTrue);
+}
+
+/// The [n]th request id.
+String rid(int n) => '01J${'$n'.padLeft(23, '0')}';
