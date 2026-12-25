@@ -1,4 +1,4 @@
-/// What a day costs, and where a day begins (`leetcode_guard/_daycost.py`).
+/// What a day costs, and where a day begins (`_daycost.py`).
 ///
 /// Prices are dated and never re-written: the debt prices every uncharged day
 /// since the start, so a flat new price would make debt out of past days. The
@@ -86,6 +86,16 @@ class Pricing {
   /// [day]'s price without the Tue-Thu discount; never below its own.
   int penalisedCost(Day day) =>
       cost(day) > penaltyCost ? cost(day) : penaltyCost;
+
+  /// `Tue/Wed/Thu cost 2, Mon/Fri cost 3, Sat/Sun cost 4`.
+  String describe() {
+    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return [
+      for (final price in costs.toSet().toList()..sort())
+        '${[for (final (day, name) in names.indexed)
+          if (costs[day] == price) name].join('/')} cost $price',
+    ].join(', ');
+  }
 }
 
 /// The Tue-Thu price now in force.
@@ -109,3 +119,10 @@ int dayCost(Day day, {int base = currentBase}) =>
 
 /// Whether debt makes [day] one credit dearer: never on Tue, Wed and Thu.
 bool surchargeApplies(Day day) => day.weekday == 0 || day.weekday > 3;
+
+/// The terms of [day]'s price in the Tue-Thu price: a tiered price of base `p`
+/// is `perBase * p + flat`.
+({int perBase, int flat}) baseTerms(Day day) {
+  final flat = Pricing.tiered(0).cost(day);
+  return (perBase: Pricing.tiered(1).cost(day) - flat, flat: flat);
+}

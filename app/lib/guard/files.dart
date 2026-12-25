@@ -1,4 +1,5 @@
-/// Where the guard's files are, and those of its neighbours it only reads.
+/// Where the guard's files are, and those of its neighbours it only reads
+/// (the paths of `_constants.py`; its other values stand where they are used).
 library;
 
 import 'dart:convert';
