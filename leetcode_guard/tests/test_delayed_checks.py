@@ -344,6 +344,18 @@ def test_the_record_round_trips_and_a_malformed_one_reads_empty(
 # --- the view rule --------------------------------------------------------------
 
 
+def test_a_credit_with_an_unreadable_time_is_logged_and_left_out(
+    caplog: pytest.LogCaptureFixture,
+):
+    broken = credit("one", "1", 50.0)
+    broken.detail["submitted_at"] = "yesterday"
+
+    credits = ledger_credits(ledger_of(broken, credit("two", "2", 60.0)))
+
+    assert set(credits) == {"two"}
+    assert "ac:1 has an unreadable submitted_at" in caplog.text
+
+
 def test_an_offered_check_leaves_the_solved_set_until_a_solve_after_its_offer():
     solved = frozenset({"one", "two", "other"})
     delayed = (("one", 100.0), ("two", 100.0))

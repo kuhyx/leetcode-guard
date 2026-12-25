@@ -16,7 +16,8 @@ rows (a row that fails its HMAC is not a solve) and only changes what is shown.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+import logging
+from typing import TYPE_CHECKING, Final
 
 from leetcode_guard._ledger import CREDIT
 
@@ -24,6 +25,8 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
 
     from leetcode_guard._ledger_io import Ledger
+
+_logger: Final = logging.getLogger(__name__)
 
 _CREDIT_PREFIX = "ac:"
 
