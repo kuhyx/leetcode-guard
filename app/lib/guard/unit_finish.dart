@@ -13,6 +13,7 @@ import 'package:leetcode_guard/guard/ledger.dart';
 import 'package:leetcode_guard/guard/phase.dart';
 import 'package:leetcode_guard/guard/phase_file.dart';
 import 'package:leetcode_guard/guard/problem_pool.dart';
+import 'package:leetcode_guard/guard/safe_file.dart';
 import 'package:leetcode_guard/guard/signed_json.dart';
 import 'package:leetcode_guard/guard/tutor_files.dart';
 

@@ -8,6 +8,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:leetcode_guard/guard/ledger_entry.dart';
+import 'package:leetcode_guard/guard/safe_file.dart';
 import 'package:leetcode_guard/guard/signed_json.dart';
 
 /// Where the guard's warnings go; the service's journal keeps stderr.
@@ -128,14 +129,4 @@ class Ledger {
     }
     return true;
   }
-}
-
-/// Puts [text] in [path] in one step: a reader sees the old file or the new
-/// one, even if this process dies half way (`_atomic_json.py`).
-void writeAtomically(String path, String text) {
-  final temp = File('$path.$pid.tmp');
-  temp.parent.createSync(recursive: true);
-  temp
-    ..writeAsStringSync(text, flush: true)
-    ..renameSync(path);
 }

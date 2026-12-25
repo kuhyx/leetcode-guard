@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:leetcode_guard/guard/files.dart';
 import 'package:leetcode_guard/guard/ledger.dart';
+import 'package:leetcode_guard/guard/safe_file.dart';
 import 'package:leetcode_guard/guard/signed_json.dart';
 
 /// One problem, as LeetCode's list has it.
