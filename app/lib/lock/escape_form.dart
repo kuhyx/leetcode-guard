@@ -45,11 +45,12 @@ class EscapeForm extends StatelessWidget {
             style: theme.body(AppPalette.textOnDark),
             cursorColor: AppPalette.accent,
             decoration: InputDecoration(
-              isDense: true,
-              filled: true,
-              fillColor: AppPalette.ink,
-              enabledBorder: line,
-              focusedBorder: refused
+              isDense: true, // one-look: lock window
+              filled: true, // one-look: lock window
+              fillColor: AppPalette.ink, // one-look: lock window
+              enabledBorder: line, // one-look: lock window
+              focusedBorder:
+                  refused // one-look: lock window
                   ? line
                   : line.copyWith(
                       borderSide: const BorderSide(color: AppPalette.accent),

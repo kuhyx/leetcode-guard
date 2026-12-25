@@ -118,7 +118,8 @@ class GlyphButton extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: size / 3),
           shape: const RoundedRectangleBorder(),
           splashFactory: NoSplash.splashFactory,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          tapTargetSize:
+              MaterialTapTargetSize.shrinkWrap, // one-look: lock window
         ),
         child: Text(glyph),
       ),

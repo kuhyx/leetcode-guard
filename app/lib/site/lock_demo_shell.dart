@@ -85,10 +85,6 @@ class _LockDemoPageState extends State<_LockDemoPage> {
                     ),
                     IconButton(
                       tooltip: 'Close',
-                      constraints: const BoxConstraints.tightFor(
-                        width: 48,
-                        height: 48,
-                      ),
                       icon: const Icon(Icons.close, semanticLabel: 'Close'),
                       onPressed: _close,
                     ),

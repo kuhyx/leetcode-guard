@@ -212,8 +212,6 @@ class _Bar extends StatelessWidget {
       key: const Key('pm-progress-bar'),
       value: value,
       color: colour,
-      minHeight: AppSpacing.sm,
-      borderRadius: BorderRadius.circular(AppRadius.sm),
       semanticsValue: value == null ? kUnknown : '${(value * 100).round()}%',
     );
   }
