@@ -257,16 +257,6 @@ def runs(start: str, now: datetime, probe_of: Any) -> list[dict[str, object]]:
         ),
         ("evening paid", "evening", [*solves[:4], ["credit"], ["wait", 3]]),
         (
-            "evening held",
-            "evening",
-            [
-                ["diagnose", "REMOTE_OUTAGE"],
-                *blind,
-                ["credit"],
-                *solves,
-            ],
-        ),
-        (
             "tomorrow",
             "tomorrow",
             [
