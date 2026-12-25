@@ -1,6 +1,7 @@
 /// The form that stands in for the harvest: the visitor types in a solve.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:leetcode_guard/site/rules.dart';
 import 'package:leetcode_guard/src/ui/difficulty_mark.dart';
 import 'package:material_ui/material_ui.dart';
@@ -67,9 +68,8 @@ class _LogDialogState extends State<_LogDialog> {
           selected: {_level},
           onSelectionChanged: (s) => setState(() => _level = s.first),
         ),
-        DropdownButtonFormField<String>(
+        AppMenuField<String>(
           initialValue: _lang,
-          isExpanded: true,
           decoration: const InputDecoration(prefixIcon: Icon(Icons.code)),
           items: [
             for (final lang in kLangs)
