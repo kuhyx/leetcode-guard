@@ -1,0 +1,5 @@
+[{"text": "", "clip": ""},
+{"text": "abc", "clip": "abc"},
+{"text": "abcd", "clip": "ab\u2026"},
+{"text": "\ud83d\ude00\ud83d\ude00\ud83d\ude00", "clip": "\ud83d\ude00\ud83d\ude00\ud83d\ude00"},
+{"text": "\ud83d\ude00\ud83d\ude00\ud83d\ude00\ud83d\ude00", "clip": "\ud83d\ude00\ud83d\ude00\u2026"}]

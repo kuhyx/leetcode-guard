@@ -1,0 +1,13 @@
+[{"file": null, "name": "Pool", "exists": false, "entries": 0, "age_days": null, "summary": "Pool: none"},
+{"file": "{", "name": "Pool", "exists": true, "entries": 0, "age_days": null, "summary": "Pool: 0 entries, unknown age"},
+{"file": "[]", "name": "Pool", "exists": true, "entries": 0, "age_days": null, "summary": "Pool: 0 entries, unknown age"},
+{"file": "{}", "name": "Pool", "exists": true, "entries": 0, "age_days": null, "summary": "Pool: 0 entries, unknown age"},
+{"file": "{\"rows\": 3, \"fetched_at\": true}", "name": "Pool", "exists": true, "entries": 0, "age_days": null, "summary": "Pool: 0 entries, unknown age"},
+{"file": "{\"rows\": [1, 2], \"fetched_at\": 1798113600.5}", "name": "Pool", "exists": true, "entries": 2, "age_days": 0.0, "summary": "Pool: 2 entries, 0.0 days old"},
+{"file": "{\"rows\": [1, 2], \"fetched_at\": 1798113605.5}", "name": "Pool", "exists": true, "entries": 2, "age_days": 0.0, "summary": "Pool: 2 entries, 0.0 days old"},
+{"file": "{\"rows\": [1, 2], \"fetched_at\": 1798027200.5}", "name": "Pool", "exists": true, "entries": 2, "age_days": 1.0, "summary": "Pool: 2 entries, 1.0 days old"},
+{"file": "{\"rows\": [1, 2], \"fetched_at\": 1798092000.5}", "name": "Pool", "exists": true, "entries": 2, "age_days": 0.25, "summary": "Pool: 2 entries, 0.2 days old"},
+{"file": "{\"rows\": [1, 2], \"fetched_at\": 1798048800.5}", "name": "Pool", "exists": true, "entries": 2, "age_days": 0.75, "summary": "Pool: 2 entries, 0.8 days old"},
+{"file": "{\"rows\": [1, 2], \"fetched_at\": 1798005600.5}", "name": "Pool", "exists": true, "entries": 2, "age_days": 1.25, "summary": "Pool: 2 entries, 1.2 days old"},
+{"file": "{\"rows\": [1, 2], \"fetched_at\": 1798100640.5}", "name": "Pool", "exists": true, "entries": 2, "age_days": 0.15, "summary": "Pool: 2 entries, 0.1 days old"},
+{"file": "{\"rows\": [1, 2], \"fetched_at\": 1797442272.5}", "name": "Pool", "exists": true, "entries": 2, "age_days": 7.77, "summary": "Pool: 2 entries, 7.8 days old"}]
