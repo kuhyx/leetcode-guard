@@ -1,0 +1,1 @@
+[{"calls": [[["exercise_hold", "--check"], false, ":9"], [["--url", "https://leetcode.com/problems/two-sum/"], false, ":9"], "tab\n", "close", "terminate", [["--tutor", "/learn/a"], false, ":9"], "close", "terminate", [["i3-msg", "mode \"default\""], false, ":9"]], "tabs": [true, false, false], "answer_s": 2.0}]

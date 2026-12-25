@@ -1,0 +1,12 @@
+[{"phase": "theory", "unit": "u", "review": false, "task": ["u", false], "done": [false, false, false, false, false, false, true, false]},
+{"phase": "theory", "unit": "u", "review": true, "task": ["u", false], "done": [false, false, false, false, false, false, true, false]},
+{"phase": "theory", "unit": "v", "review": false, "task": ["v", false], "done": [true, true, true, true, false, false, true, false]},
+{"phase": "theory", "unit": "v", "review": true, "task": ["v", false], "done": [true, true, true, true, false, false, true, false]},
+{"phase": "solve", "unit": "u", "review": false, "task": null, "done": [true, true, true, true, false, false, true, false]},
+{"phase": "solve", "unit": "u", "review": true, "task": ["u", true], "done": [true, true, true, true, false, false, true, false]},
+{"phase": "solve", "unit": "v", "review": false, "task": null, "done": [true, true, true, true, false, false, true, false]},
+{"phase": "solve", "unit": "v", "review": true, "task": ["v", true], "done": [true, true, true, true, false, false, true, false]},
+{"phase": "none", "unit": "u", "review": false, "task": null, "done": [false, false, false, false, false, false, true, false]},
+{"phase": "none", "unit": "u", "review": true, "task": ["u", true], "done": [false, false, false, false, false, false, true, false]},
+{"phase": "none", "unit": "v", "review": false, "task": null, "done": [false, false, false, false, false, false, true, false]},
+{"phase": "none", "unit": "v", "review": true, "task": ["v", true], "done": [false, false, false, false, false, false, true, false]}]

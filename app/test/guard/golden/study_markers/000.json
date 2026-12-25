@@ -1,0 +1,12 @@
+[{"base": "set", "content": null, "read": false, "gone": true, "written": true, "text": "{\"day\": \"2026-12-25\"}"},
+{"base": "set", "content": "{\"day\": \"2026-12-25\"}", "read": true, "gone": true, "written": true, "text": "{\"day\": \"2026-12-25\"}"},
+{"base": "set", "content": "{\"day\":\"2026-12-25\",\"more\":1}", "read": true, "gone": true, "written": true, "text": "{\"day\": \"2026-12-25\"}"},
+{"base": "set", "content": "{\"day\": \"2026-12-24\"}", "read": false, "gone": true, "written": true, "text": "{\"day\": \"2026-12-25\"}"},
+{"base": "set", "content": "{\"day\": 20261225}", "read": false, "gone": true, "written": true, "text": "{\"day\": \"2026-12-25\"}"},
+{"base": "set", "content": "[\"2026-12-25\"]", "read": false, "gone": true, "written": true, "text": "{\"day\": \"2026-12-25\"}"},
+{"base": "set", "content": "{", "read": false, "gone": true, "written": true, "text": "{\"day\": \"2026-12-25\"}"},
+{"base": "set", "content": "", "read": false, "gone": true, "written": true, "text": "{\"day\": \"2026-12-25\"}"},
+{"base": "set", "content": "\u00ff", "read": false, "gone": true, "written": true, "text": "{\"day\": \"2026-12-25\"}"},
+{"base": null, "content": null, "read": false, "gone": true, "written": false, "text": null},
+{"base": "", "content": null, "read": false, "gone": true, "written": false, "text": null},
+{"base": "relative", "content": null, "read": false, "gone": true, "written": false, "text": null}]
