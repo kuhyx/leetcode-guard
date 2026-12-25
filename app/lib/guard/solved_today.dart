@@ -60,7 +60,12 @@ SolvedToday solvedToday({
   try {
     raw = jsonDecode(utf8.decode(File(ledgerPath).readAsBytesSync()));
   } on FileSystemException catch (error) {
-    return _unreadable('cannot read the ledger at $ledgerPath: $error');
+    // Worded as Python's `OSError`: the status API publishes this sentence.
+    final why = error.osError;
+    return _unreadable(
+      'cannot read the ledger at $ledgerPath: '
+      "[Errno ${why?.errorCode}] ${why?.message}: '$ledgerPath'",
+    );
   } on FormatException catch (error) {
     return _unreadable('ledger at $ledgerPath is not valid JSON: $error');
   }

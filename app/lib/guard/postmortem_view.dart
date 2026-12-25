@@ -129,7 +129,8 @@ List<Json> readPostmortems(String tutor) {
 List<Json>? _readOrNull(String tutor) {
   try {
     return readPostmortems(tutor);
-  } on Exception catch (error) {
+  } on Object catch (error) {
+    // Python catches every Exception, TypeError among them.
     guardLog('post-mortem view failed, section unknown: $error');
     return null;
   }
