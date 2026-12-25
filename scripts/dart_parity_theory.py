@@ -23,7 +23,7 @@ from dart_parity_study import (
     SUBJECT,
     UNITS,
     Home,
-    _old_phase,
+    old_phase,
     _pool,
     _solves,
     write_golden,
@@ -197,7 +197,7 @@ def _paid(rng: random.Random, home: Home) -> list[object]:
     return rows
 
 
-def _fill(rng: random.Random, home: TutorHome) -> list[dict[str, object]]:
+def fill(rng: random.Random, home: TutorHome) -> list[dict[str, object]]:
     """Write every file of a case; answers the tutor's minutes."""
     ledger = _solves(rng, home)
     solved = ledger["entries"]
@@ -250,10 +250,10 @@ def _poll(home: TutorHome, now: datetime) -> dict[str, object]:
 def _case(rng: random.Random, folder: Path) -> dict[str, object]:
     """Two looks at one home, then its due cards and a trial post-mortem."""
     home = TutorHome(folder)
-    minutes = _fill(rng, home)
+    minutes = fill(rng, home)
     with home.patched():
         ledger = load_ledger(home.path("guard_ledger"), key_file=home.key)
-        _old_phase(rng, home, gather_phase(ledger, key_file=home.key))
+        old_phase(rng, home, gather_phase(ledger, key_file=home.key))
         first = _poll(home, NOW)
         home.files.clear()
         home.put_rows("ledger", minutes + _minutes(rng, 20))
@@ -298,7 +298,7 @@ def shown() -> list[dict[str, object]]:
     return cases
 
 
-def _shown_files(rng: random.Random) -> dict[str, str]:
+def shown_files(rng: random.Random) -> dict[str, str]:
     """The three files as texts, some of them damaged."""
     ids = [f"c{n}" for n in range(6)]
     cards: dict[str, object] = {
@@ -344,7 +344,7 @@ def _shown_files(rng: random.Random) -> dict[str, str]:
 
 def _shown_case(rng: random.Random, home: TutorHome) -> dict[str, object]:
     """One tutor folder, and what the lock would show of it."""
-    texts = _shown_files(rng)
+    texts = shown_files(rng)
     (home.folder / "subjects" / SUBJECT).mkdir(parents=True)
     for name, text in texts.items():
         (home.folder / name).write_text(text, encoding="utf-8")

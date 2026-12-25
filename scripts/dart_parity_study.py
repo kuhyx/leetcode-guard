@@ -237,7 +237,7 @@ def _solves(rng: random.Random, home: Home) -> dict[str, object]:
     return {"version": 1, "entries": rows}
 
 
-def _old_phase(rng: random.Random, home: Home, now: PhaseState | None) -> None:
+def old_phase(rng: random.Random, home: Home, now: PhaseState | None) -> None:
     """The phase file as an earlier run left it, sometimes edited or odd."""
     if rng.random() < 0.15:
         return
@@ -270,7 +270,7 @@ def _phase_case(rng: random.Random, folder: Path) -> dict[str, object]:
     with home.patched():
         ledger = load_ledger(home.path("ledger"), key_file=home.key)
         state = gather_phase(ledger, key_file=home.key)
-        _old_phase(rng, home, state)
+        old_phase(rng, home, state)
         before = _phase_file.read_phase(home.key)
         answer: dict[str, object] = {
             "files": dict(home.files),
