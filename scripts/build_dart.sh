@@ -1,13 +1,14 @@
 #!/bin/bash
 # ============================================================================
-# build_dart.sh -- build the Dart guard and put it in place as one copy.
+# build_dart.sh -- build the Dart guard and coach and put them in place as one
+# copy.
 #
 # Usage: scripts/build_dart.sh [--force] [root]
 #   root     where the copies live (default ~/.local/lib/leetcode-guard)
 #   --force  build even when the current copy is made from the same files
 #
 # The result is <root>/<stamp>/{bin,cli,lock,hold,share} and the link
-# <root>/current, which the systemd units run. A copy and not app/build: a
+# <root>/current, which the systemd units and the coach's commands run. A copy and not app/build: a
 # later build or `flutter clean` must not pull files away from a lock that is
 # up, and a branch somebody checks out must not become the live guard.
 #
@@ -16,7 +17,7 @@
 # after the whole copy is on the disk: a build that fails changes nothing.
 # Old copies go, except the newest two and any that a process still runs.
 #
-# Test seams: BUILD_DART, BUILD_FLUTTER, BUILD_PROC_ROOT, BUILD_CLUSTERS.
+# Test seams: BUILD_DART, BUILD_FLUTTER, BUILD_PROC_ROOT.
 # ============================================================================
 
 set -euo pipefail
@@ -27,10 +28,10 @@ readonly APP_DIR="${REPO_DIR}/app"
 readonly DART="${BUILD_DART:-dart}"
 readonly FLUTTER="${BUILD_FLUTTER:-flutter}"
 readonly PROC_ROOT="${BUILD_PROC_ROOT:-/proc}"
-# The coach's own file: its package stays in utils.
-readonly CLUSTERS="${BUILD_CLUSTERS:-${HOME}/src/utils/leetcode_coach/leetcode_coach/clusters.json}"
 readonly SHARED=(curriculum.json delayed_checks.json)
-readonly PROGRAMS=(leetcode_guard leetcode_guard_web)
+# The coach's folder: its data, and the texts the programs read.
+readonly COACH_DATA=(toolbox.json answer_key.json clusters.json)
+readonly PROGRAMS=(leetcode_guard leetcode_guard_web leetcode_coach)
 readonly KEEP=2
 
 log() { printf 'build_dart: %s\n' "$1" >&2; }
@@ -43,7 +44,8 @@ source_stamp() {
         cd "$REPO_DIR"
         find app/lib app/bin app/linux app/pubspec.yaml app/pubspec.lock \
             scripts/build_dart.sh scripts/leetcode_guard_run.sh \
-            "${SHARED[@]/#/leetcode_guard/}" "$CLUSTERS" \
+            scripts/leetcode_coach_run.sh coach \
+            "${SHARED[@]/#/leetcode_guard/}" \
             -type f -not -path '*/ephemeral/*' -print0 \
             | LC_ALL=C sort -z | xargs -0 sha256sum
     } | sha256sum | cut -c1-16
@@ -78,17 +80,27 @@ build_programs() {
     done
     cp -R build/dart/hold/bundle/. "$out/hold/"
     cp -R build/linux/x64/release/bundle/. "$out/lock/"
-    cp "${SHARED[@]/#/${REPO_DIR}/leetcode_guard/}" "$CLUSTERS" "$out/share/"
+    cp "${SHARED[@]/#/${REPO_DIR}/leetcode_guard/}" \
+        "${COACH_DATA[@]/#/${REPO_DIR}/coach/}" "${REPO_DIR}"/coach/*.md \
+        "$out/share/"
+    cp -R "${REPO_DIR}/coach/skeletons" "$out/share/"
     install -m 755 "${REPO_DIR}/scripts/leetcode_guard_run.sh" \
         "$out/bin/leetcode-guard"
+    install -m 755 "${REPO_DIR}/scripts/leetcode_coach_run.sh" \
+        "$out/bin/leetcode-coach"
 }
 
-# What systemd and the lock start must be there before the link moves.
+# What systemd, the lock and the coach start or read must be there before the
+# link moves.
 check_copy() {
-    local copy="$1" program
+    local copy="$1" program data
     for program in bin/leetcode-guard cli/bin/leetcode_guard cli/bin/leetcode_guard_web \
-        hold/bin/exercise_hold lock/leetcode_guard_lock; do
+        hold/bin/exercise_hold lock/leetcode_guard_lock \
+        bin/leetcode-coach cli/bin/leetcode_coach; do
         [[ -x "$copy/$program" ]] || fail "the build made no $program"
+    done
+    for data in "${COACH_DATA[@]}" SKILL.md CLAUDE-post-mortem.md skeletons; do
+        [[ -e "$copy/share/$data" ]] || fail "the build made no share/$data"
     done
 }
 

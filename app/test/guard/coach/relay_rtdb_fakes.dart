@@ -14,9 +14,15 @@ class FakeRtdb {
 
   String get url => 'http://127.0.0.1:${server.port}';
 
+  /// Serves until the test ends.
   Future<void> start() async {
-    server = await HttpServer.bind('127.0.0.1', 0);
+    await open();
     addTearDown(() => server.close(force: true));
+  }
+
+  /// Serves until [server] is closed (also outside a test).
+  Future<void> open() async {
+    server = await HttpServer.bind('127.0.0.1', 0);
     server.listen(_serve);
   }
 

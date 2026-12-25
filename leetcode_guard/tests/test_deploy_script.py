@@ -91,6 +91,20 @@ def test_an_app_edit_does_not_block_the_deploy(sandbox: Env, tmp_path: Path) -> 
     assert edit.read_text(encoding="utf-8") == "mine\n"
 
 
+def test_a_toolbox_entry_does_not_block_the_deploy(
+    sandbox: Env, tmp_path: Path
+) -> None:
+    """`leetcode-coach toolbox add` writes into the live clone: the entry stays."""
+    head = push_new_commit(sandbox, tmp_path)
+    toolbox = sandbox.live / "coach" / "toolbox.json"
+    toolbox.write_text("mine\n", encoding="utf-8")
+    proc = run_deploy(sandbox)
+    assert proc.returncode == 0, proc.stderr
+    assert "coach/toolbox.json holds entries" in proc.stderr
+    assert git(sandbox.live, "rev-parse", "HEAD").strip() == head
+    assert toolbox.read_text(encoding="utf-8") == "mine\n"
+
+
 @pytest.mark.parametrize("name", ["app/lib/guard/rules.dart", "app/pubspec.yaml"])
 def test_an_edit_of_the_guards_own_sources_refuses(sandbox: Env, name: str) -> None:
     """The live guard is built from them: half an edit must not go live."""
@@ -180,3 +194,22 @@ def test_claude_md_names_the_script() -> None:
     text = (REPO / "CLAUDE.md").read_text(encoding="utf-8")
     assert "- deploy: `scripts/deploy.sh`" in text
     assert os.access(SCRIPT, os.X_OK)
+
+
+def test_a_coach_program_that_does_not_run_fails_the_deploy(tmp_path: Path) -> None:
+    """The relay unit, the skill and the Stop hook all start this program."""
+    sandbox = make_sandbox(tmp_path)
+    proc = run_deploy(sandbox, COACH_EXIT="1")
+    assert proc.returncode != 0
+    assert "leetcode-coach does not run" in proc.stderr
+
+
+def test_a_coach_link_that_leads_elsewhere_fails_the_deploy(tmp_path: Path) -> None:
+    """A link still on the old package means the old coach is live."""
+    sandbox = make_sandbox(tmp_path)
+    link = tmp_path / ".local" / "bin" / "leetcode"
+    link.unlink()
+    link.symlink_to("/usr/bin/true")
+    proc = run_deploy(sandbox)
+    assert proc.returncode != 0
+    assert "does not lead to" in proc.stderr

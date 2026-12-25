@@ -1,6 +1,6 @@
 /// Dev only: drives the REAL coach relay through the app's own desktop path
 /// (the wrapper's `/coach/*` proxy and [WrapperCoachTransport]), so the
-/// client is checked against `leetcode_coach/relay/`, not against a fake
+/// client is checked against `lib/guard/coach/`, not against a fake
 /// written by the same hand.
 ///
 /// Run by `tool/coach_live_check.sh`, which starts the relay on a spare

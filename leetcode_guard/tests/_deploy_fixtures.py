@@ -14,7 +14,7 @@ from pathlib import Path
 import shutil
 import subprocess
 
-from leetcode_guard.tests._fake_guard import fake_guard
+from leetcode_guard.tests._fake_guard import fake_coach, fake_guard
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "scripts" / "deploy.sh"
@@ -73,6 +73,18 @@ def _exe(path: Path, body: str) -> None:
     path.chmod(0o755)
 
 
+def _link_coach(home: Path, live: Path, program: Path) -> None:
+    """The three links that install.sh makes for the coach."""
+    for link, target in (
+        (".claude/skills/leetcode", live / "coach"),
+        (".local/bin/leetcode", live / "scripts" / "leetcode"),
+        (".local/bin/leetcode-coach", program),
+    ):
+        path = home / link
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.symlink_to(target)
+
+
 def make_sandbox(tmp_path: Path) -> Env:
     """A bare origin, a clean live clone of it, and the fakes."""
     seed = tmp_path / "seed"
@@ -81,7 +93,14 @@ def make_sandbox(tmp_path: Path) -> Env:
     git(seed, "config", "user.email", "t@t")
     git(seed, "config", "user.name", "t")
     _exe(seed / "install.sh", '#!/bin/bash\necho "install.sh $*" >> "$FAKE_LOG"\n')
-    for name in ("app/README.md", "app/pubspec.yaml", "app/lib/guard/rules.dart"):
+    for name in (
+        "app/README.md",
+        "app/pubspec.yaml",
+        "app/lib/guard/rules.dart",
+        "coach/SKILL.md",
+        "coach/toolbox.json",
+        "scripts/leetcode",
+    ):
         path = seed / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("one\n", encoding="utf-8")
@@ -102,6 +121,7 @@ def make_sandbox(tmp_path: Path) -> Env:
     cgroup.mkdir(parents=True)
     (cgroup / "memory.swap.max").write_text("0\n", encoding="utf-8")
     fake_guard(tmp_path)
+    _link_coach(tmp_path, live, fake_coach(tmp_path))
     log = tmp_path / "calls.log"
     log.touch()
     env = {

@@ -40,6 +40,8 @@ _PROGRAMS = (
     "bin/leetcode-guard",
     "cli/bin/leetcode_guard",
     "cli/bin/leetcode_guard_web",
+    "bin/leetcode-coach",
+    "cli/bin/leetcode_coach",
     "hold/bin/exercise_hold",
     "lock/leetcode_guard_lock",
 )
@@ -106,7 +108,7 @@ class Box:
 def box(tmp_path: Path) -> Box:
     """The repo, the fake SDK and an empty /proc."""
     repo = tmp_path / "repo"
-    for name in ("build_dart.sh", "leetcode_guard_run.sh"):
+    for name in ("build_dart.sh", "leetcode_guard_run.sh", "leetcode_coach_run.sh"):
         (repo / "scripts").mkdir(parents=True, exist_ok=True)
         shutil.copy2(SCRIPTS / name, repo / "scripts" / name)
     for name in (
@@ -117,12 +119,16 @@ def box(tmp_path: Path) -> Box:
         "app/pubspec.lock",
         "leetcode_guard/curriculum.json",
         "leetcode_guard/delayed_checks.json",
+        "coach/toolbox.json",
+        "coach/answer_key.json",
+        "coach/clusters.json",
+        "coach/SKILL.md",
+        "coach/CLAUDE-post-mortem.md",
+        "coach/skeletons/DOCS-sql.md",
     ):
         path = repo / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(name, encoding="utf-8")
-    clusters = tmp_path / "clusters.json"
-    clusters.write_text("{}", encoding="utf-8")
     _exe(tmp_path / "sdk/dart", _FAKE_DART)
     _exe(tmp_path / "sdk/flutter", _FAKE_FLUTTER)
     (tmp_path / "proc").mkdir()
@@ -136,7 +142,6 @@ def box(tmp_path: Path) -> Box:
             "BUILD_DART": str(tmp_path / "sdk/dart"),
             "BUILD_FLUTTER": str(tmp_path / "sdk/flutter"),
             "BUILD_PROC_ROOT": str(tmp_path / "proc"),
-            "BUILD_CLUSTERS": str(clusters),
         },
     )
 
@@ -147,7 +152,13 @@ def test_the_copy_holds_every_program_and_shared_file(box: Box) -> None:
     live = box.root / "current"
     for program in _PROGRAMS:
         assert (live / program).stat().st_mode & 0o100, program
+    assert (live / "share" / "skeletons" / "DOCS-sql.md").is_file()
     assert {path.name for path in (live / "share").iterdir()} == {
+        "CLAUDE-post-mortem.md",
+        "SKILL.md",
+        "answer_key.json",
+        "skeletons",
+        "toolbox.json",
         "clusters.json",
         "curriculum.json",
         "delayed_checks.json",
@@ -162,15 +173,18 @@ def test_nothing_new_costs_no_build(box: Box) -> None:
     assert box.calls().count(" build ") == before
 
 
-@pytest.mark.parametrize("change", ["source", "clusters", "version"])
+@pytest.mark.parametrize("change", ["source", "clusters", "skeleton", "version"])
 def test_a_change_makes_a_new_copy(box: Box, change: str) -> None:
-    """Sources, the coach's clusters and the Dart version all count."""
+    """Sources, the coach's data and texts and the Dart version all count."""
     first = box.built()
     extra = {}
     if change == "source":
         box.source.write_text("new", encoding="utf-8")
     elif change == "clusters":
-        (box.tmp / "clusters.json").write_text("[]", encoding="utf-8")
+        (box.tmp / "repo/coach/clusters.json").write_text("[]", encoding="utf-8")
+    elif change == "skeleton":
+        sheet = box.tmp / "repo/coach/skeletons/DOCS-sql.md"
+        sheet.write_text("new", encoding="utf-8")
     else:
         extra = {"FAKE_VERSION": "2"}
     second = box.built(**extra)
@@ -189,10 +203,16 @@ def test_force_never_touches_the_copy_that_may_be_running(box: Box) -> None:
 
 @pytest.mark.parametrize(
     "broken",
-    ["bin/leetcode_guard.dart", "leetcode_guard_web", "exercise_hold", "linux"],
+    [
+        "bin/leetcode_guard.dart",
+        "leetcode_guard_web",
+        "leetcode_coach",
+        "exercise_hold",
+        "linux",
+    ],
 )
 def test_a_failed_build_changes_nothing(box: Box, broken: str) -> None:
-    """The four builds run side by side; each one's failure must count."""
+    """The builds run side by side; each one's failure must count."""
     first = box.built()
     box.source.write_text("broken", encoding="utf-8")
     proc = box.build(FAKE_FAIL=broken)
@@ -258,3 +278,18 @@ def test_only_the_code_75_opens_the_window(box: Box, code: int, log: list[str]) 
     )
     assert out.read_text(encoding="utf-8").splitlines() == log
     assert proc.returncode == (4 if code == 75 else code)
+
+
+def test_the_coach_command_runs_the_program_of_its_copy(box: Box) -> None:
+    """Through the link `current`, with every argument passed on."""
+    box.built()
+    live = box.root / "current"
+    _exe(live / "cli/bin/leetcode_coach", '#!/bin/bash\necho "$0 $*"\nexit 3\n')
+    proc = subprocess.run(
+        [str(live / "bin/leetcode-coach"), "fetch", "two sum"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 3
+    assert proc.stdout == f"{live.resolve()}/cli/bin/leetcode_coach fetch two sum\n"

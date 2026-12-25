@@ -2,12 +2,12 @@
 # ============================================================================
 # install.sh -- install leetcode-guard for real use.
 #
-# The guard is Dart: scripts/build_dart.sh makes a copy of its programs under
-# ~/.local/lib/leetcode-guard, and the systemd units run that copy.
+# The guard and the coach are Dart: scripts/build_dart.sh makes a copy of their
+# programs under ~/.local/lib/leetcode-guard, and the systemd units run that
+# copy.
 #
 # The Python package goes into the SYSTEM python's user site-packages, not a
-# venv: the coach (relay, `leetcode` command, Stop hook) and focus_project
-# still import it from there. Testing in a dev venv and shipping to
+# venv: focus_project still imports it from there. Testing in a dev venv and shipping to
 # /usr/bin/python3 is how diet_guard was silently dead for three days, so the
 # imports are verified with that exact interpreter.
 #
@@ -56,7 +56,7 @@ install_key() {
 build_guard() {
     local -a force=()
     [[ "${INSTALL_FORCE:-0}" == 1 ]] && force=(--force)
-    "$GUARD_BUILD" "${force[@]}" || fail "the Dart guard did not build"
+    "$GUARD_BUILD" "${force[@]}" || fail "the Dart programs did not build"
     # The same command by hand as in the units.
     mkdir -p "${HOME}/.local/bin"
     ln -sfn "$GUARD_LIVE/bin/leetcode-guard" "${HOME}/.local/bin/leetcode-guard"
@@ -80,8 +80,7 @@ preserve_editable() {
     # `pip install -e .` resolves our pinned `<name> @ git+...` dependencies
     # and installs them NON-editably, silently replacing an editable install
     # pointing at ~/src/utils/<name>. That breaks live editing across every
-    # consumer (gatelock: all four lockers; leetcode_coach: the relay, the
-    # Stop hook, the `leetcode` command), and it is invisible until someone
+    # consumer (gatelock: all four lockers), and it is invisible until someone
     # edits the library and wonders why nothing changed. Caught twice by hand
     # for gatelock; now handled here for both.
     local module="$1" src="$2"
@@ -173,11 +172,11 @@ install_units() {
 
 install_coach_relay() {
     # The app's guided coaching (DOCS-coach-relay.md): the desktop reaches it
-    # on 127.0.0.1:8777, the phone through RTDB. Import-checked with the
-    # interpreter the unit runs, for the same reason as verify_imports.
+    # on 127.0.0.1:8777, the phone through RTDB. The unit runs the built
+    # program, so that is what has to be there.
     log "installing the coach relay (leetcode-coach-relay.service)"
-    "$SYSTEM_PYTHON" -c 'import leetcode_coach.relay' \
-        || fail "leetcode_coach.relay does not import with $SYSTEM_PYTHON"
+    [[ -x "$GUARD_LIVE/bin/leetcode-coach" ]] \
+        || fail "no coach program at $GUARD_LIVE/bin/leetcode-coach"
     mkdir -p "$UNIT_DIR"
     install -m 644 "$REPO_DIR/leetcode-coach-relay.service" "$UNIT_DIR/"
     systemctl --user daemon-reload
@@ -235,10 +234,9 @@ main() {
     preserve_editable gatelock "$GATELOCK_SRC"
     preserve_editable leetcode_coach "$COACH_SRC"
     verify_imports
-    # The /leetcode skill and the `leetcode` command live in the leetcode_coach
-    # package (~/src/utils/leetcode_coach, a pinned dependency);
-    # after verify_imports, because the Stop-hook shim in ~/.claude/hooks runs
-    # `/usr/bin/python3 -P -m leetcode_coach.stop_gate` and needs the import.
+    # The /leetcode skill, the `leetcode` command and `leetcode-coach`, which
+    # the skill texts and the Stop hook in ~/.claude/hooks run; after
+    # build_guard, which makes the program.
     "${REPO_DIR}/scripts/link_leetcode_coach.sh"
     ensure_hmac_key
     install_units

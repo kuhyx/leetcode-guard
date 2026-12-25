@@ -4,11 +4,11 @@ Documentation=file://%h/src/leetcode-guard/DOCS-coach-relay.md
 
 [Service]
 Type=simple
-# System python + user site-packages; no WorkingDirectory/PYTHONPATH/venv (CLAUDE.md).
+# The built program of the live copy (scripts/build_dart.sh); no WorkingDirectory.
 # A user unit's PATH lacks ~/.local/bin: without it `claude` is missing, every turn an "outage".
 # /usr/bin holds the `node` that run-code uses (not an nvm one, which this PATH never sees).
 Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin
-ExecStart=/usr/bin/python3 -m leetcode_coach.relay
+ExecStart=%h/.local/lib/leetcode-guard/current/bin/leetcode-coach relay
 # SIGTERM to the relay only (it drains the running request); spares the claude child (tutor).
 KillMode=mixed
 Restart=always

@@ -2,16 +2,19 @@
 # ============================================================================
 # deploy.sh -- the `- deploy:` line in CLAUDE.md: make origin/main live.
 #
-# The live guard is the copy that scripts/build_dart.sh makes from the clone at
-# ~/src/leetcode-guard; the coach still imports the Python package from that
-# clone (editable install). So a deploy is:
+# The live guard and coach are the copy that scripts/build_dart.sh makes from
+# the clone at ~/src/leetcode-guard; the /leetcode skill reads coach/ in that
+# clone, and focus_project imports the Python package from it (editable
+# install). So a deploy is:
 #   1. fast-forward that clone (refuse a diverged tree or a dirty deployed
 #      path: concurrent sessions edit it, so never stash, reset or merge).
 #      The guard's own sources in app/ count as deployed; another session's
-#      uncommitted edits to the rest of app/ (the phone and web app) are
-#      pulled past and kept; git refuses a pull that would overwrite one;
-#   2. run install.sh from it (guard, package, units, coach relay, tray, MCP
-#      venv). The guard is built only when its sources changed.
+#      uncommitted edits to the rest of app/ (the phone and web app), and
+#      toolbox entries that a coaching session added, are pulled past and
+#      kept; git refuses a pull that would overwrite one;
+#   2. run install.sh from it (guard and coach, package, units, coach relay,
+#      coach links, tray, MCP venv). The copy is built only when its sources
+#      changed.
 #      Its two pip phases run side by side and are skipped while their stamps
 #      match, which keeps a deploy under the 60 s action cap (2026-11-21: 68 s).
 #      `deploy.sh --force` reinstalls both;
@@ -46,7 +49,11 @@ readonly PATHS=(leetcode-guard-snapshot.path)
 
 # What scripts/build_dart.sh builds the guard from, inside app/.
 readonly GUARD_SOURCES=(app/lib app/bin app/linux app/pubspec.yaml app/pubspec.lock)
+# A coaching session adds entries here (`leetcode-coach toolbox add`): that
+# must not stop the next deploy.
+readonly TOOLBOX=coach/toolbox.json
 readonly GUARD="${HOME}/.local/lib/leetcode-guard/current/bin/leetcode-guard"
+readonly COACH="${HOME}/.local/lib/leetcode-guard/current/bin/leetcode-coach"
 
 log() { printf 'deploy: %s\n' "$1" >&2; }
 fail() { printf 'deploy: FAILED -- %s\n' "$1" >&2; exit 1; }
@@ -54,14 +61,16 @@ fail() { printf 'deploy: FAILED -- %s\n' "$1" >&2; exit 1; }
 update_clone() {
     [[ -d "$LIVE_DIR/.git" ]] || fail "no git clone at $LIVE_DIR"
     local dirty
-    dirty="$(git -C "$LIVE_DIR" status --porcelain -- . ':(exclude)app' &&
+    dirty="$(git -C "$LIVE_DIR" status --porcelain -- . ':(exclude)app' ":(exclude)$TOOLBOX" &&
         git -C "$LIVE_DIR" status --porcelain -- "${GUARD_SOURCES[@]}")"
     if [[ -n "$dirty" ]]; then
         printf '%s\n' "$dirty" >&2
         fail "live clone $LIVE_DIR is dirty; commit or remove the edits, nothing was touched"
     fi
     git -C "$LIVE_DIR" pull --ff-only --quiet \
-        || fail "pull in $LIVE_DIR is not a fast-forward (or would overwrite an app/ edit); nothing was reset"
+        || fail "pull in $LIVE_DIR is not a fast-forward (or would overwrite an app/ or $TOOLBOX edit); nothing was reset"
+    [[ -z "$(git -C "$LIVE_DIR" status --porcelain -- "$TOOLBOX")" ]] \
+        || log "note: $TOOLBOX holds entries that are not committed yet; kept"
     log "live clone at $(git -C "$LIVE_DIR" log -1 --format='%h %s')"
 }
 
@@ -137,8 +146,24 @@ check_guard() {
     log "ok: the guard answers from $(readlink -f "$GUARD")"
 }
 
+check_coach() {
+    # The program that the relay, the skill and the Stop hook start (--help of
+    # a subcommand reads and writes nothing), and the three links to it.
+    "$COACH" review --help >/dev/null 2>&1 || fail "health: $COACH does not run"
+    local path target
+    while read -r path target; do
+        [[ -e "$path" && "$(readlink -f "$path")" == "$(readlink -f "$target")" ]] \
+            || fail "health: $path does not lead to $target"
+    done <<EOF_LINKS
+${HOME}/.claude/skills/leetcode $LIVE_DIR/coach
+${HOME}/.local/bin/leetcode $LIVE_DIR/scripts/leetcode
+${HOME}/.local/bin/leetcode-coach $COACH
+EOF_LINKS
+    log "ok: the coach answers from $(readlink -f "$COACH")"
+}
+
 check_imports() {
-    # The coach relay must load the package from the live clone; anything else
+    # focus_project must load the package from the live clone; anything else
     # means it runs code this deploy did not update.
     local where live
     where="$(cd / && "$SYSTEM_PYTHON" -P -c 'import leetcode_guard, leetcode_guard._cli, gatelock; print(leetcode_guard.__file__)')" \
@@ -161,6 +186,7 @@ main() {
     probe_url web "$WEB_URL" '"ok": true'
     probe_url relay "$RELAY_URL" '"beat"'
     check_guard
+    check_coach
     check_imports
     log "health OK"
 }

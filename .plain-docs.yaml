@@ -1,4 +1,7 @@
 lang: en
+# coach/ is the folder of the /leetcode skill: Claude reads it, not people.
+exclude:
+  - coach/*
 names:
   kuhy: kuhy owns this repo.
   LeetCode: LeetCode hosts code tasks and checks each solve.

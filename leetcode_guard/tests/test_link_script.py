@@ -2,7 +2,8 @@
 
 Run against a throwaway HOME: the script must never be pointed at the real
 ~/.claude from a test. The coach package dir is a fake one in tmp
-(``LEETCODE_COACH_DIR``), except in the test of the real lookup.
+(``LEETCODE_COACH_DIR``), except in the test of the default; the built program
+is a fake one under the throwaway HOME.
 """
 
 from __future__ import annotations
@@ -13,18 +14,21 @@ import subprocess
 
 import pytest
 
+from leetcode_guard.tests._fake_guard import COACH, fake_coach
+
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "scripts" / "link_leetcode_coach.sh"
-SYSTEM_PYTHON = "/usr/bin/python3"
-PROBE = "import leetcode_coach, os; print(os.path.dirname(leetcode_coach.__file__))"
+LAUNCHER = REPO / "scripts" / "leetcode"
 
 
-def _run(home: Path, coach: Path | None = None) -> subprocess.CompletedProcess[str]:
+def _run(
+    home: Path, coach: Path | None = None, *, built: bool = True
+) -> subprocess.CompletedProcess[str]:
     env = {"HOME": str(home), "PATH": "/usr/bin:/bin"}
-    if coach is None:
-        env["PYTHONUSERBASE"] = str(Path.home() / ".local")
-    else:
+    if coach is not None:
         env["LEETCODE_COACH_DIR"] = str(coach)
+    if built:
+        fake_coach(home)
     return subprocess.run(
         [str(SCRIPT)], env=env, capture_output=True, text=True, check=False
     )
@@ -32,13 +36,10 @@ def _run(home: Path, coach: Path | None = None) -> subprocess.CompletedProcess[s
 
 @pytest.fixture(name="coach")
 def fixture_coach(tmp_path: Path) -> Path:
-    """A stand-in for the installed package dir: the skill body and the launcher."""
+    """A stand-in for the repo's coach folder: the skill body."""
     root = tmp_path.parent / f"{tmp_path.name}-coach"
     root.mkdir()
     (root / "SKILL.md").write_text("---\nname: leetcode\n---\n", encoding="utf-8")
-    launcher = root / "leetcode"
-    launcher.write_text("#!/bin/sh\n", encoding="utf-8")
-    launcher.chmod(0o755)
     return root.resolve()
 
 
@@ -57,7 +58,10 @@ def test_fresh_home_gets_both_links(tmp_path: Path, coach: Path) -> None:
     skill = tmp_path / ".claude" / "skills" / "leetcode"
     assert skill.is_symlink()
     assert skill.resolve() == coach
-    assert (tmp_path / ".local" / "bin" / "leetcode").resolve() == coach / "leetcode"
+    assert (tmp_path / ".local" / "bin" / "leetcode").resolve() == LAUNCHER
+    assert (tmp_path / ".local" / "bin" / "leetcode-coach").resolve() == (
+        tmp_path / COACH
+    ).resolve()
     assert _run(tmp_path, coach).returncode == 0  # idempotent
 
 
@@ -76,7 +80,7 @@ def test_old_skill_dir_is_backed_up_outside_skills(tmp_path: Path, coach: Path) 
         "leetcode"
     ]
     assert (tmp_path / ".claude" / "skills" / "leetcode").resolve() == coach
-    assert bin_link.resolve() == coach / "leetcode"
+    assert bin_link.resolve() == LAUNCHER
 
 
 def test_existing_symlink_is_repointed(tmp_path: Path, coach: Path) -> None:
@@ -113,23 +117,17 @@ def test_regular_file_at_the_command_is_refused(tmp_path: Path, coach: Path) -> 
     assert not bin_file.is_symlink()
 
 
-def test_without_an_override_it_links_what_the_system_python_imports(
-    tmp_path: Path,
-) -> None:
-    """Without an override the skill links to the package the system python imports."""
-    user_base = {"PYTHONUSERBASE": str(Path.home() / ".local")}
-    probe = subprocess.run(
-        [SYSTEM_PYTHON, "-P", "-c", PROBE],
-        env=user_base,
-        capture_output=True,
-        text=True,
-        check=False,
-        cwd="/",
-    )
-    if probe.returncode != 0:
-        pytest.skip("the system python has no leetcode_coach (CI)")
-    installed = Path(probe.stdout.strip()).resolve()
+def test_without_an_override_it_links_the_repo_folder(tmp_path: Path) -> None:
+    """Without an override the skill links to coach/ beside the script."""
     proc = _run(tmp_path)
     assert proc.returncode == 0, proc.stderr
-    assert (tmp_path / ".claude" / "skills" / "leetcode").resolve() == installed
-    assert os.access(installed / "leetcode", os.X_OK)
+    assert (tmp_path / ".claude" / "skills" / "leetcode").resolve() == REPO / "coach"
+    assert os.access(LAUNCHER, os.X_OK)
+
+
+def test_without_a_built_program_nothing_is_linked(tmp_path: Path, coach: Path) -> None:
+    """Links to a program that is not there would break the command."""
+    proc = _run(tmp_path, coach, built=False)
+    assert proc.returncode == 1
+    assert "no program at" in proc.stderr
+    assert not (tmp_path / ".claude").exists()

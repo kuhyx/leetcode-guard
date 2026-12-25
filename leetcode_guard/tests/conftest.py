@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from datetime import date
 import importlib
+import os
 import sys
 import tkinter as tk
 from typing import TYPE_CHECKING
@@ -82,6 +83,18 @@ def _no_error_hooks(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     )
     monkeypatch.setattr(_errors.error_report.INSTALLED, "reporter", reporter)
     monkeypatch.setattr(_errors.SLOT, "reporter", None)
+
+
+@pytest.fixture(autouse=True)
+def _own_git(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep a test's git commands inside the folder they name.
+
+    A push from a linked worktree gives GIT_DIR to its hooks, and so to this
+    suite. ``git -C <tmp> init`` then changed the real clone: on 2026-12-25 it
+    became bare, with the user "t".
+    """
+    for name in [one for one in os.environ if one.startswith("GIT_")]:
+        monkeypatch.delenv(name)
 
 
 @pytest.fixture(autouse=True)

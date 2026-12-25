@@ -3,15 +3,15 @@
 # ============================================================================
 # The app's desktop coach path against the REAL relay, in one call.
 #
-# Starts leetcode_coach.tests._live_relay (the real relay; claude, Firebase,
-# LeetCode, Ollama and Anki faked; every file under a temp dir) on a free
-# loopback port, never 8777, then drives it through the wrapper's proxy with
-# tool/coach_live_check.dart, and tears everything down on exit.
+# Starts tool/coach_live_relay.dart (the real relay; claude, Firebase,
+# LeetCode, the free models and Anki faked; every file under a temp dir) on a
+# free loopback port, never 8777, then drives it through the wrapper's proxy
+# with tool/coach_live_check.dart, and tears everything down on exit.
 #
 # Usage: coach_live_check.sh flow|slow [FIXTURES_DIR]
 #   flow  a session up to step 4 (relay pace 0.5 s, so it fits one call)
 #   slow  one 35 s coach turn through a wrapper with a 30 s per-call timeout
-# Needs: python3 (system, with this repo's deps), node, dart.
+# Needs: node, dart.
 # ============================================================================
 
 set -euo pipefail
@@ -59,11 +59,13 @@ write_script() {
 
 wait_for_file() {
 	local file="$1" _
-	for _ in $(seq 100); do
+	for _ in $(seq 300); do
 		[[ -s ${file} ]] && return 0
+		kill -0 "${RELAY_PID}" 2>/dev/null || break
 		sleep 0.1
 	done
-	die "relay did not start (see ${WORK}/relay.log)"
+	tail -20 "${WORK}/relay.log" >&2
+	die "the relay did not start"
 }
 
 main() {
@@ -75,9 +77,14 @@ main() {
 	esac
 	[[ -z ${fixtures} ]] || mkdir -p "${fixtures}"
 	write_script "${scenario}"
+	# Compiled outside the package: it is started once per call, and the
+	# package's build hooks do not go with `dart compile`.
+	cp "${APP_DIR}/tool/fake_claude.dart" "${WORK}/"
+	dart compile exe -o "${WORK}/fake_claude" "${WORK}/fake_claude.dart" >/dev/null ||
+		die "the fake claude does not compile"
 	(
-		cd "${REPO_DIR}"
-		export LEETCODE_CLAUDE_BIN="${REPO_DIR}/leetcode_coach/tests/_fake_claude.py"
+		cd "${APP_DIR}"
+		export LEETCODE_CLAUDE_BIN="${WORK}/fake_claude"
 		export FAKE_CLAUDE_DIR="${WORK}/claude"
 		LEETCODE_NODE_BIN="$(command -v node)" || die "needs node"
 		export LEETCODE_NODE_BIN
@@ -87,7 +94,7 @@ main() {
 		export LEETCODE_COACH_RELAY_DIR="${WORK}/relay"
 		export LEETCODE_COACH_SESSIONS_DIR="${WORK}/sessions"
 		export LEETCODE_COACH_CARDS_DRY_RUN=1
-		exec /usr/bin/python3 -m leetcode_coach.tests._live_relay 0 "${WORK}" "${pace}"
+		exec dart run tool/coach_live_relay.dart 0 "${WORK}" "${REPO_DIR}/coach" "${pace}"
 	) >"${WORK}/relay.log" 2>&1 &
 	RELAY_PID=$!
 	wait_for_file "${WORK}/ready"
