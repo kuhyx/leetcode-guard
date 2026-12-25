@@ -1,0 +1,5 @@
+[{"question": {"title": "T", "content": "<p>Do it</p>", "isPaidOnly": false, "questionFrontendId": "1", "difficulty": "Easy", "titleSlug": "t", "topicTags": [], "codeSnippets": [], "exampleTestcases": "", "hints": []}, "got": ["T", "# 1. T (Easy)\nTags: none\nLanguages available: none\n\nDo it\n"]},
+{"question": {"title": "T", "content": "<p>Do it</p>", "isPaidOnly": true, "questionFrontendId": "1", "difficulty": "Easy", "titleSlug": "t", "topicTags": [], "codeSnippets": [], "exampleTestcases": "", "hints": []}, "got": null},
+{"question": {"title": "T", "content": "", "isPaidOnly": false, "questionFrontendId": "1", "difficulty": "Easy", "titleSlug": "t", "topicTags": [], "codeSnippets": [], "exampleTestcases": "", "hints": []}, "got": null},
+{"question": null, "got": null},
+{"question": "raise", "got": null}]

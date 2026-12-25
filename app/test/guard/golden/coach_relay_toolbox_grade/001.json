@@ -1,0 +1,2 @@
+[{"slug": "two", "picks": ["sum", "heap", "stack"], "grade": "partial", "feedback": "The operation you need also has these properties, which no pick has:\n- lookup: find a seen value at once\nFewer picks: more than one of these is not needed."},
+{"slug": "two", "picks": ["nope", "hash map"], "grade": "partial", "feedback": "The operation you need also has these properties, which no pick has:\n- extreme: give the extreme next"}]

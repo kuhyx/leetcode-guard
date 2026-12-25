@@ -1,0 +1,5 @@
+[{"case": {"name": "ok"}, "out": {"built": 2, "deck": "LeetCode", "error": null}, "logged": [{"event": "postmortem", "cards": 2}]},
+{"case": {"name": "dry", "dry": true}, "out": {"built": 2, "deck": "LeetCode", "error": null}, "logged": []},
+{"case": {"name": "none", "missing": "no toolbox entry 'x'"}, "out": {"built": 0, "deck": "LeetCode", "error": "no cards: no toolbox entry 'x'"}, "logged": []},
+{"case": {"name": "bad", "errors": ["card 1: empty", "card 2: long"]}, "out": {"built": 0, "deck": "LeetCode", "error": "cards rejected: card 1: empty; card 2: long"}, "logged": []},
+{"case": {"name": "lost", "fail": "disk full"}, "out": {"built": 0, "deck": "LeetCode", "error": "delivery failed: disk full"}, "logged": []}]
