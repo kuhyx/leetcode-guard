@@ -26,6 +26,7 @@ WORK="$(mktemp -d "${TMPDIR:-/tmp}/verify_dart_lock.XXXXXX")"
 readonly WORK
 readonly START_TENTHS=600
 readonly STOP_TENTHS=50
+readonly DRAW_SECONDS=30
 failed=0
 server=""
 lock=""
@@ -101,10 +102,18 @@ start_lock() {
     return 1
 }
 
-picture() { import -window root "$WORK/$1.png"; }
-
-# More than one colour: something is drawn.
-is_drawn() { (($(identify -format '%k' "$WORK/$1.png") > 8)); }
+# More than a few colours: something is drawn. A PC that is busy, or that draws
+# without its graphics card (as on this screen), needs seconds for the first
+# picture: the window is black until then.
+is_drawn() {
+    local second
+    for ((second = 0; second < DRAW_SECONDS; second++)); do
+        sleep 1
+        import -window root "$WORK/$1.png"
+        (($(identify -format '%k' "$WORK/$1.png") > 8)) && return 0
+    done
+    return 1
+}
 
 [[ -x "$GUARD" ]] || {
     printf 'verify_dart_lock: no guard at %s\n' "$GUARD" >&2
@@ -138,8 +147,6 @@ DISPLAY=":$(<"$WORK/display")"
 export DISPLAY
 
 check "the demo opens a window" start_lock demo
-sleep 2
-picture demo
 check "the demo's window has a drawing" is_drawn demo
 kill -TERM "$lock"
 check "the demo ends when it is stopped" over_within "$STOP_TENTHS"
@@ -149,8 +156,6 @@ start_lock seed --production
 check "the first run locks nothing" over_within "$START_TENTHS"
 
 check "the timer's run opens a window" start_lock production --production
-sleep 2
-picture production
 check "the lock has a drawing" is_drawn production
 check "the lock holds the keyboard and the mouse" test "$(grabs)" = "held held"
 kill -TERM "$lock"
