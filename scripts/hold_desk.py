@@ -1,7 +1,7 @@
 """A hidden desktop with a real i3, for the checks of the exercise screen.
 
-Shared by ``scripts/verify_exercise_hold.py`` and ``scripts/verify_lock_hold.py``
-(``scripts/`` is not a package). Xvfb with an access cookie, like the real
+Shared by ``verify_exercise_hold.py``, ``verify_search_tab.py`` and tutor's
+``scripts/e2e_gate_hold.py``. Xvfb with an access cookie, like the real
 desktop, a stand-in page, and a stand-in Claude that tries to break out.
 """
 
@@ -15,7 +15,7 @@ import sys
 import time
 from typing import Any
 
-APP = Path(__file__).resolve().parent.parent.parent / "app"
+APP = Path(__file__).resolve().parent.parent / "app"
 HOLD = APP / "build" / "hold" / "bundle" / "bin" / "exercise_hold"
 URL = "https://leetcode.com/problems/two-sum/"
 WINDOW = "import sys,tkinter as t;r=t.Tk();r.title(sys.argv[1]);r.mainloop()"
