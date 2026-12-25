@@ -1,0 +1,4 @@
+[{"ok": true, "at": 5, "state_rev": 2, "data": {"a": 1}},
+{"ok": false, "at": 1, "code": "x", "error": "y", "retry": false},
+{"ok": false, "at": 1, "code": "rate_limited", "error": "y", "retry": true, "retry_after_ms": 3000},
+[true, true, false]]
