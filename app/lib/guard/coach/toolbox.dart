@@ -105,7 +105,8 @@ Entry _entry(Object? raw) {
   throw const FormatException('every entry needs a string name');
 }
 
-Toolbox _typed(Object? raw) {
+/// [raw] as a typed toolbox. Throws [FormatException] when it is none.
+Toolbox typedToolbox(Object? raw) {
   if (raw is! Map<String, Object?> || raw['entries'] is! List<Object?>) {
     throw const FormatException(
       'the toolbox must be an object with an entries list',
@@ -129,7 +130,7 @@ Toolbox _typed(Object? raw) {
 /// The typed toolbox at [path], or an empty one, so the gates fail open.
 Toolbox loadToolboxSafe(String path) {
   try {
-    return _typed(readJsonFile(path));
+    return typedToolbox(readJsonFile(path));
   } on Exception catch (error) {
     guardLog('toolbox $path is unusable, checks fail open: $error');
     return const Toolbox();

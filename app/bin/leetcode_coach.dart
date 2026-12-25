@@ -1,6 +1,7 @@
 /// `leetcode_coach`: the /leetcode coach, one program for what Python had as
 /// modules (`repl`, `relay`, `stop_gate`, `fetch_problem`, `history`,
-/// `make_cards`, `toolbox_cards`, `review_cli`, `eval_local`).
+/// `make_cards`, `toolbox_cards`, `review_cli`, `eval_local`), and `call`,
+/// through which tutor uses the coach's rules.
 ///
 /// Only wiring: the rules live in `lib/guard/coach`.
 library;
@@ -22,6 +23,7 @@ import 'package:leetcode_guard/guard/coach/local_coach.dart';
 import 'package:leetcode_guard/guard/coach/local_session.dart';
 import 'package:leetcode_guard/guard/coach/make_cards.dart';
 import 'package:leetcode_guard/guard/coach/phase.dart';
+import 'package:leetcode_guard/guard/coach/program_calls.dart';
 import 'package:leetcode_guard/guard/coach/relay_app.dart';
 import 'package:leetcode_guard/guard/coach/relay_config.dart';
 import 'package:leetcode_guard/guard/coach/repl.dart';
@@ -40,10 +42,10 @@ import 'package:leetcode_guard/guard/shipped.dart';
 
 const _usage =
     'usage: leetcode-coach '
-    '{repl,relay,stop-gate,fetch,history,cards,toolbox,review,eval} ...';
+    '{repl,relay,stop-gate,fetch,history,cards,toolbox,review,eval,call} ...';
 
 /// The subcommands whose warnings reach stderr.
-const _loud = {'relay', 'stop-gate', 'toolbox', 'review'};
+const _loud = {'relay', 'stop-gate', 'toolbox', 'review', 'call'};
 
 void main(List<String> argv) {
   final errors = installErrors();
@@ -132,11 +134,32 @@ Future<int> _run(List<String> argv) async {
         ).main(rest);
       case 'eval':
         return await _eval();
+      case 'call':
+        return await _call(rest);
     }
   }
   stderr.writeln(_usage);
   return 2;
 }
+
+Future<int> _call(List<String> rest) => programCall(
+  rest,
+  ProgramCalls(
+    shipped: _shipped,
+    toolbox: _toolbox,
+    logs: _logs(),
+    delivery: _delivery(),
+    models: realModels(),
+    dryRun: cardsDryRun(),
+  ),
+  read: () async {
+    // The other program answers only what has reached it.
+    await stdout.flush();
+    return _line();
+  },
+  out: stdout,
+  err: stderr,
+);
 
 Future<int> _relay() {
   final models = realModels();

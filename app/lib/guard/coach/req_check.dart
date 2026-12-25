@@ -78,6 +78,10 @@ class Models {
 
   /// A structured model function in haiku's place.
   final ModelAsk? model;
+
+  /// The same models with [ask] in haiku's place.
+  Models asking(ModelAsk ask) =>
+      Models(claude: claude, limitHit: limitHit, free: free, model: ask);
 }
 
 // Where the object that opens at [start] closes, or null.
