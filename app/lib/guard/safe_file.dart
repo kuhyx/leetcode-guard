@@ -19,6 +19,7 @@ const _closeOnExec = 0x80000;
 const _onlyNew = 0x80;
 const _onlyOwner = 0x180; // 0600
 const int _exclusiveNow = 0x2 | 0x4;
+const _unlock = 0x8;
 
 @Native<Int32 Function(Pointer<Uint8>, Int32, VarArgs<(Uint32,)>)>(
   symbol: 'open',
@@ -93,7 +94,12 @@ class FileLock {
 
   /// Gives the lock back. The file stays.
   void release() {
-    if (_descriptor case final descriptor?) _close(descriptor);
+    if (_descriptor case final descriptor?) {
+      // A program being started right now has a copy of the descriptor for a
+      // moment, and closing ours alone would leave the lock with it.
+      _flock(descriptor, _unlock);
+      _close(descriptor);
+    }
     _descriptor = null;
   }
 }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ffi';
 import 'dart:io';
 
 import 'package:leetcode_guard/guard/safe_file.dart';
@@ -31,6 +32,12 @@ String _python(String path) =>
     '${Process.runSync('python3', ['-c', _ask, path]).stdout}'.trim();
 
 Future<void> _noWait(Duration _) async {}
+
+@Native<Int32 Function(Int32)>(symbol: 'dup')
+external int _dup(int descriptor);
+
+@Native<Int32 Function(Int32)>(symbol: 'close')
+external int _close(int descriptor);
 
 void main() {
   test('a written file is whole and only for its owner', () {
@@ -105,5 +112,19 @@ void main() {
     );
     expect(await take(), isNull);
     expect(log.single, contains('cannot open the lock'));
+  });
+
+  test('a released lock is free while a starting program has a copy', () {
+    final home = Directory.systemTemp.createTempSync('lg_lock_copy');
+    addTearDown(() => home.deleteSync(recursive: true));
+    final path = '${home.path}/own.lock';
+    final lock = FileLock.tryTake(path)!;
+    final copy = _dup(int.parse(lock.heldFile.split('/').last));
+    addTearDown(() => _close(copy));
+    expect(FileLock.tryTake(path), isNull);
+    lock.release();
+    final next = FileLock.tryTake(path);
+    expect(next, isNotNull);
+    next!.release();
   });
 }
