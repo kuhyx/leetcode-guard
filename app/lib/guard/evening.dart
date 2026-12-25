@@ -25,8 +25,9 @@ const exitEndEvening = 10;
 /// this unit, so stopping the daytime one would leave it up.
 const eveningStopCommand = 'systemctl --user stop evening-gates.service';
 
-/// Waits for an X server, and says whether one came.
-typedef XWait = Future<bool> Function(Duration timeout);
+/// Waits for an X server, and says whether one came. No time: one look; null:
+/// for as long as it takes.
+typedef XWait = Future<bool> Function(Duration? timeout);
 
 /// Today's answer from the ledger; null when it could not be checked.
 bool? _paidToday(String ledgerPath, String keyFile, DateTime now) {

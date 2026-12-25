@@ -36,7 +36,7 @@ void main() {
       if (paid) put('$home/l', all.first['ledger'] as String);
       var out = StringBuffer();
       var err = StringBuffer();
-      final waited = <Duration>[];
+      final waited = <Duration?>[];
       final early = await eveningPreflight(
         '$home/l',
         keyFile: '$home/key',

@@ -47,17 +47,26 @@ class UnitView {
     this.fixCard,
   });
 
-  /// The view on [day]. Never throws: when something cannot be read or goes
+  /// The view on [day], by [ledgerPath] when it is not the real ledger (a
+  /// demo). Never throws: when something cannot be read or goes
   /// wrong, the last signed phase is shown, with no counts and no cards.
   factory read({
     required GuardFiles files,
     required HmacKey? key,
     required Curriculum? curriculum,
     required Day day,
+    String? ledgerPath,
   }) {
     final phaseFile = PhaseFile(files.phase, key);
     try {
-      final live = _live(files, key, curriculum, day, phaseFile);
+      final live = _live(
+        Ledger.load(ledgerPath ?? files.ledger, key),
+        files,
+        key,
+        curriculum,
+        day,
+        phaseFile,
+      );
       if (live != null) return live;
     } on Object catch (error, trace) {
       guardLog(
@@ -80,13 +89,13 @@ class UnitView {
   }
 
   static UnitView? _live(
+    Ledger ledger,
     GuardFiles files,
     HmacKey? key,
     Curriculum? curriculum,
     Day day,
     PhaseFile phaseFile,
   ) {
-    final ledger = Ledger.load(files.ledger, key);
     final tutor = TutorFiles(files.tutor, key);
     final state = gatherPhase(
       ledger: ledger,
