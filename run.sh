@@ -6,13 +6,14 @@
 # Usage: ./run.sh [--no-install] [--no-gui] [--status options...]
 #   --no-install   skip the dependency step
 #   --no-gui       print the status only; open no window
-#   anything else  is passed to `python3 -m leetcode_guard --status`
+#   anything else  is passed to `leetcode-guard --status`
 #                  (e.g. --by 31.12.2026, --goal Easy=900)
 # Exit: --status's own code -- 0 unlocked, 1 locked, 2 cannot verify.
 #
 # The dependency step is install.sh's own functions (sourced, not copied):
-# the editable pip install into the system python's user site, the
-# editable-gatelock restore, and the import check with /usr/bin/python3.
+# the Dart guard's copy, the editable pip install into the system python's
+# user site (the coach reads the ledger through it), the editable-gatelock
+# restore, and the import check with /usr/bin/python3.
 # systemd units, the coach relay and the tray are install.sh's job alone.
 #
 # The window is app/tool/leetcode_guard_app.sh (the tray's left click),
@@ -33,6 +34,7 @@ readonly APP_LOG="${XDG_STATE_HOME:-${HOME}/.local/state}/leetcode-guard-app/run
 source "${RUN_DIR}/install.sh"
 
 install_dependencies() {
+    build_guard
     install_package
     preserve_editable gatelock "$GATELOCK_SRC"
     preserve_editable leetcode_coach "$COACH_SRC"
@@ -67,7 +69,7 @@ main_run() {
     if ((install)); then
         install_dependencies
     fi
-    "$SYSTEM_PYTHON" -m leetcode_guard --status "${status_args[@]}" || status=$?
+    "$GUARD_LIVE/bin/leetcode-guard" --status "${status_args[@]}" || status=$?
     if ((gui)); then
         open_app
     fi

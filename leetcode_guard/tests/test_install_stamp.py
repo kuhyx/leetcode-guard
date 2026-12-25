@@ -15,6 +15,7 @@ import subprocess
 
 import pytest
 
+from leetcode_guard.tests._fake_guard import fake_build
 from leetcode_guard.tests._stamp_fixtures import assert_damaged_stamp_reinstalls
 
 REPO = Path(__file__).resolve().parents[2]
@@ -73,6 +74,7 @@ class Sandbox:
             "PATH": "/usr/bin:/bin",
             "PY_LOG": str(self.root / "py.log"),
             "INSTALL_PYTHON": str(self.root / "python3"),
+            "INSTALL_BUILD": fake_build(self.root),
             "SITE_LISTING": str(self.root / "site.txt"),
         }
         if import_fail:

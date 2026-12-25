@@ -1,19 +1,19 @@
-# We move LeetCode Guard to Dart
+# Dart runs LeetCode Guard
 
-I want the full app in Dart.
-The work has parts.
-Python runs a part until Dart does the same thing.
-Then we switch that part to Dart.
+Dart runs the lock, the web server and the commands.
+The `systemd` units start a built copy in `~/.local/lib/leetcode-guard/current`.
+The coach is still Python, and it reads the ledger through the old package.
+So we keep the old package on the PC until the coach moves too.
 
 | Part | Job | State |
 | --- | --- | --- |
-| 0 | Ledger, price, debt, off days | Dart has it, Python runs it |
-| 1 | Study, theory, tutor files | Dart has it, Python runs it |
-| 2 | LeetCode client | not yet |
-| 3 | Web server | not yet |
-| 4 | Command line | not yet |
-| 5 | Lock window | not yet |
-| 6 | Switch, then delete the Python | not yet |
+| 0 | Ledger, price, debt, off days | Dart runs it |
+| 1 | Study, theory, tutor files | Dart runs it |
+| 2 | LeetCode client | Dart runs it |
+| 3 | Web server | Dart runs it |
+| 4 | Command line, harvest, `MCP` server | Dart runs it |
+| 5 | Lock window | Dart runs it |
+| 6 | Move the coach, then delete the Python | not yet |
 
 You find the code in `app/lib/guard/`.
 You find the tests in `app/test/guard/`.
@@ -21,6 +21,20 @@ This code does not use Flutter.
 Dart writes the same files as Python.
 Dart reads the free days and the sick days.
 Dart does not write them.
+
+## You build the live copy
+
+```bash
+scripts/build_dart.sh
+```
+
+It does nothing when the files did not change.
+A lock that is up keeps its own copy.
+This command then checks a real lock on a fake screen:
+
+```bash
+scripts/verify_dart_lock.sh
+```
 
 ## You run the tests
 

@@ -109,6 +109,7 @@ class GlyphButton extends StatelessWidget {
       waitDuration: const Duration(milliseconds: 500),
       child: TextButton(
         onPressed: onPressed,
+        // one-look: the look of gatelock/_theme.py; a low screen gets it smaller
         style: TextButton.styleFrom(
           backgroundColor: fill,
           foregroundColor: style.color,

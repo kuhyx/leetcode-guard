@@ -2,16 +2,20 @@
 # ============================================================================
 # install.sh -- install leetcode-guard for real use.
 #
-# Installs into the SYSTEM python's user site-packages, not a venv, because
-# that is what the systemd unit actually runs. Testing in a dev venv and
-# shipping to /usr/bin/python3 is how diet_guard was silently dead for three
-# days, so this script verifies the imports with the exact interpreter the
-# service will use.
+# The guard is Dart: scripts/build_dart.sh makes a copy of its programs under
+# ~/.local/lib/leetcode-guard, and the systemd units run that copy.
 #
-# Idempotent. Safe to re-run after any change. The system-python pip is skipped
-# while its stamp matches, and the MCP venv setup (scripts/setup_mcp.sh, same
-# idea) runs beside it (scripts/install_mcp_phase.sh). `--force` reinstalls
-# both whatever the stamps say.
+# The Python package goes into the SYSTEM python's user site-packages, not a
+# venv: the coach (relay, `leetcode` command, Stop hook) and focus_project
+# still import it from there. Testing in a dev venv and shipping to
+# /usr/bin/python3 is how diet_guard was silently dead for three days, so the
+# imports are verified with that exact interpreter.
+#
+# Idempotent. Safe to re-run after any change. The build is skipped while the
+# sources match, the system-python pip while its stamp matches, and the MCP
+# venv setup (scripts/setup_mcp.sh, same idea) runs beside them
+# (scripts/install_mcp_phase.sh). `--force` redoes all three whatever the
+# stamps say.
 # ============================================================================
 
 set -euo pipefail
@@ -24,6 +28,9 @@ readonly HMAC_KEY="/etc/workout-locker/hmac.key"
 readonly GATELOCK_SRC="${HOME}/src/utils/gatelock"
 readonly COACH_SRC="${HOME}/src/utils/leetcode_coach"
 readonly RUNTIME_IMPORTS="import leetcode_guard, leetcode_coach, gatelock, crdt_sync, nacl, argon2, sickdays, focus_project, kuhy_credit, requests, genanki"
+# What the units run. The build command is a seam for tests only.
+readonly GUARD_LIVE="${HOME}/.local/lib/leetcode-guard/current"
+readonly GUARD_BUILD="${INSTALL_BUILD:-${REPO_DIR}/scripts/build_dart.sh}"
 # What the last verified install was made from. The install is editable, so
 # code edits never need it; only pyproject.toml or a moved repo does, and
 # redoing it re-cloned the utils monorepo once per git pin on every deploy.
@@ -44,6 +51,15 @@ install_key() {
         cat "$REPO_DIR/pyproject.toml" 2>/dev/null || true
         "$SYSTEM_PYTHON" -m pip list --user --format=freeze 2>/dev/null || true
     } | sha256sum | cut -d' ' -f1
+}
+
+build_guard() {
+    local -a force=()
+    [[ "${INSTALL_FORCE:-0}" == 1 ]] && force=(--force)
+    "$GUARD_BUILD" "${force[@]}" || fail "the Dart guard did not build"
+    # The same command by hand as in the units.
+    mkdir -p "${HOME}/.local/bin"
+    ln -sfn "$GUARD_LIVE/bin/leetcode-guard" "${HOME}/.local/bin/leetcode-guard"
 }
 
 install_package() {
@@ -214,6 +230,7 @@ main() {
     fi
     use_disk_tmpdir
     start_mcp_setup
+    build_guard
     install_package
     preserve_editable gatelock "$GATELOCK_SRC"
     preserve_editable leetcode_coach "$COACH_SRC"
@@ -229,7 +246,7 @@ main() {
     install_tray
     "${REPO_DIR}/scripts/install_nudge_extension.sh"
     finish_mcp_setup
-    log "done. Try: python3 -m leetcode_guard --check"
+    log "done. Try: leetcode-guard --check"
 }
 
 # Sourced by run.sh for the dependency steps alone; executed, it installs all.

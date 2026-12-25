@@ -2,8 +2,8 @@
   "mcpServers": {
     "leetcode-guard": {
       "type": "stdio",
-      "command": "${HOME}/.venvs/leetcode-guard-mcp/bin/python",
-      "args": ["-m", "leetcode_guard._mcp"],
+      "command": "${HOME}/.local/lib/leetcode-guard/current/bin/leetcode-guard",
+      "args": ["mcp"],
       "env": {}
     }
   }

@@ -4,26 +4,22 @@ After=graphical-session.target
 
 [Service]
 Type=simple
-# No WorkingDirectory / PYTHONPATH: leetcode_guard is installed into the user
-# site-packages (pip install --user --break-system-packages -e .), so plain
-# /usr/bin/python3 finds it. A WorkingDirectory would make the checked-out
-# branch the running config, which is how a feature branch becomes a live
-# deployment by accident.
+# The copy that scripts/build_dart.sh made last, never the checked-out tree:
+# that is how a feature branch becomes a live deployment by accident.
 Environment=DISPLAY=:0
 Environment=XAUTHORITY=%h/.Xauthority
 # No ExecStartPre sleep: the run itself waits for an X server, for as long as
-# that takes (gatelock.wait_for_x_server, unbounded). A fixed delay is either
-# too short on a slow boot or wasted on a fast one.
-ExecStart=/usr/bin/python3 -m leetcode_guard --production
+# that takes (waitForXServer in app/lib/guard/before_window.dart). A fixed
+# delay is either too short on a slow boot or wasted on a fast one.
+ExecStart=%h/.local/lib/leetcode-guard/current/bin/leetcode-guard --production
 # If the exercise screen was killed with the lock, i3's shortcuts are still off.
 ExecStopPost=-/usr/bin/i3-msg mode default
 # Never swapped (2026-11-22, perf.slow tk.mainloop c890f31a, up to 1.7 s).
 # The idle lock had 57 MB in swap; with zram full its pages went to the disk
-# swapfiles, and under build load every Tk tick waited on swap-in. Only the
+# swapfiles, and under build load every tick of its loop waited on swap-in. Only the
 # swap limit works here: MemoryLow/MemoryMin are capped by user.slice's
 # memory.low=0 (root's config), and mlockall by the 8 MB memlock limit.
-# The browser Open starts runs in its own scope (_browser.py), not in here.
-# scripts/verify_stall_swap.py is the red/green check.
+# The browser Open starts runs in its own scope (browser.dart), not in here.
 MemorySwapMax=0
 Restart=on-failure
 RestartSec=2s

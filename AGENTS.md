@@ -2,11 +2,12 @@
 
 Read this before changing anything; most of it is something that already went wrong once.
 
-## The deployment path is system python
+## The live guard is a built Dart copy
 
-`/usr/bin/python3` plus user site-packages: **not** a venv, no `WorkingDirectory`, no `PYTHONPATH`.
-`install.sh` verifies imports with that interpreter (a dev venv left diet_guard dead three days).
-`~/.venvs/leetcode-guard-mcp` is only for the MCP server.
+`scripts/build_dart.sh` builds `app/` into `~/.local/lib/leetcode-guard/<stamp>`; units, tray, evening chain and MCP
+run its link `current`, never the checkout. `bin/leetcode-guard` is the one command; exit 75 inside it = open the window.
+The Python package stays installed for `/usr/bin/python3` (**not** a venv): the coach and focus_project import it.
+`~/.venvs/leetcode-guard-mcp` is only for the tests of the old Python MCP server.
 
 ## Never break these
 
@@ -75,8 +76,8 @@ anything else means LOCKED. `verify_restart_study.py` proves it. No strip clock;
 the tutor until `_tutor_task.py` reads its unit as done ("cannot check" is not done). Off until
 i3 has the mode `exercise`; any failure opens the plain browser. After a change run
 `scripts/verify_lock_hold.py`, and `verify_search_tab.py` for the extra tab. `DOCS-unclosable-screen.md`.
-**The rules are moving to Dart** (`app/lib/guard/`, no Flutter in it; `DOCS-dart-port.md`: what is done, how to
-check). Until a unit has switched, Python decides: change a ported rule in both, then run `scripts/dart_parity.py`.
+**Dart decides** (`app/lib/guard/`, no Flutter in it; `DOCS-dart-port.md`: how to check). The Python only serves
+the coach: change a rule in both, then run `scripts/dart_parity.py`. After a lock change: `scripts/verify_dart_lock.sh`.
 **The phone holds only what kuhy opened** (`app/lib/src/hold/`): never before LeetCode's first known reply,
 never without the 30 s press as a way out; a silent LeetCode lets go. `isLockTaskPermitted` false = not held, say so.
 
@@ -211,7 +212,7 @@ deploy from the working tree.
 
 ## Commands
 
-- run: `python3 -m leetcode_guard._web_server`
+- run: `dart run app/bin/leetcode_guard_web.dart leetcode_guard/curriculum.json`
 - deploy: `scripts/deploy.sh`
 - test: `python3 -m pytest -n auto -q --dist worksteal`
 - nightly: `scripts/nightly.sh`

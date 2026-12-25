@@ -21,6 +21,7 @@ class EscapeForm extends StatelessWidget {
 
   Widget _field(WayOutField field, String sign, {int lines = 1}) {
     final refused = form.refused == field;
+    // one-look: the look of gatelock/_theme.py; a low screen gets it smaller
     final line = OutlineInputBorder(
       borderRadius: BorderRadius.zero,
       borderSide: refused

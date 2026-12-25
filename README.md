@@ -88,7 +88,7 @@ So the lock still shows the list with the `network` down.
 ## You can add an optional sign in
 
 ```bash
-python3 -m leetcode_guard --login
+leetcode-guard --login
 ```
 
 The tool asks for two values, and you paste them in.
@@ -189,10 +189,9 @@ It tells you that the data can be old.
 ## One script sets up the tool
 
 ```bash
-./install.sh                 # it runs with the host python, and it sets up user timers
+./install.sh                 # it builds the Dart guard, and it sets up user timers
                              # one timer runs the lock, and one runs the `harvest` job each minute
                              # it adds a state API on `loopback` (`-web.service`)
-bash scripts/setup_mcp.sh    # optional: it adds the read-only MCP server
 ```
 
 `WantedBy=graphical-session.target` arms the gate when you sign in.
@@ -253,21 +252,21 @@ leetcode-guard-status --state      # it prints the shade of the tray icon: `ok`,
 ## These commands drive the tool
 
 ```bash
-python3 -m leetcode_guard              # it shows a demo lock, safe with a local grab and a close button
-python3 -m leetcode_guard --production # it runs the real lock
-python3 -m leetcode_guard --production --evening  # it runs a step of the night chain (`_evening.py`)
-                                                  # it gives back 0 when paid, 10 at the night's end, 3 with no `X`
-python3 -m leetcode_guard --check      # it shows the whole choice for this day, and it writes nothing
-python3 -m leetcode_guard --status     # it reads your place in the ledger from disk, with no network
-python3 -m leetcode_guard --status --by 31.12.2026  # it adds the solve counts and a plan
-python3 -m leetcode_guard --status --by 31.07.2027 --price 1 --goal Easy=837  # it shows which price lands the goal
-python3 -m leetcode_guard --tomorrow   # it shows the lock of the next day, so you can pay it now
-python3 -m leetcode_guard --probe      # it shows live API data
-python3 -m leetcode_guard --login      # it stores the cookies, but only if they pass a check
-python3 -m leetcode_guard --sync       # it does a push and a join of the ledger through `crdt_sync`
-python3 -m leetcode_guard --backfill-difficulty [--max-fetch 25]  # it sets the price of each solved task
-python3 -m leetcode_guard --flagged [--json]  # it lists long solves of taught `theory`, so you can check them
-                                              # `MCP` gives the same list through `get_flagged`
+leetcode-guard              # it shows a demo lock, safe with a local grab and a close button
+leetcode-guard --production # it runs the real lock
+leetcode-guard --production --evening  # it runs a step of the night chain (`_evening.py`)
+                                   # it gives back 0 when paid, 10 at the night's end, 3 with no `X`
+leetcode-guard --check      # it shows the whole choice for this day, and it writes nothing
+leetcode-guard --status     # it reads your place in the ledger from disk, with no network
+leetcode-guard --status --by 31.12.2026  # it adds the solve counts and a plan
+leetcode-guard --status --by 31.07.2027 --price 1 --goal Easy=837  # it shows which price lands the goal
+leetcode-guard --tomorrow   # it shows the lock of the next day, so you can pay it now
+leetcode-guard --probe      # it shows live API data
+leetcode-guard --login      # it stores the cookies, but only if they pass a check
+leetcode-guard --sync       # it does a push and a join of the ledger through `crdt_sync`
+leetcode-guard --backfill-difficulty [--max-fetch 25]  # it sets the price of each solved task
+leetcode-guard --flagged [--json]  # it lists long solves of taught `theory`, so you can check them
+                               # `MCP` gives the same list through `get_flagged`
 ```
 
 You should try `--check` first.

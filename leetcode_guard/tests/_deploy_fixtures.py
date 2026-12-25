@@ -14,6 +14,8 @@ from pathlib import Path
 import shutil
 import subprocess
 
+from leetcode_guard.tests._fake_guard import fake_guard
+
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "scripts" / "deploy.sh"
 GIT = shutil.which("git") or "/usr/bin/git"
@@ -79,8 +81,10 @@ def make_sandbox(tmp_path: Path) -> Env:
     git(seed, "config", "user.email", "t@t")
     git(seed, "config", "user.name", "t")
     _exe(seed / "install.sh", '#!/bin/bash\necho "install.sh $*" >> "$FAKE_LOG"\n')
-    (seed / "app").mkdir()
-    (seed / "app" / "pubspec.yaml").write_text("name: app\n", encoding="utf-8")
+    for name in ("app/README.md", "app/pubspec.yaml", "app/lib/guard/rules.dart"):
+        path = seed / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("one\n", encoding="utf-8")
     git(seed, "add", ".")
     git(seed, "commit", "-qm", "one")
     origin = tmp_path / "origin.git"
@@ -97,6 +101,7 @@ def make_sandbox(tmp_path: Path) -> Env:
     cgroup = tmp_path / "cgroup" / "lock"
     cgroup.mkdir(parents=True)
     (cgroup / "memory.swap.max").write_text("0\n", encoding="utf-8")
+    fake_guard(tmp_path)
     log = tmp_path / "calls.log"
     log.touch()
     env = {

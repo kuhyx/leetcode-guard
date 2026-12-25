@@ -2,7 +2,7 @@
 Description=Export the status snapshot now (local copy for the PC app, then Firebase)
 
 # Started by leetcode-guard-snapshot.path. Display-only: --push-snapshot
-# never decides, charges or credits (_snapshot_push.py).
+# never decides, charges or credits (app/lib/guard/snapshot_push.dart).
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/python3 -m leetcode_guard --push-snapshot
+ExecStart=%h/.local/lib/leetcode-guard/current/bin/leetcode-guard --push-snapshot

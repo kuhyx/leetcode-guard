@@ -14,6 +14,8 @@ from pathlib import Path
 import shutil
 import subprocess
 
+from leetcode_guard.tests._fake_guard import fake_build
+
 REPO = Path(__file__).resolve().parents[2]
 _STEPS = (
     "link_leetcode_coach.sh",
@@ -63,6 +65,7 @@ def _run_main(tmp_path: Path) -> tuple[subprocess.CompletedProcess[str], list[st
             "TMPDIR": str(shared_tmp),  # stands in for the /tmp tmpfs
             "TMP_LOG": str(log),
             "INSTALL_PYTHON": str(python),
+            "INSTALL_BUILD": fake_build(tmp_path),
         },
         capture_output=True,
         text=True,

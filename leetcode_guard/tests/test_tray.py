@@ -17,6 +17,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from leetcode_guard.tests._fake_guard import LIVE
+
 TRAY_PATH = Path(__file__).resolve().parents[2] / "scripts" / "leetcode_guard_tray.py"
 
 
@@ -73,9 +75,11 @@ def test_the_launcher_is_the_status_apps(tray: Any):
     )
 
 
-def test_the_status_cli_is_the_new_module(tray: Any):
-    """The summary command runs the status_cli module."""
-    assert tray.STATUS_CMD[-2:] == ["-m", "leetcode_guard.status_cli"]
+def test_the_status_comes_from_the_live_guard(tray: Any):
+    """The summary command runs the copy that the units run."""
+    guard, command = tray.STATUS_CMD
+    assert guard.endswith(LIVE)
+    assert command == "status-cli"
 
 
 def test_a_click_launches_the_app(monkeypatch: pytest.MonkeyPatch, tray: Any):

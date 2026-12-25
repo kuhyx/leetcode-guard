@@ -80,27 +80,47 @@ def test_dirty_clone_refuses_and_keeps_the_edit(sandbox: Env) -> None:
 
 
 def test_an_app_edit_does_not_block_the_deploy(sandbox: Env, tmp_path: Path) -> None:
-    """The Flutter app under app/ is not deployed here; another session's
+    """What the guard is not built from is not deployed here; another session's
     uncommitted edit there is pulled past and kept (2026-11-21 red deploy)."""
     head = push_new_commit(sandbox, tmp_path)
-    edit = sandbox.live / "app" / "pubspec.yaml"
-    edit.write_text("name: mine\n", encoding="utf-8")
+    edit = sandbox.live / "app" / "README.md"
+    edit.write_text("mine\n", encoding="utf-8")
     proc = run_deploy(sandbox)
     assert proc.returncode == 0, proc.stderr
     assert git(sandbox.live, "rev-parse", "HEAD").strip() == head
-    assert edit.read_text(encoding="utf-8") == "name: mine\n"
+    assert edit.read_text(encoding="utf-8") == "mine\n"
+
+
+@pytest.mark.parametrize("name", ["app/lib/guard/rules.dart", "app/pubspec.yaml"])
+def test_an_edit_of_the_guards_own_sources_refuses(sandbox: Env, name: str) -> None:
+    """The live guard is built from them: half an edit must not go live."""
+    edit = sandbox.live / name
+    edit.write_text("mine\n", encoding="utf-8")
+    proc = run_deploy(sandbox)
+    assert proc.returncode != 0
+    assert name in proc.stderr
+    assert edit.read_text(encoding="utf-8") == "mine\n"
+    assert "install.sh" not in sandbox.log.read_text(encoding="utf-8")
+
+
+def test_a_new_file_beside_the_guards_sources_refuses(sandbox: Env) -> None:
+    """An untracked file is built in as well."""
+    (sandbox.live / "app/lib/guard/more.dart").write_text("x", encoding="utf-8")
+    proc = run_deploy(sandbox)
+    assert proc.returncode != 0
+    assert "more.dart" in proc.stderr
 
 
 def test_an_app_edit_the_pull_would_overwrite_refuses(
     sandbox: Env, tmp_path: Path
 ) -> None:
     """git refuses to overwrite it; the deploy stops before any install."""
-    push_new_commit(sandbox, tmp_path, "app/pubspec.yaml")
-    edit = sandbox.live / "app" / "pubspec.yaml"
-    edit.write_text("name: mine\n", encoding="utf-8")
+    push_new_commit(sandbox, tmp_path, "app/README.md")
+    edit = sandbox.live / "app" / "README.md"
+    edit.write_text("mine\n", encoding="utf-8")
     proc = run_deploy(sandbox)
     assert proc.returncode != 0
-    assert edit.read_text(encoding="utf-8") == "name: mine\n"
+    assert edit.read_text(encoding="utf-8") == "mine\n"
     assert "install.sh" not in sandbox.log.read_text(encoding="utf-8")
 
 
@@ -126,6 +146,7 @@ def test_diverged_clone_refuses(sandbox: Env, tmp_path: Path) -> None:
         ({"FAKE_DEAD": "leetcode-guard-snapshot.path"}, "snapshot.path"),
         ({"FAKE_STALE": "1"}, "not restarted"),
         ({"FAKE_IMPORT_FILE": "/elsewhere/leetcode_guard/__init__.py"}, "imports"),
+        ({"GUARD_EXIT": "3"}, "--status ended with 3"),
     ],
 )
 def test_failing_health_check_is_named(
@@ -135,6 +156,13 @@ def test_failing_health_check_is_named(
     proc = run_deploy(sandbox, **extra)
     assert proc.returncode != 0
     assert named in proc.stderr
+
+
+@pytest.mark.parametrize("answer", ["1", "2"])
+def test_a_guard_that_asks_for_work_is_healthy(sandbox: Env, answer: str) -> None:
+    """--status ends with 1 or 2 when something is due: an answer, no fault."""
+    proc = run_deploy(sandbox, GUARD_EXIT=answer)
+    assert proc.returncode == 0, proc.stderr
 
 
 def test_rerun_is_idempotent(sandbox: Env) -> None:

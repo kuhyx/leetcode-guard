@@ -13,6 +13,8 @@ import shutil
 import subprocess
 import time
 
+from leetcode_guard.tests._fake_guard import fake_build, fake_guard
+
 REPO = Path(__file__).resolve().parents[2]
 _FAKE_PYTHON = '#!/bin/bash\necho "$*" >> "$PY_LOG"\nexit "${PY_EXIT:-0}"\n'
 _FAKE_LAUNCHER = '#!/bin/bash\necho launched >> "$APP_CALLS"\n'
@@ -33,6 +35,7 @@ def _run(
     (repo / "pyproject.toml").write_text("[project]\nname = 'x'\n", encoding="utf-8")
     for name in ("gatelock", "leetcode_coach"):
         (tmp_path / "src/utils" / name).mkdir(parents=True)
+    fake_guard(tmp_path)
     log = tmp_path / "py.log"
     proc = subprocess.run(
         ["/bin/bash", str(repo / "run.sh"), *args],
@@ -41,6 +44,7 @@ def _run(
             "PATH": "/usr/bin:/bin",
             "PY_LOG": str(log),
             "INSTALL_PYTHON": str(python),
+            "INSTALL_BUILD": fake_build(tmp_path),
             **(extra_env or {}),
         },
         capture_output=True,
@@ -60,7 +64,8 @@ def test_run_sh_restores_both_editable_installs_then_shows_the_status(
         src = f"{tmp_path}/src/utils/{name}"
         restore = f"-m pip install --user --break-system-packages -q --no-deps -e {src}"
         assert restore in calls
-    assert calls[-1].startswith("-m leetcode_guard --status")
+    assert calls[-1] == "guard --status"
+    assert (tmp_path / "build.log").exists()
 
 
 def test_the_docs_name_the_function_install_sh_defines() -> None:
@@ -98,7 +103,7 @@ def test_run_sh_opens_the_status_app_after_the_status(tmp_path: Path) -> None:
     env, calls = _launcher_env(tmp_path)
     proc, py_calls = _run(tmp_path, "--no-install", extra_env=env)
     assert proc.returncode == 0, proc.stderr
-    assert py_calls == ["-m leetcode_guard --status"]
+    assert py_calls == ["guard --status"]
     assert _launched(calls) == ["launched"]
     assert "app: opening the status window" in proc.stdout
 
@@ -108,7 +113,7 @@ def test_a_locked_status_still_opens_the_app_and_keeps_its_exit_code(
 ) -> None:
     """--status exits 1 when locked; set -e must not skip the window."""
     env, calls = _launcher_env(tmp_path)
-    proc, _ = _run(tmp_path, "--no-install", extra_env={**env, "PY_EXIT": "1"})
+    proc, _ = _run(tmp_path, "--no-install", extra_env={**env, "GUARD_EXIT": "1"})
     assert proc.returncode == 1
     assert _launched(calls) == ["launched"]
 
@@ -118,7 +123,7 @@ def test_no_gui_prints_the_status_only(tmp_path: Path) -> None:
     env, calls = _launcher_env(tmp_path)
     proc, py_calls = _run(tmp_path, "--no-install", "--no-gui", extra_env=env)
     assert proc.returncode == 0, proc.stderr
-    assert py_calls == ["-m leetcode_guard --status"]
+    assert py_calls == ["guard --status"]
     time.sleep(0.3)
     assert not calls.exists()
 
