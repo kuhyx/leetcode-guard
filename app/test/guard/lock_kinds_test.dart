@@ -3,10 +3,12 @@ import 'dart:io';
 
 import 'package:leetcode_guard/guard/evening.dart';
 import 'package:leetcode_guard/guard/glyphs.dart';
+import 'package:leetcode_guard/guard/ledger_entry.dart';
 import 'package:leetcode_guard/guard/lock_extras.dart';
 import 'package:leetcode_guard/guard/lock_kinds.dart';
 import 'package:leetcode_guard/guard/lock_run.dart';
 import 'package:leetcode_guard/guard/lock_session.dart';
+import 'package:leetcode_guard/guard/netcheck.dart';
 import 'package:test/test.dart';
 
 import 'golden.dart';
@@ -48,6 +50,63 @@ void main() {
     await rig.wait(const Duration(minutes: 1));
     expect(rig.text, text);
     expect(rig.charges, isEmpty);
+  });
+
+  /// An evening lock that LeetCode's own outage has just reached.
+  Future<Rig> inOutage({DateTime? at}) async {
+    final rig = Rig(kind: RunKind.evening, at: at)
+      ..verdict = NetworkVerdict.remoteOutage;
+    await rig.arm();
+    await rig.poll(['old']);
+    while (rig.session.ways.outage.diagnosis == null) {
+      await rig.poll(null);
+    }
+    return rig;
+  }
+
+  test('solves after an outage pay the evening', () async {
+    catchLog();
+    final rig = await inOutage();
+    expect(rig.charges, isEmpty);
+    expect(rig.session.released, isFalse);
+    await rig.poll(['old']);
+    expect(rig.session.model.unlocked, isFalse);
+    expect(rig.session.ways.outage.note, isNull);
+    await rig.poll(['one', 'old']);
+    expect(rig.charges, ['leetcode']);
+    expect(rig.session.released, isTrue);
+    await rig.wait(three);
+    expect(rig.code, 0);
+    expect(rig.charges, ['leetcode']);
+  });
+
+  test('an evening that ends unpaid is charged to its outage', () async {
+    catchLog();
+    final rig = await inOutage();
+    await rig.poll(['old']);
+    await (rig.session as EveningSession).endEvening();
+    await (rig.session as EveningSession).endEvening();
+    await settle();
+    expect(rig.code, exitEndEvening);
+    expect(rig.charges, [Source.outage]);
+  });
+
+  test('an outage is never charged to the day after', () async {
+    catchLog();
+    final rig = await inOutage(at: DateTime(2026, 8, 10, 23, 50));
+    rig.waited += const Duration(minutes: 20);
+    await rig.session.close();
+    expect(rig.charges, isEmpty);
+  });
+
+  test('an outage that cannot be charged still lets go', () async {
+    catchLog();
+    final rig = await inOutage();
+    File(rig.home.ledger).deleteSync();
+    Directory(rig.home.ledger).createSync();
+    await rig.session.close();
+    await settle();
+    expect(rig.code, 0);
   });
 
   test("another process's charge ends the evening lock", () async {

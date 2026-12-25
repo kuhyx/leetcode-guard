@@ -65,7 +65,7 @@ abstract class LockFace implements LockHost {
     run,
     screen,
     blind: () => blind,
-    settle: work.settle,
+    settle: settle,
     release: () => unawaited(release(deps.probe)),
   );
 
@@ -85,6 +85,9 @@ abstract class LockFace implements LockHost {
 
   /// Shows the unlocked screen for [probe] for a moment, then lets go.
   Future<void> release(SolveProbe probe);
+
+  /// Marks today as paid by [source], which is not a solve.
+  void settle(String source) => work.settle(source);
 
   /// Whether the window shows the way to a form.
   bool get offersEscape => ways.offered;

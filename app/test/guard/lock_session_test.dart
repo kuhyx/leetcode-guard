@@ -21,7 +21,6 @@ const paidBy = {
   'escape': ['escape'],
   'back online': <String>[],
   'evening paid': ['leetcode'],
-  'evening held': ['leetcode-outage'],
   'tomorrow': ['leetcode'],
 };
 

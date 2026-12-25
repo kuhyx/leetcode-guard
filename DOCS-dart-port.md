@@ -52,6 +52,9 @@ PYTHONPATH=. python3 scripts/dart_parity.py
 
 You run it when you change a rule in Python.
 You then change the Dart code too.
+You skip this for the night lock when LeetCode is down.
+Python ends the day at once.
+Dart ends the day when the lock ends.
 This command checks the real files on your PC:
 
 ```bash

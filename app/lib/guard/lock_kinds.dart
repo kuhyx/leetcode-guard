@@ -4,6 +4,7 @@ library;
 
 import 'dart:async';
 
+import 'package:leetcode_guard/guard/day_cost.dart';
 import 'package:leetcode_guard/guard/evening.dart';
 import 'package:leetcode_guard/guard/ledger.dart';
 import 'package:leetcode_guard/guard/lock_deps.dart';
@@ -40,6 +41,9 @@ LockSession sessionFor(
 /// ended. Nothing else lifts it: closing on a free day or an outage would leave
 /// the rung unpaid and the chain would start the lock again. Its window shows
 /// [eveningStopCommand] as the way out of the last resort.
+///
+/// An outage is charged when the lock closes, not when it is found: a day has
+/// one charge, so after that one no solve of the evening could pay the rung.
 class EveningSession extends LockSession {
   /// [paid] answers whether today's charge is in the ledger.
   new(
@@ -62,8 +66,26 @@ class EveningSession extends LockSession {
   FileSignature? _seen;
   bool _looked = false;
 
+  /// The outage to charge if the evening ends unpaid.
+  ({Day day, String source})? _outage;
+
   @override
   bool get remembersStudy => false;
+
+  @override
+  void settle(String source) {
+    guardLog('evening: $source is charged only if the evening ends unpaid');
+    _outage = (day: Day.local(deps.now()), source: source);
+  }
+
+  @override
+  Future<void> close() {
+    if (_outage case (:final day, :final source)
+        when !run.closed && !released && day == Day.local(deps.now())) {
+      super.settle(source);
+    }
+    return super.close();
+  }
 
   /// The form's charge pays nothing here.
   @override
