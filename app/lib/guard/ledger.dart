@@ -11,7 +11,8 @@ import 'package:leetcode_guard/guard/ledger_entry.dart';
 import 'package:leetcode_guard/guard/safe_file.dart';
 import 'package:leetcode_guard/guard/signed_json.dart';
 
-/// Where the guard's warnings go; the service's journal keeps stderr.
+/// Where the guard's warnings go (`_logging_setup.py`): stderr, which the
+/// service's journal keeps. Never stdout, where the MCP server speaks.
 void Function(String line) guardLog = stderr.writeln;
 
 /// Every entry, and what is known about their signatures.
