@@ -1,0 +1,8 @@
+[{"answers": ["enabled\n", "NextElapseUSecRealtime=Thu 2026-12-24 09:00:00 CET\n"], "asked": [["is-enabled", "leetcode-guard.timer"], ["show", "leetcode-guard.timer", "-p", "NextElapseUSecRealtime"]], "status": [true, "Thu 2026-12-24 09:00:00 CET", "enabled"]},
+{"answers": ["disabled\n", "NextElapseUSecRealtime=\n"], "asked": [["is-enabled", "leetcode-guard.timer"], ["show", "leetcode-guard.timer", "-p", "NextElapseUSecRealtime"]], "status": [false, "not scheduled", "disabled"]},
+{"answers": ["", ""], "asked": [["is-enabled", "leetcode-guard.timer"], ["show", "leetcode-guard.timer", "-p", "NextElapseUSecRealtime"]], "status": [false, "not scheduled", "unknown"]},
+{"answers": [" static ", "no equals sign"], "asked": [["is-enabled", "leetcode-guard.timer"], ["show", "leetcode-guard.timer", "-p", "NextElapseUSecRealtime"]], "status": [false, "not scheduled", "static"]},
+{"answers": ["enabled", "a= b=c "], "asked": [["is-enabled", "leetcode-guard.timer"], ["show", "leetcode-guard.timer", "-p", "NextElapseUSecRealtime"]], "status": [true, "b=c", "enabled"]},
+{"answers": [null, "NextElapseUSecRealtime=x"], "asked": [["is-enabled", "leetcode-guard.timer"], ["show", "leetcode-guard.timer", "-p", "NextElapseUSecRealtime"]], "status": [false, "unknown", "systemctl unavailable"]},
+{"answers": ["enabled", null], "asked": [["is-enabled", "leetcode-guard.timer"], ["show", "leetcode-guard.timer", "-p", "NextElapseUSecRealtime"]], "status": [false, "unknown", "systemctl unavailable"]},
+{"answers": [null, null], "asked": [["is-enabled", "leetcode-guard.timer"], ["show", "leetcode-guard.timer", "-p", "NextElapseUSecRealtime"]], "status": [false, "unknown", "systemctl unavailable"]}]

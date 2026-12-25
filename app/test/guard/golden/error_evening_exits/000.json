@@ -1,0 +1,4 @@
+[{"paid": true, "x": true, "evening_preflight": [0, "evening: today's leetcode rung is already paid\n", ""], "busy_exit": [0, "", ""]},
+{"paid": true, "x": false, "evening_preflight": [0, "evening: today's leetcode rung is already paid\n", ""], "busy_exit": [0, "", ""]},
+{"paid": false, "x": true, "evening_preflight": [null, "", ""], "busy_exit": [3, "", "evening: another leetcode-guard run holds the instance lock\n"]},
+{"paid": false, "x": false, "evening_preflight": [3, "", "evening: no X server within 10 s\n"], "busy_exit": [3, "", "evening: another leetcode-guard run holds the instance lock\n"]}]

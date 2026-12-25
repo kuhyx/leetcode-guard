@@ -1,0 +1,1 @@
+[{"wait": 10.0, "noX": 3, "end": 10, "stop": "systemctl --user stop evening-gates.service"}]

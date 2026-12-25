@@ -1,0 +1,9 @@
+[{"path": "/home/u/src/leetcode_guard/_cli.py", "frame": "leetcode_guard/_cli.py:12 in run"},
+{"path": "/x/leetcode_guard/y/leetcode_guard/z.py", "frame": "leetcode_guard/z.py:12 in run"},
+{"path": "/usr/lib/python3/site-packages/gatelock/a.py", "frame": "gatelock/a.py:12 in run"},
+{"path": "/usr/lib/python3/dist-packages/b/c.py", "frame": "b/c.py:12 in run"},
+{"path": "package:leetcode_guard/guard/gate.dart", "frame": "leetcode_guard/guard/gate.dart:12 in run"},
+{"path": "package:other/src/thing.dart", "frame": "thing.dart:12 in run"},
+{"path": "dart:async/zone.dart", "frame": "zone.dart:12 in run"},
+{"path": "/a/b/c.py", "frame": "c.py:12 in run"},
+{"path": "plain.py", "frame": "plain.py:12 in run"}]
