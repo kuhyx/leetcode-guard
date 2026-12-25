@@ -1,0 +1,13 @@
+[{"unit": null, "phase": "solve", "targets": true, "due": "due", "tutor": true, "fall": false, "changed": false, "view": null, "review": null, "matters": false},
+{"unit": "a", "phase": "theory", "targets": false, "due": "due", "tutor": true, "fall": false, "changed": true, "view": "a", "review": null, "matters": false},
+{"unit": "a", "phase": "solve", "targets": true, "due": "due", "tutor": true, "fall": false, "changed": false, "view": "a", "review": "due", "matters": true},
+{"unit": "a", "phase": "solve", "targets": true, "due": "clear", "tutor": true, "fall": false, "changed": true, "view": "a", "review": "clear", "matters": true},
+{"unit": "a", "phase": "solve", "targets": true, "due": "due", "tutor": true, "fall": false, "changed": false, "view": "a", "review": "due", "matters": true},
+{"unit": "raise", "phase": "solve", "targets": true, "due": "due", "tutor": true, "fall": false, "changed": false, "view": "a", "review": "due", "matters": true},
+{"unit": null, "phase": "solve", "targets": true, "due": "unknown", "tutor": true, "fall": false, "changed": true, "view": "a", "review": "unknown", "matters": true},
+{"unit": "b", "phase": "solve", "targets": true, "due": "raise", "tutor": true, "fall": false, "changed": true, "view": "b", "review": "unknown", "matters": true},
+{"unit": "b", "phase": "solve", "targets": true, "due": "due", "tutor": false, "fall": false, "changed": false, "view": "b", "review": "unknown", "matters": true},
+{"unit": "b", "phase": "solve", "targets": false, "due": "due", "tutor": true, "fall": false, "changed": false, "view": "b", "review": null, "matters": false},
+{"unit": "b", "phase": "solve", "targets": true, "due": "due", "tutor": true, "fall": false, "changed": false, "view": "b", "review": "due", "matters": true},
+{"unit": "b", "phase": "solve", "targets": true, "due": "due", "tutor": true, "fall": true, "changed": true, "view": "b", "review": "unknown", "matters": false},
+{"unit": "c", "phase": "solve", "targets": true, "due": "due", "tutor": true, "fall": false, "changed": true, "view": "c", "review": "unknown", "matters": false}]

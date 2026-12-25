@@ -1,0 +1,8 @@
+[{"state": "not-started", "day": "2026-12-28", "summary": "tomorrow Monday 2026-12-28: free -- not-started (because)", "note": "\u2600+1 Mon 28.12"},
+{"state": "already-charged", "day": "2026-12-29", "summary": "tomorrow Tuesday 2026-12-29: free -- already-charged (because)", "note": "\u2600+1 Tue 29.12"},
+{"state": "charged", "day": "2026-12-30", "summary": "tomorrow Wednesday 2026-12-30: free -- charged (because)", "note": "\u2600+1 Wed 30.12"},
+{"state": "locked", "day": "2026-12-31", "summary": "tomorrow Thursday 2026-12-31: because; earn 3 more to free it", "note": "\u2600+1 Thu 31.12"},
+{"state": "locked-clock", "day": "2027-01-01", "summary": "tomorrow Friday 2027-01-01: locked -- because", "note": "\u2600+1 Fri 01.01"},
+{"state": "free-day", "day": "2027-01-02", "summary": "tomorrow Saturday 2027-01-02: free -- free-day (because)", "note": "\u2600+1 Sat 02.01"},
+{"state": "sick-day", "day": "2027-01-03", "summary": "tomorrow Sunday 2027-01-03: free -- sick-day (because)", "note": "\u2600+1 Sun 03.01"},
+{"state": "focus-day", "day": "2027-01-04", "summary": "tomorrow Monday 2027-01-04: free -- focus-day (because)", "note": "\u2600+1 Mon 04.01"}]

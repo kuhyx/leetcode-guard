@@ -1,0 +1,4 @@
+[{"rings": [0], "credit": null, "seen": [[0, "check"], [0, true], [250, "check"], [500, "check"], [1000, "check"], [2000, "check"], [4000, "check"], [5000, false]]},
+{"rings": [1000, 1001, 5999, 6000, 6100], "credit": null, "seen": [[1000, "check"], [1000, true], [1250, "check"], [1500, "check"], [2000, "check"], [3000, "check"], [5000, "check"], [6000, false], [6000, "check"], [6000, true], [6250, "check"], [6500, "check"], [7000, "check"], [8000, "check"], [10000, "check"], [11000, false]]},
+{"rings": [0, 3000, 5200], "credit": 700, "seen": [[0, "check"], [0, true], [250, "check"], [500, "check"], [5200, "check"], [5200, true], [5450, "check"], [5700, "check"], [6200, "check"], [7200, "check"], [9200, "check"], [10200, false]]},
+{"rings": [0], "credit": 4500, "seen": [[0, "check"], [0, true], [250, "check"], [500, "check"], [1000, "check"], [2000, "check"], [4000, "check"]]}]
