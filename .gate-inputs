@@ -1,4 +1,4 @@
-# Files each manual-stage hook reads (scripts/gate_stamp.sh "input-keyed skip").
+# Files each manual-stage hook reads (~/src/utils/scripts/gate_stamp_inputs.sh skips by them).
 # A hook whose inputs already passed is not run again. Unlisted hooks always run:
 # ci-precommit and ci-pytest read nearly every file; solved-semantics and
 # recent-submissions test LeetCode itself, which changes without a commit.
