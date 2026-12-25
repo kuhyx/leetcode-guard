@@ -130,7 +130,6 @@ int toolboxCardsMain(
   } on _Stop catch (stop) {
     final usage = _usage[stop.program]!;
     if (stop.error case final error?) {
-      guardLog('toolbox_cards: wrong command line');
       err('$usage\n${stop.program}: error: $error');
       return 2;
     }

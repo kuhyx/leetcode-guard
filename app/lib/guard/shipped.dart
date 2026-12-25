@@ -40,6 +40,18 @@ class Shipped {
   /// The problems of the coach's clusters.
   String get clusters => '$root/share/clusters.json';
 
+  /// The coach's data and texts (`SKILL.md`).
+  String get coachFolder => '$root/share';
+
+  /// The toolbox as it was built; see `toolboxFile`.
+  String get toolbox => '$root/share/toolbox.json';
+
+  /// The answers that the coach grades against.
+  String get answerKey => '$root/share/answer_key.json';
+
+  /// The folder of the sheets.
+  String get skeletons => '$root/share/skeletons';
+
   /// The command line program.
   String get cli => '$root/cli/bin/leetcode_guard';
 

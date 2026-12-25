@@ -15,6 +15,8 @@ void main() {
     expect(shipped.cli, '$root/cli/bin/leetcode_guard');
     expect(shipped.hold, '$root/hold/bin/exercise_hold');
     expect(shipped.clusters, '$root/share/clusters.json');
+    expect(shipped.coachFolder, '$root/share');
+    expect(shipped.skeletons, '$root/share/skeletons');
 
     final home = tempHome();
     final paths = shipped.paths(home);

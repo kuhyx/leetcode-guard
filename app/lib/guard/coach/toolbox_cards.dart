@@ -42,8 +42,9 @@ class UnknownEntry implements Exception {
   /// Names the entry that was asked for.
   final String message;
 
+  /// The message in quotes, as Python writes a KeyError.
   @override
-  String toString() => message;
+  String toString() => pythonRepr(message);
 }
 
 // Python's casefold, as far as Dart's lower case needs help with it.

@@ -1,21 +1,15 @@
-// The host of the end-to-end test: the real gate, session log, card builder
-// and node; only the models and the statement are fakes.
+// The host of the end-to-end test: the real seams of the program; only the
+// models and the statement are fakes.
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:leetcode_guard/guard/coach/answer_key.dart';
-import 'package:leetcode_guard/guard/coach/card_rules.dart';
-import 'package:leetcode_guard/guard/coach/local_prompt.dart' as local;
-import 'package:leetcode_guard/guard/coach/phase.dart';
-import 'package:leetcode_guard/guard/coach/relay_cards.dart';
-import 'package:leetcode_guard/guard/coach/relay_host.dart';
-import 'package:leetcode_guard/guard/coach/relay_runcode.dart' as node;
+import 'package:leetcode_guard/guard/coach/anki_connect.dart';
+import 'package:leetcode_guard/guard/coach/make_cards.dart';
 import 'package:leetcode_guard/guard/coach/req_check.dart';
 import 'package:leetcode_guard/guard/coach/session_log.dart';
-import 'package:leetcode_guard/guard/coach/shape.dart' as shape;
-import 'package:leetcode_guard/guard/coach/toolbox.dart';
-import 'package:leetcode_guard/guard/coach/toolbox_cards.dart' as cards;
+import 'package:leetcode_guard/guard/coach/wiring.dart';
 import 'package:leetcode_guard/guard/files.dart';
+import 'package:leetcode_guard/guard/shipped.dart';
 
 import '../home.dart';
 
@@ -92,137 +86,77 @@ const Map<String, Object> _answers = {
   },
 };
 
-/// The coach session's log, over the real `session_log`.
-class _Log implements GateLog {
-  new(this._logs, this.path);
-  final SessionLogs _logs;
-  @override
-  final String path;
-  @override
-  void append(String event, [Json fields = const {}]) =>
-      _logs.append(path, event, fields);
-  @override
-  List<Json> events() => currentSession(readSession(path));
-  @override
-  bool hasCode() => _logs.running == path;
-}
+const Map<String, Object> _clusters = {
+  'clusters': {
+    'bit-cancellation': [
+      {'slug': 'missing-number'},
+    ],
+  },
+};
 
-/// The gate's questions, answered by the real modules.
-class _Rules implements GateRules {
-  new(this.models);
-  final Models models;
+/// Haiku's answers, in order.
+List<Json> _script() => [
+  {'grade': 'fail', 'feedback': 'Say what the space limit rules out.'},
+  {'grade': 'partial', 'feedback': 'Now say what that forces.'},
+  {'grade': 'fail', 'feedback': 'Name the limit first.'},
+  {
+    'verdict': 'incomplete',
+    'missing': ['self-inverse'],
+  },
+  {'verdict': 'pass', 'missing': <String>[]},
+  {'grade': 'pass', 'feedback': ''},
+];
 
-  ReqCheck _record(Check c) =>
-      (verdict: c.verdict, missing: c.missing, via: c.via);
-
-  @override
-  bool isSql(String statement) => shape.isSql(statement);
-  @override
-  ReqCheck shapeCheck(String block) => _record(shape.checkShape(block));
-  @override
-  Future<ReqCheck> reqCheck(
-    String statement,
-    String block,
-    Toolbox box,
-  ) async => _record(await checkReq(models, statement, block, box));
-  @override
-  Future<bool> looksLikeCode(String block) =>
-      // Only asked when the patterns cannot tell.
-      Future.syncValue(false);
-  @override
-  String reqNote(
-    ReqCheck result,
-    int tries, {
-    required bool forced,
-    required int limit,
-    required Toolbox box,
-  }) => shape.reqNote(
-    Check(result.verdict, missing: result.missing, via: result.via),
-    tries,
-    forced: forced,
-    limit: limit,
-    box: box,
-  );
-  @override
-  String refusal(int tries, int limit, {required bool sql}) =>
-      shape.refusal(tries, limit, sql: sql);
-  @override
-  (String, String?) splitRung(String text) => local.splitRung(text);
-}
-
-class _Cards implements CardTools {
-  new(this.toolboxPath);
-  final String toolboxPath;
-  @override
-  List<Json> cardsFor(List<String> names) =>
-      cards.cardsFor(names, path: toolboxPath, load: loadToolbox);
-  @override
-  List<String> validate(String slug, List<Json> found) =>
-      cardErrors(slug, found);
-  @override
-  Future<String> deliver(String slug, List<Json> found) =>
-      throw StateError('a dry run delivers nothing');
-}
-
-/// The seams of one session under [root].
-class E2eHost implements HostDeps {
-  /// Writes the toolbox and the answer key.
-  new(this.root) {
-    put('$root/toolbox.json', _toolbox);
-    put('$root/answer_key.json', _answers);
+/// The seams of one session under a test folder.
+class E2eHost extends CoachSeams {
+  /// Writes the toolbox, the answer key and the clusters under `root`.
+  factory(String root) {
+    final shipped = Shipped(root);
+    put(shipped.toolbox, _toolbox);
+    put(shipped.answerKey, _answers);
+    put(shipped.clusters, _clusters);
+    final script = _script();
+    String toolbox() => toolboxFile(root, shipped);
+    return E2eHost._(
+      script,
+      models: Models(
+        claude: (args, prompt, {required timeout}) async => {
+          'result': jsonEncode(script.removeAt(0)),
+        },
+        limitHit: (reply) => false,
+        free: (messages, {required timeout}) async =>
+            throw const SocketException('no free model in a test'),
+      ),
+      logs: SessionLogs('$root/sessions', clock: DateTime.now),
+      toolbox: toolbox,
+      answerKey: shipped.answerKey,
+      clusters: shipped.clusters,
+      cardTools: CoachCards(
+        toolbox,
+        CardDelivery(
+          folder: '$root/cards',
+          anki: AnkiConnect(
+            (body) => throw StateError('a dry run delivers nothing'),
+          ),
+          rules: cardRules,
+        ),
+      ),
+    );
   }
 
-  /// The test's home folder.
-  final String root;
+  const new _(
+    this.script, {
+    required super.models,
+    required super.logs,
+    required super.toolbox,
+    required super.answerKey,
+    required super.clusters,
+    required super.cardTools,
+  }) : super(cardsDryRun: true, fetcher: _fetch);
 
-  /// Haiku's answers, in order.
-  final List<Json> script = [
-    {'grade': 'fail', 'feedback': 'Say what the space limit rules out.'},
-    {'grade': 'partial', 'feedback': 'Now say what that forces.'},
-    {'grade': 'fail', 'feedback': 'Name the limit first.'},
-    {
-      'verdict': 'incomplete',
-      'missing': ['self-inverse'],
-    },
-    {'verdict': 'pass', 'missing': <String>[]},
-    {'grade': 'pass', 'feedback': ''},
-  ];
+  /// The answers Haiku has not given yet.
+  final List<Json> script;
 
-  /// The session files.
-  late final SessionLogs logs = SessionLogs(
-    '$root/sessions',
-    clock: DateTime.now,
-  );
-
-  @override
-  late final Models models = Models(
-    claude: (args, prompt, {required timeout}) async => {
-      'result': jsonEncode(script.removeAt(0)),
-    },
-    limitHit: (reply) => false,
-    free: (messages, {required timeout}) async =>
-        throw const SocketException('no free model in a test'),
-  );
-  @override
-  Toolbox box() => loadToolboxSafe('$root/toolbox.json');
-  @override
-  Map<String, Answer> answers() => loadAnswers('$root/answer_key.json');
-  @override
-  Future<(String, String)?> fetch(String slug) async =>
+  static Future<(String, String)?> _fetch(String slug) async =>
       ('Missing Number', _statement);
-  @override
-  Future<Json> runCode(String code, String statement) =>
-      node.runCode(code, statement);
-  @override
-  bool get cardsDryRun => true;
-  @override
-  CardTools get cardTools => _Cards('$root/toolbox.json');
-  @override
-  GateRules get gateRules => _Rules(models);
-  @override
-  GateLog logAt(String path) => _Log(logs, path);
-  @override
-  String logPath(String slug, DateTime day) => logs.path(slug);
-  @override
-  String? clusterOf(String slug) => 'bit-cancellation';
 }

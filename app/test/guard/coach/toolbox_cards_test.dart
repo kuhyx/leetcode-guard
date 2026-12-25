@@ -94,6 +94,6 @@ void main() {
       ),
       throwsFormatException,
     );
-    expect(const UnknownEntry('x').toString(), 'x');
+    expect(const UnknownEntry('x').toString(), "'x'");
   });
 }
