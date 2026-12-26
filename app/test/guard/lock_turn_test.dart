@@ -61,13 +61,19 @@ class _Scripted extends Arbiter {
   ];
 }
 
+/// The first Python that has gatelock: a pyenv or a venv earlier on the PATH may be without it.
+final String _python = ['python3', '/usr/bin/python3'].firstWhere(
+  (python) => Process.runSync(python, ['-c', 'import gatelock']).exitCode == 0,
+  orElse: () => fail('no python3 here can import gatelock (see install.sh)'),
+);
+
 /// The Python arbiter of another process.
 class _Python {
   new _(this._process, this._answers);
 
   static Future<_Python> start(String folder, String app, int rank) async {
     final process = await Process.start(
-      'python3',
+      _python,
       ['../scripts/arbiter_peer.py', folder, app, '$rank'],
       environment: {'GATELOCK_RUNTIME_DIR': folder},
     );
