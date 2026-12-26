@@ -19,6 +19,9 @@ const moreRows = 8;
 /// The part of the list that is scrolled past before more rows come.
 const nearEnd = 0.8;
 
+/// A window narrower than this is a phone: its titles need two lines.
+const narrowWidth = 600.0;
+
 /// The rows of one monitor, each with its Open button.
 class ProblemRows extends StatefulWidget {
   /// The rows of [model].
@@ -97,8 +100,17 @@ class _ProblemRowsState extends State<ProblemRows> {
   Widget build(BuildContext context) {
     final ViewModel(:problems, :screen) = widget.model;
     final theme = widget.theme;
+    // Two lines of the title, at whatever size the phone's text is set to.
+    final title = theme.subtitle(AppPalette.textOnDark).fontSize!;
+    final row = MediaQuery.sizeOf(context).width < narrowWidth
+        ? max(
+            theme.row,
+            2 * MediaQuery.textScalerOf(context).scale(title) * 1.5 +
+                2 * theme.xs,
+          )
+        : theme.row;
     return SizedBox(
-      height: _tall * theme.row,
+      height: _tall * row,
       child: problems.isEmpty
           ? Center(
               child: Text(
@@ -111,7 +123,7 @@ class _ProblemRowsState extends State<ProblemRows> {
               thumbVisibility: true,
               child: ListView.builder(
                 controller: _scroll,
-                itemExtent: theme.row,
+                itemExtent: row,
                 itemCount: min(_shown, problems.length),
                 itemBuilder: (context, i) => ProblemRow(
                   key: Key('lock-row-$i'),

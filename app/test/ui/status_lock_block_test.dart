@@ -2,6 +2,7 @@
 // while today is unpaid.
 import 'dart:convert';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leetcode_guard/lock/phase_card.dart';
 import 'package:leetcode_guard/src/ui/status_lock_block.dart';
@@ -65,6 +66,28 @@ Map<String, Object?> _problem(int i, {String? url}) => {
 };
 
 void main() {
+  testWidgets('a long title gets two whole lines on a phone', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    const label = '1  Implement Stack using Queues';
+    await pumpApp(
+      tester,
+      answers: [
+        _withLock({
+          'unpaid': true,
+          'view': _view([
+            {..._problem(1), 'label': label},
+          ]),
+        }),
+      ],
+    );
+    final title = tester.renderObject<RenderParagraph>(find.text(label));
+    expect(
+      title.size.height,
+      greaterThanOrEqualTo(title.getMaxIntrinsicHeight(title.size.width)),
+    );
+  });
+
   testWidgets('an unpaid SOLVE lock lists its problems in order', (
     tester,
   ) async {

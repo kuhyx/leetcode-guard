@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// The most of the window the card may take; past it the card scrolls, so the
 /// phone's sections below keep their room.
-const kLockMaxHeightShare = 0.6;
+const kLockMaxHeightShare = 0.55;
 
 /// The lock's card on the phone.
 class StatusLockBlock extends StatefulWidget {
