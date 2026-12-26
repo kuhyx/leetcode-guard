@@ -188,9 +188,12 @@ def test_rerun_is_idempotent(sandbox: Env) -> None:
 
 
 def test_claude_md_names_the_script() -> None:
-    """C10: Ship runs exactly this line."""
+    """C10: Ship runs exactly this line, and the release starts with deploy.sh."""
     text = (REPO / "CLAUDE.md").read_text(encoding="utf-8")
-    assert "- deploy: `scripts/deploy.sh`" in text
+    assert "- deploy: `scripts/release.sh`" in text
+    release = REPO / "scripts" / "release.sh"
+    assert '"$here/deploy.sh" "$@"' in release.read_text(encoding="utf-8").splitlines()
+    assert os.access(release, os.X_OK)
     assert os.access(SCRIPT, os.X_OK)
 
 
