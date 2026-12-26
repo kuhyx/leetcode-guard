@@ -63,7 +63,7 @@ void main(List<String> args) {
     };
     var code = 1;
     try {
-      code = await _run(parseCliArgs(args));
+      code = await _run(parseCliArgs(args), errors);
     } on CliExit catch (end) {
       stdout.write(end.out);
       stderr.write(end.err);
@@ -78,7 +78,7 @@ void main(List<String> args) {
   unawaited(run);
 }
 
-Future<int> _run(CliArgs args) {
+Future<int> _run(CliArgs args, ErrorReporter errors) {
   final files = GuardFiles.real();
   final shipped = Shipped.around(Platform.resolvedExecutable);
   final key = HmacKey.read();
@@ -98,7 +98,7 @@ Future<int> _run(CliArgs args) {
     scene: i3.scene,
     stop: _signals(),
     onWindow: (window) {
-      watchStalls();
+      watchStalls(errors);
       runApp(LockApp(window: window));
     },
     marker: marker,

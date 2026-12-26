@@ -145,11 +145,15 @@ void main() {
     );
     final silent = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(silent.close);
-    silent.listen((_) {});
+    // Held on to: a socket nobody holds is closed as soon as memory is freed.
+    final held = <Socket>[];
+    silent.listen(held.add);
     expect(
       await failure(Uri.parse('http://127.0.0.1:${silent.port}/')),
       'The read operation timed out',
     );
+    expect(held, hasLength(1));
+    held.single.destroy();
     final rude = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(rude.close);
     rude.listen((socket) => socket.destroy());

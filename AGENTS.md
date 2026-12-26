@@ -124,7 +124,8 @@ it live; never `MemoryLow`/mlock (no-ops), Open's browser gets its own scope.
 
 **The rules and the window share one thread, so a poll must stay cheap** (c890f31a, recurred 2026-12-05/06:
 CPU, then disk at 40 % io pressure). Parses and HMAC verdicts are memoised by content digest
-(`content_memo.dart`, never mtime/size). `stall_watch.dart` journals a beat >0.5 s late with `/proc/pressure`.
+(`content_memo.dart`, never mtime/size). `stall_watch.dart` journals a beat >0.5 s late with `/proc/pressure`;
+over 1 s that the service's own pressure does not explain it also files `perf.slow` on `lock.frame`.
 A keymap load makes kuhy's Xorg re-read the EDID (~1.9 s, the whole server waits), so `vt_switch.dart` reloads
 it only when `setxkbmap -query` shows `srvrkeys:none` gone or an input device changed.
 
