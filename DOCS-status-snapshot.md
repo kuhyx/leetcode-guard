@@ -92,6 +92,9 @@ decimal (what the window shows) so they do not change every minute; a
 profile refetch (`fetched_at`, at most every 15 min) still counts as a
 change. Upload drops from ~46 MB/day to roughly 3-4 MB/day.
 
+**One PC sends the data.** The spare PC keeps its data at home. It sends data
+when it runs the tutor. Its old data hid the right card counts.
+
 **Status hash (phone polling).** `status_hash` is a JSON
 string leaf holding the SHA-256 hex digest of the snapshot's content (the
 same hash `_snapshot_dedup.content_hash` dedups on: everything except

@@ -131,17 +131,38 @@ Json? _progressOrNull(String tutor) {
   }
 }
 
+/// Whether this is the standby PC (system-maintenance `failover.py`) while the
+/// other one runs the tutor. Its tutor files are old then, so publishing them
+/// would put old card counts on the phone over the main PC's.
+Future<bool> standsBy(GuardFiles files, Systemctl systemctl) async {
+  final role = File('${files.home}/.config/failover/role');
+  try {
+    if (!role.existsSync()) return false;
+    if (role.readAsStringSync().trim() != 'standby') return false;
+  } on IOException catch (error) {
+    guardLog('failover role unreadable, publishing: ${error.runtimeType}');
+    return false;
+  }
+  final tutor = await systemctl(const ['is-active', 'tutor.service']);
+  return tutor?.trim() != 'active';
+}
+
 /// Writes the heartbeat, and the snapshot plus its hash when the content
 /// changed.
 ///
-/// The local copy comes first, whatever the network does. The hash follows
+/// The local copy comes first, whatever the network does. A standby PC stops
+/// there ([standsBy]). The hash follows
 /// the snapshot, and a failed write leaves the heartbeat stale.
 Future<PushResult> pushSnapshot(
   GuardFiles files,
   Json snapshot, {
   required Connect connect,
+  Systemctl systemctl = runSystemctl,
 }) async {
   writeLocalSnapshot(localSnapshotFile(files), snapshot);
+  if (await standsBy(files, systemctl)) {
+    return (pushed: true, reason: 'standby PC: not published', size: 0);
+  }
   final digest = contentHash(snapshot);
   final state = pushStateFile(files);
   final changed = digest != readPushedHash(state, target: snapshotPath);
@@ -201,9 +222,15 @@ Future<PushResult> pushQuietly(
   GuardFiles files, {
   required Future<Json> Function() gather,
   required Connect connect,
+  Systemctl systemctl = runSystemctl,
 }) async {
   try {
-    return await pushSnapshot(files, await gather(), connect: connect);
+    return await pushSnapshot(
+      files,
+      await gather(),
+      connect: connect,
+      systemctl: systemctl,
+    );
   } on Object catch (error, stack) {
     // The type only: a network error's text can hold the token.
     guardLog('snapshot push raised: ${error.runtimeType}\n$stack');

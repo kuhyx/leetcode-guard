@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:leetcode_guard/guard/coach_view.dart';
 import 'package:leetcode_guard/guard/cookies.dart';
 import 'package:leetcode_guard/guard/e2e.dart';
+import 'package:leetcode_guard/guard/files.dart';
 import 'package:leetcode_guard/guard/leetcode_client.dart';
 import 'package:leetcode_guard/guard/postmortem_progress.dart';
 import 'package:leetcode_guard/guard/settings.dart';
@@ -230,5 +231,44 @@ void main() {
     await store.putFileText(heartbeatPath, 'beat', message: 'm');
     expect(written.keys, ['/$heartbeatPath.json']);
     expect(written.values.single, isNot(contains('beat')));
+  });
+
+  group('standsBy', () {
+    late Directory home;
+    setUp(() => home = Directory.systemTemp.createTempSync('standby'));
+    tearDown(() => home.deleteSync(recursive: true));
+
+    void role(String text) => File('${home.path}/.config/failover/role')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(text);
+
+    Future<bool> asked(String? tutor) =>
+        standsBy(GuardFiles(home.path), (_) async => tutor);
+
+    test('a PC with no role, or the main one, publishes', () async {
+      expect(await asked('inactive\n'), isFalse);
+      role('main\n');
+      expect(await asked('inactive\n'), isFalse);
+    });
+
+    test('the standby publishes only while it runs the tutor', () async {
+      role('standby\n');
+      expect(await asked('inactive\n'), isTrue);
+      expect(await asked(null), isTrue);
+      expect(await asked('active\n'), isFalse);
+    });
+
+    test('a standby keeps its local copy and never connects', () async {
+      role('standby');
+      final files = GuardFiles(home.path);
+      final result = await pushSnapshot(
+        files,
+        {'generated_at': 'now'},
+        connect: () async => throw StateError('connected'),
+        systemctl: (_) async => 'inactive',
+      );
+      expect(result.reason, 'standby PC: not published');
+      expect(File(localSnapshotFile(files)).existsSync(), isTrue);
+    });
   });
 }

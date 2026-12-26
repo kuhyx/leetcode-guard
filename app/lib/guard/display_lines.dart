@@ -86,6 +86,7 @@ List<DisplayLine> displayLines(
       systemctl: systemctl,
     ),
     connect: () => openSnapshotStore(files, network),
+    systemctl: systemctl,
   ),
   phoneErrors: () => syncPhoneErrorsQuietly(
     phoneErrorsFile(files),
