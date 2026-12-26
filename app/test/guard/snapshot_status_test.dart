@@ -51,12 +51,22 @@ String _here(String text) => text.replaceAllMapped(
   (found) => '"${found[1]}": "${isoLocal(DateTime.parse(found[2]!))}"',
 );
 
+/// [document] without the lock's screen: newer than the Python goldens, and
+/// covered by `view_wire_test.dart` and `snapshot_lock_test.dart`.
+Map<String, Object?> _asPython(Map<String, Object?> document) {
+  final status = document['status'] ?? document;
+  ((status as Map)['lock'] as Map?)?.remove('view');
+  return document;
+}
+
 void main() {
   test('the status block of a home is the one Python builds', () async {
     catchLog();
     for (final row in golden('status2_full').cast<Map<String, dynamic>>()) {
       final home = homeOf(row);
-      final text = plainJson(statusSection(await _gather(home, row)));
+      final text = plainJson(
+        _asPython(statusSection(await _gather(home, row))),
+      );
       expect(text.replaceAll(home.home, '<home>'), row['text']);
     }
   });
@@ -75,7 +85,7 @@ void main() {
         now: momentOf(row),
       );
       expect(
-        plainJson(snapshot).replaceAll(home.home, '<home>'),
+        plainJson(_asPython(snapshot)).replaceAll(home.home, '<home>'),
         _here(row['text'] as String),
       );
     }

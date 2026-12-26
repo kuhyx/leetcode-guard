@@ -77,8 +77,9 @@ the tutor until `tutor_task.dart` reads its unit as done ("cannot check" is not 
 i3 has the mode `exercise`; any failure opens the plain browser. After a change run
 `scripts/verify_exercise_hold.py`, and `verify_search_tab.py` for the extra tab. `DOCS-unclosable-screen.md`.
 After a lock change: `scripts/verify_dart_lock.sh`.
-**The phone is never held or locked** (kuhy, 2026-12-26): no lock task, only the PC locks. Its lock block shows
-the PC lock's card counts and ▶ (tutor first, else the first problem in-app); `app/lib/src/hold/` only marks a solve.
+**The phone is never held or locked** (kuhy, 2026-12-26): no lock task, only the PC locks. Its lock block is
+the PC's own `lock/lock_card.dart` over `status.lock.view` (`view_wire.dart`): change the screen there, never in a
+phone copy. `guard/view_data.dart` stays free of `dart:ffi` (web build). `app/lib/src/hold/` only marks a solve.
 
 **The suggestion list repaints live, and scrolls.** Scrolling and the nudge: `DOCS-scroll-and-nudge.md` first.
 
@@ -155,7 +156,7 @@ deploy from the working tree.
 ## Commands
 
 - run: `dart run app/bin/leetcode_guard_web.dart leetcode_guard/curriculum.json`
-- deploy: `scripts/deploy.sh`
+- deploy: `scripts/release.sh` (PC via `scripts/deploy.sh`, then the phone app through the app store)
 - test: `python3 -m pytest -n auto -q --dist worksteal`
 - nightly: `scripts/nightly.sh`
 - test-changed: `scripts/test_changed.sh`

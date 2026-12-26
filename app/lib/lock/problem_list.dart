@@ -5,8 +5,7 @@ import 'dart:math';
 
 import 'package:design_system/design_system.dart';
 import 'package:leetcode_guard/guard/glyphs.dart';
-import 'package:leetcode_guard/guard/view_model.dart';
-import 'package:leetcode_guard/guard/view_rows.dart';
+import 'package:leetcode_guard/guard/view_data.dart';
 import 'package:leetcode_guard/guard/view_types.dart';
 import 'package:leetcode_guard/lock/lock_theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,8 +26,12 @@ class ProblemRows extends StatefulWidget {
     required this.model,
     required this.theme,
     required this.hooks,
+    this.refused = const {},
     super.key,
   });
+
+  /// Links nothing took.
+  final Set<String> refused;
 
   /// What to show.
   final ViewModel model;
@@ -111,6 +114,8 @@ class _ProblemRowsState extends State<ProblemRows> {
                 itemExtent: theme.row,
                 itemCount: min(_shown, problems.length),
                 itemBuilder: (context, i) => ProblemRow(
+                  key: Key('lock-row-$i'),
+                  refused: widget.refused.contains(problems[i].url),
                   line: problems[i],
                   theme: theme,
                   hooks: widget.hooks,
@@ -130,8 +135,12 @@ class ProblemRow extends StatelessWidget {
     required this.theme,
     required this.hooks,
     required this.rework,
+    this.refused = false,
     super.key,
   });
+
+  /// Whether nothing took its link.
+  final bool refused;
 
   /// What it says.
   final ProblemLine line;
@@ -178,7 +187,7 @@ class ProblemRow extends StatelessWidget {
           ),
           if (open != null)
             GlyphButton(
-              icon: Icons.open_in_new,
+              icon: refused ? Icons.link_off : Icons.open_in_new,
               tip: 'open',
               onPressed: () => open(line.url),
             ),

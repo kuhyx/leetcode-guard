@@ -5,7 +5,6 @@ import 'package:leetcode_guard/guard/leetcode_client.dart';
 import 'package:leetcode_guard/guard/lock_deps.dart';
 import 'package:leetcode_guard/guard/lock_parts.dart';
 import 'package:leetcode_guard/guard/netcheck.dart';
-import 'package:leetcode_guard/guard/phase.dart';
 import 'package:leetcode_guard/guard/pool_resolve.dart';
 import 'package:leetcode_guard/guard/problem_pool.dart';
 import 'package:leetcode_guard/guard/signed_json.dart';

@@ -2,7 +2,6 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuhy_credit/kuhy_credit.dart';
 import 'package:leetcode_guard/guard/glyphs.dart';
-import 'package:leetcode_guard/guard/phase.dart';
 import 'package:leetcode_guard/guard/strip_text.dart';
 import 'package:leetcode_guard/guard/view_phase.dart';
 import 'package:leetcode_guard/guard/view_types.dart';

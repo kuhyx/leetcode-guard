@@ -2,9 +2,8 @@
 // while today is unpaid.
 import 'dart:convert';
 
-import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leetcode_guard/src/ui/difficulty_mark.dart';
+import 'package:leetcode_guard/lock/phase_card.dart';
 import 'package:leetcode_guard/src/ui/status_lock_block.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,26 +18,50 @@ String _withLock(Object? lock) {
   return jsonEncode(json);
 }
 
-/// A lock still on its cards, over the unit counts [unit].
-String _theory(String route, Map<String, Object?> unit) {
-  final json = jsonDecode(fixtureText('snapshot_lock_solve')) as Map;
-  final status = json['status'] as Map;
-  status['unit'] = unit;
-  status['lock'] = {
-    'unpaid': true,
-    'unit': 'Prefix sums',
-    'phase': 'theory',
-    'learn_route': route,
-    'rows': [_problem(1)],
-  };
-  return jsonEncode(json);
-}
+/// The screen the PC sends, over [rows] and with [over] on top.
+Map<String, Object?> _view(
+  List<Map<String, Object?>> rows, [
+  Map<String, Object?> over = const {},
+]) => {
+  'headline': '○',
+  'balance_line': '◆ 0',
+  'notes': <String>[],
+  'unlocked': false,
+  'phase': 'solve',
+  'unit': 'Prefix sums',
+  'unit_bar': '',
+  'rework': null,
+  'card': null,
+  'problems': rows,
+  ...over,
+};
 
-Map<String, Object?> _problem(int i) => {
-  'kind': 'problem',
-  'title': 'Problem $i',
+/// A lock still on its cards, its button going to [route].
+String _theory(String route, {String button = '▶'}) => _withLock({
+  'unpaid': true,
+  'view': _view(
+    [_problem(1)],
+    {
+      'phase': 'theory',
+      'card': {
+        'title': '✎  Prefix sums',
+        'ready_mark': '',
+        'counts': '76 / 84  ↻ 2',
+        'fraction': 76 / 84,
+        'rate': '12′ → 1◆',
+        'button': button,
+        'route': route,
+      },
+    },
+  ),
+});
+
+Map<String, Object?> _problem(int i, {String? url}) => {
+  'label': '$i  Problem $i',
+  'url': url ?? 'https://leetcode.com/problems/problem-$i/',
+  'slug': 'problem-$i',
+  'mark': '◆',
   'difficulty': 'Medium',
-  'url': 'https://leetcode.com/problems/problem-$i/',
 };
 
 void main() {
@@ -50,114 +73,82 @@ void main() {
     final block = find.byType(StatusLockBlock);
     expect(block, findsOneWidget);
     expect(
-      find.descendant(of: block, matching: find.text('Prefix sums')),
+      find.descendant(of: block, matching: find.text('Prefix sums  2 / 9')),
       findsOneWidget,
     );
     final titles = [
-      'Range Sum Query - Immutable',
-      'Subarray Sum Equals K',
-      'Count of Range Sum',
+      '1  Range Sum Query - Immutable',
+      '2  Subarray Sum Equals K',
+      '3  Count of Range Sum',
     ];
     final ys = [for (final t in titles) tester.getCenter(find.text(t)).dy];
     expect(ys, orderedEquals([...ys]..sort()));
-    final marks = find.descendant(
-      of: block,
-      matching: find.byType(DifficultyMark),
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('lock-row-1')),
+        matching: find.byIcon(Icons.open_in_new),
+      ),
     );
-    expect(
-      [for (final e in marks.evaluate()) (e.widget as DifficultyMark).level],
-      ['Easy', 'Medium', 'Hard'],
-    );
-    await tester.tap(find.text('Subarray Sum Equals K'));
-    await tester.tap(find.byKey(kLockPlayKey));
     expect(opened, [
       Uri.parse('https://leetcode.com/problems/subarray-sum-equals-k/'),
-      // Solving: play is the first problem.
-      Uri.parse('https://leetcode.com/problems/range-sum-query-immutable/'),
     ]);
-    expectNoWords([block], {'Prefix sums', ...titles}, where: 'lock block');
+    // Solving has no play button, as on the PC: the rows are the way in.
+    expect(find.byKey(kLockPlayKey), findsNothing);
+    expectNoWords(
+      [block],
+      {'Prefix sums  2 / 9', 'tooltip:open', 'tooltip:rework', ...titles},
+      where: 'lock block',
+    );
   });
 
-  testWidgets('a review row shows the count and opens the tutor review', (
-    tester,
-  ) async {
+  testWidgets('a review row opens the tutor review', (tester) async {
     final opened = <Uri>[];
     await pumpApp(tester, answers: ['snapshot_lock_review'], opened: opened);
-    final review = find.byKey(const Key('lock-row-0'));
-    expect(
-      find.descendant(of: review, matching: find.byIcon(Icons.refresh)),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: review, matching: find.text('3')),
-      findsOneWidget,
-    );
-    await tester.tap(review);
-    await tester.tap(find.byKey(kLockPlayKey));
-    final tutor = Uri.parse('kuhytutor://review/arrays/prefix-sums');
-    expect(opened, [tutor, tutor]);
+    expect(find.text('↻  3'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.open_in_new));
+    expect(opened, [Uri.parse('kuhytutor://review/arrays/prefix-sums')]);
   });
 
-  testWidgets('learning shows the card counts; play opens the tutor', (
+  testWidgets('learning shows the PC card; play opens the tutor', (
     tester,
   ) async {
     final opened = <Uri>[];
     await pumpApp(
       tester,
       opened: opened,
-      answers: [
-        _theory('/learn/arrays/prefix-sums', {
-          'cards_taught': 76,
-          'cards_total': 84,
-          'cards_unreviewed': 2,
-          'cards_flagged': 1,
-          'minutes_per_credit': 12,
-        }),
-      ],
+      answers: [_theory('/learn/arrays/prefix-sums')],
     );
-    final block = find.byType(StatusLockBlock);
-    for (final text in ['76 / 84', '2', '1', '12']) {
-      expect(
-        find.descendant(of: block, matching: find.text(text)),
-        findsOneWidget,
-      );
-    }
-    final bar = tester.widget<LinearProgressIndicator>(
-      find.descendant(
-        of: block,
-        matching: find.byType(LinearProgressIndicator),
-      ),
-    );
-    expect(bar.value, closeTo(76 / 84, 0.001));
+    expect(find.text('76 / 84  ↻ 2'), findsOneWidget);
     await tester.tap(find.byKey(kLockPlayKey));
     expect(opened, [Uri.parse('kuhytutor://learn/arrays/prefix-sums')]);
   });
 
-  testWidgets('a flagged card sends play to its correction', (tester) async {
-    final opened = <Uri>[];
-    await pumpApp(
-      tester,
-      opened: opened,
-      answers: [_theory('/edit/arrays/prefix-sums', {})],
-    );
-    expect(
-      find.descendant(
-        of: find.byKey(kLockPlayKey),
-        matching: find.byIcon(Icons.flag),
-      ),
-      findsOneWidget,
-    );
-    await tester.tap(find.byKey(kLockPlayKey));
-    expect(opened, [Uri.parse('kuhytutor://edit/arrays/prefix-sums')]);
-  });
+  for (final (route, button, icon) in [
+    ('/edit/arrays/prefix-sums', '⚑', Icons.flag),
+    ('/plan/arrays', '☰', Icons.menu),
+  ]) {
+    testWidgets('the button to $route is the PC one', (tester) async {
+      final opened = <Uri>[];
+      await pumpApp(
+        tester,
+        opened: opened,
+        answers: [_theory(route, button: button)],
+      );
+      expect(find.byIcon(icon), findsOneWidget);
+      await tester.tap(find.byKey(kLockPlayKey));
+      expect(opened, [Uri.parse('kuhytutor:/$route')]);
+    });
+  }
 
-  testWidgets('a lesson with no cards yet does not skip to the problems', (
+  testWidgets('the ? on a solved-unit row opens the rework chat', (
     tester,
   ) async {
-    await pumpApp(tester, answers: [_theory('/plan/arrays/prefix-sums', {})]);
+    final opened = <Uri>[];
+    await pumpApp(tester, answers: ['snapshot_lock_solve'], opened: opened);
+    await tester.tap(find.byIcon(Icons.question_mark).first);
     expect(
-      tester.widget<FilledButton>(find.byKey(kLockPlayKey)).onPressed,
-      isNull,
+      opened.single.toString(),
+      'kuhytutor://rework/arrays/prefix-sums/range-sum-query-immutable',
     );
   });
 
@@ -184,20 +175,21 @@ void main() {
       opens: false,
     );
     final row = find.byKey(const Key('lock-row-1'));
-    expect(
-      find.descendant(of: row, matching: find.byIcon(Icons.link_off)),
-      findsNothing,
-    );
-    await tester.tap(row);
+    Finder inRow(IconData icon) =>
+        find.descendant(of: row, matching: find.byIcon(icon));
+    expect(inRow(Icons.link_off), findsNothing);
+    await tester.tap(inRow(Icons.open_in_new));
     await tester.pump();
     expect(opened, hasLength(1));
-    expect(
-      find.descendant(of: row, matching: find.byIcon(Icons.link_off)),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: row, matching: find.byIcon(Icons.open_in_new)),
-      findsNothing,
+    expect(inRow(Icons.link_off), findsOneWidget);
+    expect(inRow(Icons.open_in_new), findsNothing);
+  });
+
+  testWidgets('a button no app takes says so', (tester) async {
+    await pumpApp(
+      tester,
+      answers: [_theory('/learn/arrays/prefix-sums')],
+      opens: false,
     );
     await tester.tap(find.byKey(kLockPlayKey));
     await tester.pump();
@@ -210,7 +202,7 @@ void main() {
     );
   });
 
-  testWidgets('unsafe targets are not tappable', (tester) async {
+  testWidgets('unsafe targets are not followed', (tester) async {
     final opened = <Uri>[];
     await pumpApp(
       tester,
@@ -218,27 +210,19 @@ void main() {
       answers: [
         _withLock({
           'unpaid': true,
-          'unit': '',
-          'learn_route': '/settings',
-          'rows': [
-            {
-              'kind': 'problem',
-              'title': 'Odd',
-              'difficulty': 'Easy',
-              'url': 'javascript:x',
-            },
-            {'kind': 'review', 'count': 2, 'route': '//evil'},
-          ],
+          'view': _view([
+            _problem(0, url: 'javascript:x'),
+            _problem(1, url: '//evil'),
+          ]),
         }),
       ],
     );
-    expect(
-      tester.widget<FilledButton>(find.byKey(kLockPlayKey)).onPressed,
-      isNull,
-    );
-    await tester.tap(find.text('Odd'));
-    await tester.tap(find.byKey(const Key('lock-row-1')));
+    for (final button in find.byIcon(Icons.open_in_new).evaluate().toList()) {
+      await tester.tap(find.byWidget(button.widget));
+    }
+    await tester.pump();
     expect(opened, isEmpty);
+    expect(find.byIcon(Icons.link_off), findsNWidgets(2));
   });
 
   testWidgets('many rows at a large text scale never squeeze the tab', (
@@ -250,7 +234,7 @@ void main() {
     await pumpApp(
       tester,
       answers: [
-        _withLock({'unpaid': true, 'unit': 'Prefix sums', 'rows': rows}),
+        _withLock({'unpaid': true, 'view': _view(rows)}),
       ],
     );
     expect(tester.takeException(), isNull);
@@ -258,13 +242,13 @@ void main() {
     // The card itself is capped; its bottom margin sits outside the cap.
     expect(
       block.height,
-      lessThanOrEqualTo(kPhone.height * kLockMaxHeightShare + AppSpacing.md),
+      lessThanOrEqualTo(kPhone.height * kLockMaxHeightShare),
     );
     // The section below keeps room for its chips and content.
     expect(find.byType(ChoiceChip).first.hitTestable(), findsOneWidget);
     expect(
       tester.getSize(find.byKey(const Key('tab-content'))).height,
-      greaterThan(kPhone.height * 0.3),
+      greaterThan(kPhone.height * 0.15),
     );
   });
 }

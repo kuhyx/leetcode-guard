@@ -9,7 +9,6 @@ import 'package:leetcode_guard/guard/lock_deps.dart';
 import 'package:leetcode_guard/guard/lock_phase.dart';
 import 'package:leetcode_guard/guard/solve_probe.dart';
 import 'package:leetcode_guard/guard/view_model.dart';
-import 'package:leetcode_guard/guard/view_phase.dart';
 import 'package:leetcode_guard/guard/view_rows.dart';
 
 /// Builds the [ViewModel]s of one lock.

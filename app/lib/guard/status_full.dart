@@ -139,6 +139,7 @@ Future<FullStatus> gatherFull({
     progress: cachedProgress(files),
     lock: await gatherLock(
       gate.verdict,
+      decision: gate.decision,
       gate.unit.view,
       ledger,
       files: files,

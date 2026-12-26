@@ -151,6 +151,8 @@ void main() {
       );
       // Python's golden was made without the coach package.
       snapshot['coach'] = null;
+      // The lock's screen is newer than the Python golden.
+      ((snapshot['status']! as Map)['lock'] as Map).remove('view');
       final python = jsonDecode(row['text'] as String) as Map<String, dynamic>;
       expect(snapshot.keys.toList(), python.keys.toList());
       expect(

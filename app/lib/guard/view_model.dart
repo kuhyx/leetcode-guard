@@ -12,53 +12,7 @@ import 'package:leetcode_guard/guard/view_marks.dart';
 import 'package:leetcode_guard/guard/view_phase.dart';
 import 'package:leetcode_guard/guard/view_rows.dart';
 
-/// The full content of the lock at one moment.
-class ViewModel {
-  /// The marks of one repaint.
-  const new({
-    required this.headline,
-    required this.balanceLine,
-    required this.statusLine,
-    required this.notes,
-    required this.problems,
-    required this.unlocked,
-    required this.showEscape,
-    this.statusOk = true,
-    this.needed = 0,
-    this.screen = const PhaseScreen(),
-  });
-
-  /// The biggest mark, beside the drawn padlock.
-  final String headline;
-
-  /// Credits, today's price and debt.
-  final String balanceLine;
-
-  /// What the poller last saw, and when.
-  final String statusLine;
-
-  /// The warning marks.
-  final List<String> notes;
-
-  /// The rows.
-  final List<ProblemLine> problems;
-
-  /// Whether the gate is open.
-  final bool unlocked;
-
-  /// Whether the escape hatch is offered.
-  final bool showEscape;
-
-  /// False when LeetCode cannot be checked: a blind gate must never look like
-  /// a watching one.
-  final bool statusOk;
-
-  /// How many credits are missing.
-  final int needed;
-
-  /// The theory card, the problems bar or neither.
-  final PhaseScreen screen;
-}
+export 'package:leetcode_guard/guard/view_data.dart';
 
 /// The rows of [pool] without what is solved by now, narrowed to [unit] and,
 /// with [easyOnly], to its free Easy ones. A unit with nothing left falls back

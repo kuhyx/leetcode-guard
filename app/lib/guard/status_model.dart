@@ -3,6 +3,7 @@
 library;
 
 import 'package:leetcode_guard/guard/debt.dart';
+import 'package:leetcode_guard/guard/gate.dart';
 import 'package:leetcode_guard/guard/status_unit.dart';
 
 /// One suggested problem, flattened for display and for the MCP.
@@ -147,7 +148,11 @@ class StatusSnapshot {
     required this.balance,
     required this.pool,
     required this.unit,
+    this.decision,
   });
+
+  /// What the gate would decide now, for the lock's screen.
+  final GateDecision? decision;
 
   /// Today as `YYYY-MM-DD`.
   final String day;

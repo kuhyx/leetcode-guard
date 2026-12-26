@@ -4,12 +4,15 @@ library;
 
 import 'package:design_system/design_system.dart';
 import 'package:leetcode_guard/guard/glyphs.dart';
-import 'package:leetcode_guard/guard/view_phase.dart';
+import 'package:leetcode_guard/guard/view_data.dart';
 import 'package:leetcode_guard/lock/lock_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// How wide the bar of the theory card is.
 const barWidth = 384.0;
+
+/// Key of the card's button: the tutor's next thing to do.
+const kLockPlayKey = Key('lock-play');
 
 /// The card, the unit's line, or nothing.
 class PhaseSlot extends StatelessWidget {
@@ -18,6 +21,7 @@ class PhaseSlot extends StatelessWidget {
     required this.screen,
     required this.theme,
     required this.onLearn,
+    this.refused = const {},
     super.key,
   });
 
@@ -30,11 +34,19 @@ class PhaseSlot extends StatelessWidget {
   /// Opens the tutor.
   final void Function(String route)? onLearn;
 
+  /// Links nothing took.
+  final Set<String> refused;
+
   @override
   Widget build(BuildContext context) {
     final card = screen.card;
     if (card != null) {
-      return TheoryPanel(card: card, theme: theme, onLearn: onLearn);
+      return TheoryPanel(
+        card: card,
+        theme: theme,
+        onLearn: onLearn,
+        refused: refused,
+      );
     }
     if (screen.unitBar.isEmpty) return const SizedBox.shrink();
     return Container(
@@ -47,7 +59,12 @@ class PhaseSlot extends StatelessWidget {
             Glyph.solved,
             style: theme.subtitle(AppPalette.success, bold: true),
           ),
-          Text(screen.unitBar, style: theme.subtitle(AppPalette.textOnDark)),
+          Flexible(
+            child: Text(
+              screen.unitBar,
+              style: theme.subtitle(AppPalette.textOnDark),
+            ),
+          ),
         ],
       ),
     );
@@ -61,6 +78,7 @@ class TheoryPanel extends StatelessWidget {
     required this.card,
     required this.theme,
     required this.onLearn,
+    this.refused = const {},
     super.key,
   });
 
@@ -73,6 +91,9 @@ class TheoryPanel extends StatelessWidget {
   /// Opens the tutor.
   final void Function(String route)? onLearn;
 
+  /// Links nothing took.
+  final Set<String> refused;
+
   @override
   Widget build(BuildContext context) {
     final route = card.route;
@@ -82,54 +103,66 @@ class TheoryPanel extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: theme.lg, vertical: theme.md),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        spacing: theme.md,
         children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: theme.sm,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: theme.sm,
-                children: [
-                  Text(
-                    card.title,
-                    style: theme.title(AppPalette.textOnDark, bold: true),
-                  ),
-                  if (card.readyMark.isNotEmpty)
-                    Text(
-                      card.readyMark,
-                      style: theme.title(AppPalette.warning, bold: true),
+          Flexible(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: theme.sm,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: theme.sm,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        card.title,
+                        style: theme.title(AppPalette.textOnDark, bold: true),
+                      ),
                     ),
-                ],
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: theme.md,
-                children: [
-                  Container(
-                    width: barWidth,
-                    height: 12,
-                    color: AppPalette.ink,
-                    alignment: Alignment.centerLeft,
-                    child: FractionallySizedBox(
-                      widthFactor: card.fraction ?? 0,
-                      heightFactor: 1,
-                      child: const ColoredBox(color: AppPalette.accent),
+                    if (card.readyMark.isNotEmpty)
+                      Text(
+                        card.readyMark,
+                        style: theme.title(AppPalette.warning, bold: true),
+                      ),
+                  ],
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: theme.md,
+                  children: [
+                    Flexible(
+                      child: Container(
+                        width: barWidth,
+                        height: 12,
+                        color: AppPalette.ink,
+                        alignment: Alignment.centerLeft,
+                        child: FractionallySizedBox(
+                          widthFactor: card.fraction ?? 0,
+                          heightFactor: 1,
+                          child: const ColoredBox(color: AppPalette.accent),
+                        ),
+                      ),
                     ),
-                  ),
-                  Text(
-                    card.counts,
-                    style: theme.subtitle(AppPalette.textOnDark),
-                  ),
-                ],
-              ),
-              Text(card.rate, style: theme.body(AppPalette.accent)),
-            ],
+                    Flexible(
+                      child: Text(
+                        card.counts,
+                        style: theme.subtitle(AppPalette.textOnDark),
+                      ),
+                    ),
+                  ],
+                ),
+                Text(card.rate, style: theme.body(AppPalette.accent)),
+              ],
+            ),
           ),
           if (route != null && learn != null)
             GlyphButton(
-              icon: _icon(card.button),
+              key: kLockPlayKey,
+              icon: refused.contains(route)
+                  ? Icons.link_off
+                  : _icon(card.button),
               tip: 'learn',
               // The tutor could not be opened: that stays in sight.
               tone: card.button == Glyph.noEntry ? AppButtonTone.danger : null,

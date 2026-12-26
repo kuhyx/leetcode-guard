@@ -9,7 +9,9 @@ library;
 /// A tutor route the lock may open: a lesson, a review or a card edit, then
 /// one or more plain path segments. The route arrives over the network, so
 /// nothing else (a host, a query, a settings screen) is ever passed on.
-final _tutorRoute = RegExp(r'^/(?:learn|review|edit)(?:/[A-Za-z0-9_-]+)+$');
+final _tutorRoute = RegExp(
+  r'^/(?:learn|review|edit|plan|rework)(?:/[A-Za-z0-9_-]+)+$',
+);
 
 /// The scheme and empty host a tutor link starts with.
 const _tutorPrefix = 'kuhytutor://';

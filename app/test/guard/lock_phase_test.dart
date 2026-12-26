@@ -1,6 +1,5 @@
 import 'package:leetcode_guard/guard/curriculum.dart';
 import 'package:leetcode_guard/guard/lock_phase.dart';
-import 'package:leetcode_guard/guard/phase.dart';
 import 'package:leetcode_guard/guard/pool_resolve.dart';
 import 'package:leetcode_guard/guard/problem_pool.dart';
 import 'package:leetcode_guard/guard/review_due.dart';

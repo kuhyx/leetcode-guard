@@ -7,17 +7,20 @@ library;
 import 'package:leetcode_guard/guard/browser.dart';
 import 'package:leetcode_guard/guard/delayed_view.dart';
 import 'package:leetcode_guard/guard/files.dart';
+import 'package:leetcode_guard/guard/gate.dart';
 import 'package:leetcode_guard/guard/ledger.dart';
 import 'package:leetcode_guard/guard/pool_resolve.dart';
 import 'package:leetcode_guard/guard/push_trigger.dart';
 import 'package:leetcode_guard/guard/review_due.dart';
 import 'package:leetcode_guard/guard/signed_json.dart';
+import 'package:leetcode_guard/guard/solve_probe.dart';
 import 'package:leetcode_guard/guard/status.dart';
 import 'package:leetcode_guard/guard/status_model.dart';
 import 'package:leetcode_guard/guard/tutor_files.dart';
 import 'package:leetcode_guard/guard/unit_view.dart';
 import 'package:leetcode_guard/guard/view_model.dart';
 import 'package:leetcode_guard/guard/view_rows.dart';
+import 'package:leetcode_guard/guard/view_wire.dart';
 
 /// Cards due in the SOLVE unit at [now], asked the way the lock asks: null off
 /// SOLVE, and due cards with no tutor launcher are "cannot check".
@@ -49,7 +52,11 @@ DueRead? readReview(
 ///
 /// `unpaid` is "today still needs credits": a day the balance already covers
 /// and a free, sick or not-started day are not unpaid.
-Map<String, Object?> lockBlock(Verdict verdict, ViewSource source) {
+Map<String, Object?> lockBlock(
+  Verdict verdict,
+  ViewSource source, {
+  GateDecision? decision,
+}) {
   final (:screen, :lines, dropped: _) = lockRows(source);
   final titles = {
     for (final problem in source.pool.problems) problem.slug: problem.title,
@@ -59,6 +66,16 @@ Map<String, Object?> lockBlock(Verdict verdict, ViewSource source) {
     'unit': screen.unit,
     'phase': screen.phase.name,
     'learn_route': screen.card?.route,
+    // The window's own screen, for the phone to draw as it is.
+    if (decision != null)
+      'view': viewToJson(
+        buildViewModel(
+          decision,
+          source,
+          const SolveProbe.unknown(''),
+          checkedAt: DateTime(0),
+        ),
+      ),
     'rows': [
       if (screen.review case final review?)
         {'kind': 'review', 'count': review.count, 'route': review.route}
@@ -89,6 +106,7 @@ Future<Map<String, Object?>> gatherLock(
   required DateTime now,
   Which which = findProgram,
   Map<String, String>? environment,
+  GateDecision? decision,
 }) async {
   final (pool, auth) = await readPool(
     ledger,
@@ -98,6 +116,7 @@ Future<Map<String, Object?>> gatherLock(
     now: now,
   );
   return lockBlock(
+    decision: decision,
     verdict,
     ViewSource(
       pool: pool,

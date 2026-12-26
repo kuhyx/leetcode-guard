@@ -15,18 +15,9 @@ import 'package:leetcode_guard/guard/curriculum.dart';
 import 'package:leetcode_guard/guard/ledger.dart';
 import 'package:leetcode_guard/guard/problem_pool.dart';
 import 'package:leetcode_guard/guard/tutor_files.dart';
+import 'package:leetcode_guard/guard/view_data.dart';
 
-/// What is left of the current unit; the names are the signed file's words.
-enum Phase {
-  /// Its theory: the tutor may teach it, and those minutes pay.
-  theory,
-
-  /// Its problems; nothing is taught.
-  solve,
-
-  /// Every unit is finished.
-  none,
-}
+export 'package:leetcode_guard/guard/view_data.dart' show Phase;
 
 /// Where he stands.
 class PhaseState {

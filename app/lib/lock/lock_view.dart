@@ -4,14 +4,11 @@ library;
 import 'package:design_system/design_system.dart';
 import 'package:kuhy_credit/kuhy_credit.dart';
 import 'package:leetcode_guard/guard/breakglass.dart';
-import 'package:leetcode_guard/guard/glyphs.dart';
 import 'package:leetcode_guard/guard/view_model.dart';
 import 'package:leetcode_guard/lock/escape_form.dart';
+import 'package:leetcode_guard/lock/lock_card.dart';
 import 'package:leetcode_guard/lock/lock_theme.dart';
 import 'package:leetcode_guard/lock/lock_window.dart';
-import 'package:leetcode_guard/lock/padlock.dart';
-import 'package:leetcode_guard/lock/phase_card.dart';
-import 'package:leetcode_guard/lock/problem_list.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// How wide the column in the middle is.
@@ -112,30 +109,18 @@ class _Column extends StatelessWidget {
   Widget _text(String text, TextStyle style) =>
       Text(text, style: style, textAlign: TextAlign.center);
 
-  List<Widget> _state(ViewModel model) {
-    final hooks = window.hooks.view;
+  Widget _state(ViewModel model) {
     final warning = window.warning;
     final watching = warning == null && model.statusOk;
-    return [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        spacing: theme.md,
-        children: [
-          Padlock(open: model.unlocked),
-          Text(model.headline, style: theme.display(AppPalette.textOnDark)),
-        ],
-      ),
-      _text(model.balanceLine, theme.subtitle(AppPalette.accent)),
-      if (model.screen.card != null || model.screen.unitBar.isNotEmpty)
-        PhaseSlot(screen: model.screen, theme: theme, onLearn: hooks.onLearn),
-      ProblemRows(model: model, theme: theme, hooks: hooks),
-      _text(
+    return LockCard(
+      model: model,
+      theme: theme,
+      hooks: window.hooks.view,
+      status: _text(
         warning ?? model.statusLine,
         theme.body(watching ? AppPalette.mutedOnDark : AppPalette.danger),
       ),
-      if (model.notes.isNotEmpty)
-        _text(model.notes.join(Glyph.sep), theme.body(AppPalette.warning)),
-    ];
+    );
   }
 
   @override
@@ -145,7 +130,7 @@ class _Column extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: theme.md,
       children: [
-        ...?switch (model) {
+        ?switch (model) {
           final model? => _state(model),
           null => null,
         },

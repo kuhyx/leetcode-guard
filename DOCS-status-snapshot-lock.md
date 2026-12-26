@@ -32,6 +32,12 @@ stays only for older app builds; new code reads `status.lock`.
 - `rows`: in the lock's order. A `review` row appears alone, in place of the
   SOLVE rows, when tutor cards of the unit are due (review first).
 
+- `view` holds all that the lock window shows.
+  `viewToJson` writes it (`app/lib/guard/view_wire.dart`).
+  The phone draws it with `app/lib/lock/lock_card.dart`, as the PC does.
+  With no `view`, the phone shows no card.
+  The `view` drops the time of the last check.
+
 **One code path.** `_snapshot_lock` builds the block through
 `_viewmodel.lock_rows`, the function `build_viewmodel` paints the lock from,
 over the same `ViewSource` inputs: the phase from `_status_unit.gather_unit`,
@@ -43,6 +49,12 @@ check", as on the lock), the pool from the cache with `post=None`.
 solved slugs come from the ledger only (the lock also adds its probe's recent
 submissions), and the order is the cached ranking, not the one the lock
 live-verified when it opened.
+
+## Both now draw one card (2026-12-26)
+
+- The PC and the phone draw the same `LockCard`.
+- The phone had its own copy of the card.
+- The phone never locks, so it has no way out to show.
 
 ## Where a tap goes on the phone (2026-11-27)
 

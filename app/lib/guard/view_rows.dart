@@ -11,6 +11,9 @@ import 'package:leetcode_guard/guard/pool_resolve.dart';
 import 'package:leetcode_guard/guard/problem_pool.dart';
 import 'package:leetcode_guard/guard/review_due.dart';
 import 'package:leetcode_guard/guard/unit_view.dart';
+import 'package:leetcode_guard/guard/view_data.dart';
+
+export 'package:leetcode_guard/guard/view_data.dart';
 
 /// What the suggestion list is drawn from.
 class ViewSource {
@@ -41,37 +44,6 @@ class ViewSource {
 
   /// The tutor's due cards in the unit's problems phase.
   final DueRead? review;
-}
-
-/// One suggested problem, ready to show.
-class ProblemLine {
-  /// A row; [url] is a tutor route for the review row.
-  const new({
-    required this.label,
-    required this.url,
-    this.slug = '',
-    this.mark = '',
-    this.difficulty = '',
-    this.delayed = false,
-  });
-
-  /// The row number and the problem's title.
-  final String label;
-
-  /// What Open opens.
-  final String url;
-
-  /// Which problem this is.
-  final String slug;
-
-  /// The credit it is worth and the acceptance rate.
-  final String mark;
-
-  /// `Easy`, `Medium` or `Hard`: picks the colour, never shown.
-  final String difficulty;
-
-  /// Whether it is a delayed check.
-  final bool delayed;
 }
 
 /// The units whose "no Easy left" is already in the log; a repaint runs every

@@ -129,7 +129,27 @@
           "count": 3,
           "route": "/review/arrays/prefix-sums"
         }
-      ]
+      ],
+      "view": {
+        "headline": "○○",
+        "balance_line": "◆ 0  │  ☀ 2",
+        "notes": [],
+        "unlocked": false,
+        "phase": "solve",
+        "unit": "Prefix sums",
+        "unit_bar": "Prefix sums  2 / 9",
+        "rework": null,
+        "card": null,
+        "problems": [
+          {
+            "label": "↻  3",
+            "url": "/review/arrays/prefix-sums",
+            "slug": "",
+            "mark": "",
+            "difficulty": ""
+          }
+        ]
+      }
     }
   },
   "progress": {

@@ -71,6 +71,7 @@ Future<StatusSnapshot> gatherStatus({
   final blocks = pool.blocks;
   final delayed = pool.delayedSlugs;
   return StatusSnapshot(
+    decision: decision,
     day: day.key,
     weekday: day.weekdayName,
     cost: decision.cost,

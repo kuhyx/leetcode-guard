@@ -1,7 +1,7 @@
 /// What one surface remembers besides its widgets.
 library;
 
-import 'package:leetcode_guard/guard/view_rows.dart';
+import 'package:leetcode_guard/guard/view_data.dart';
 
 /// What the surface can call back into; a null one renders it inert.
 class ViewHooks {
