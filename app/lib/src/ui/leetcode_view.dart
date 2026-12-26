@@ -4,8 +4,8 @@
 /// a problem. It is no general browser: the page itself may only move to
 /// https pages of leetcode.com and its subdomains.
 ///
-/// Once LeetCode has said what is solved already, the phone stays here until
-/// a new solve lands ([ExerciseWatch]). The search and the coach open over the
+/// A new solve shows a check mark ([ExerciseWatch]). The phone is never held
+/// here: close and Back always leave. The search and the coach open over the
 /// page, so the page and its check go on under them.
 ///
 /// No words (textgate): glyphs and a progress bar.
@@ -14,10 +14,8 @@ library;
 import 'dart:async';
 
 import 'package:leetcode_guard/src/hold/exercise_watch.dart';
-import 'package:leetcode_guard/src/hold/screen_hold.dart';
 import 'package:leetcode_guard/src/hold/solve_probe.dart';
 import 'package:leetcode_guard/src/problem_url.dart';
-import 'package:leetcode_guard/src/ui/let_go_button.dart';
 import 'package:leetcode_guard/src/ui/search_view.dart';
 import 'package:leetcode_guard/src/ui/status_suggestions.dart';
 import 'package:leetcode_guard/src/ui/widgets.dart';
@@ -48,19 +46,10 @@ bool isLeetcodePage(String url) {
 /// The page at [url], full screen.
 class LeetcodeView extends StatefulWidget {
   /// Creates the view on [url].
-  const new({
-    required this.url,
-    this.hold = const ScreenHold(),
-    this.coach,
-    this.openOther,
-    super.key,
-  });
+  const new({required this.url, this.coach, this.openOther, super.key});
 
   /// The problem page it opens on.
   final Uri url;
-
-  /// Keeps the phone here.
-  final ScreenHold hold;
 
   /// The coach's page; null hides its button.
   final CoachPageBuilder? coach;
@@ -74,7 +63,7 @@ class LeetcodeView extends StatefulWidget {
 
 class _LeetcodeViewState extends State<LeetcodeView> {
   final _web = WebViewController();
-  late final _watch = ExerciseWatch(hold: widget.hold);
+  final _watch = ExerciseWatch();
   late final Timer _checks;
   WebViewController? _search;
   int _progress = 0;
@@ -98,7 +87,7 @@ class _LeetcodeViewState extends State<LeetcodeView> {
     await _web.addJavaScriptChannel(
       kSolveChannel,
       onMessageReceived: (message) =>
-          unawaited(_watch.answered(solvedIds(message.message))),
+          _watch.answered(solvedIds(message.message)),
     );
     await _web.setNavigationDelegate(
       NavigationDelegate(
@@ -121,20 +110,18 @@ class _LeetcodeViewState extends State<LeetcodeView> {
   /// a dark screen must not count as LeetCode's silence.
   void _check() {
     final state = WidgetsBinding.instance.lifecycleState;
-    if (!mounted || _watch.over) return;
+    if (!mounted || _watch.solved) return;
     if (state != null && state != AppLifecycleState.resumed) return;
-    unawaited(_watch.asked());
     unawaited(_web.runJavaScript(kSolveProbe));
   }
 
-  /// System back: a page back inside LeetCode first, then out of the view,
-  /// but never out of a held one.
+  /// System back: a page back inside LeetCode first, then out of the view.
   Future<void> _back() async {
     if (await _web.canGoBack()) {
       await _web.goBack();
       return;
     }
-    if (mounted && !_watch.held) Navigator.of(context).pop();
+    if (mounted) Navigator.of(context).pop();
   }
 
   Future<void> _over(String name, Widget page) => Navigator.of(context).push(
@@ -156,18 +143,13 @@ class _LeetcodeViewState extends State<LeetcodeView> {
     return true;
   }
 
-  Widget? _mark(BuildContext context) => switch (_watch.phase) {
-    HoldPhase.solved => Icon(
-      Icons.check_circle,
-      color: statusColors(context).success,
-      semanticLabel: 'Solved',
-    ),
-    HoldPhase.refused => const Icon(
-      Icons.lock_open,
-      semanticLabel: 'The phone is not held',
-    ),
-    _ => null,
-  };
+  Widget? _mark(BuildContext context) => _watch.solved
+      ? Icon(
+          Icons.check_circle,
+          color: statusColors(context).success,
+          semanticLabel: 'Solved',
+        )
+      : null;
 
   @override
   Widget build(BuildContext context) => PopScope(
@@ -179,15 +161,13 @@ class _LeetcodeViewState extends State<LeetcodeView> {
       listenable: _watch,
       builder: (context, page) => Scaffold(
         appBar: AppBar(
-          leading: _watch.held
-              ? LetGoButton(onLetGo: () => unawaited(_watch.letGo()))
-              : Center(
-                  child: IconButton(
-                    key: kLeetcodeCloseKey,
-                    icon: const Icon(Icons.close, semanticLabel: 'Close'),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ),
+          leading: Center(
+            child: IconButton(
+              key: kLeetcodeCloseKey,
+              icon: const Icon(Icons.close, semanticLabel: 'Close'),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ),
           title: _mark(context),
           actions: [
             IconButton(

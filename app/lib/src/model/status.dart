@@ -37,7 +37,8 @@ class StatusData {
       solves = readSection(json['solves'], SolvesData.fromJson),
       days = readSection(json['days'], DaysData.fromJson),
       budgets = readObjectMap(json['budgets'], Budget.fromJson),
-      lock = readSection(json['lock'], LockData.fromJson);
+      lock = readSection(json['lock'], LockData.fromJson),
+      cards = readSection(json['unit'], LockCards.fromJson);
 
   /// The gate's day (`YYYY-MM-DD`).
   final String? day;
@@ -110,4 +111,7 @@ class StatusData {
 
   /// What the PC lock shows while today is unpaid; null on older snapshots.
   final LockData? lock;
+
+  /// The unit's card counts; null on older snapshots.
+  final LockCards? cards;
 }

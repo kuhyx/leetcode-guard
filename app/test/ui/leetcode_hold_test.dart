@@ -1,15 +1,13 @@
-// The phone stays on a problem until a new solve lands (ask 22d1ea).
+// A problem open on the phone marks a new solve and never holds the phone.
 import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leetcode_guard/src/hold/exercise_watch.dart';
 import 'package:leetcode_guard/src/hold/solve_probe.dart';
 import 'package:leetcode_guard/src/ui/leetcode_view.dart';
-import 'package:leetcode_guard/src/ui/let_go_button.dart';
 import 'package:leetcode_guard/src/ui/search_view.dart';
 import 'package:leetcode_guard/src/ui/status_suggestions.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../support/fake_screen_hold.dart';
 import '../support/fake_webview.dart';
 import '../support/text_scan.dart';
 
@@ -18,7 +16,6 @@ const _before = '[{"id":"1"}]';
 const _solved = '[{"id":"2"},{"id":"1"}]';
 
 void main() {
-  late FakeScreenHold phone;
   late FakeWebController page;
   late UrlOpener openUrl;
   late List<Uri> others;
@@ -27,7 +24,6 @@ void main() {
   Future<FakeWebViewPlatform> open(WidgetTester tester) async {
     final web = installFakeWebView();
     others = [];
-    phone = FakeScreenHold();
     final key = GlobalKey<NavigatorState>();
     await tester.pumpWidget(
       MaterialApp(
@@ -40,7 +36,6 @@ void main() {
       MaterialPageRoute<void>(
         builder: (_) => LeetcodeView(
           url: _problem,
-          hold: phone,
           coach: (opener) {
             openUrl = opener;
             return const Scaffold(key: Key('coach'));
@@ -63,25 +58,20 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('it holds after the first reply and lets go on a solve', (
+  testWidgets('a new solve shows a check mark and stops the checks', (
     tester,
   ) async {
     final web = await open(tester);
     web.delegate.finished('$_problem');
     expect(page.scripts, [kSolveProbe]);
-    expect(find.byKey(kLeetcodeCloseKey), findsOneWidget);
     await says(tester, _before);
-    expect(phone.on, isTrue);
-    expect(find.byKey(kLeetcodeCloseKey), findsNothing);
-    expect(find.byKey(kLetGoKey), findsOneWidget);
-    expectNoWords([find.byType(LeetcodeView)], {}, where: 'held view');
+    expect(find.byKey(kLeetcodeCloseKey), findsOneWidget);
+    expectNoWords([find.byType(LeetcodeView)], {}, where: 'problem view');
 
     await tester.pump(kProbeEvery);
     expect(page.scripts, [kSolveProbe, kSolveProbe]);
     await says(tester, _solved);
-    expect(phone.on, isFalse);
     expect(find.byIcon(Icons.check_circle), findsOneWidget);
-    expect(find.byKey(kLetGoKey), findsNothing);
     await tester.pump(kProbeEvery * 2);
     expect(page.scripts, hasLength(2), reason: 'nothing left to check');
     await tester.tap(find.byKey(kLeetcodeCloseKey));
@@ -89,7 +79,7 @@ void main() {
     expect(find.byType(LeetcodeView), findsNothing);
   });
 
-  testWidgets('back never leaves a held page, only walks its history', (
+  testWidgets('back walks the page history, then always leaves', (
     tester,
   ) async {
     await open(tester);
@@ -98,82 +88,13 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(page.wentBack, 1);
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(find.byType(LeetcodeView), findsOneWidget);
-    expect(phone.on, isTrue);
-  });
-
-  testWidgets('a 30 s press gives the phone back; a shorter one does not', (
-    tester,
-  ) async {
-    await open(tester);
-    await says(tester, _before);
-    final lock = find.byKey(kLetGoKey);
-    final short = await tester.startGesture(tester.getCenter(lock));
-    await tester.pump();
-    await tester.pump(kLetGoPress - const Duration(seconds: 1));
-    final ring = find.byType(CircularProgressIndicator);
-    expect(
-      tester.widget<CircularProgressIndicator>(ring).value,
-      closeTo(29 / 30, 0.01),
-    );
-    await short.up();
-    await tester.pump(const Duration(seconds: 5));
-    expect(tester.widget<CircularProgressIndicator>(ring).value, 0);
-    final cut = await tester.startGesture(tester.getCenter(lock));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 9));
-    await cut.cancel();
-    await tester.pump(kLetGoPress);
-    expect(phone.on, isTrue);
-
-    final full = await tester.startGesture(tester.getCenter(lock));
-    await tester.pump();
-    // The ring is full only past the last moment.
-    await tester.pump(kLetGoPress + const Duration(milliseconds: 1));
-    await tester.pump();
-    expect(phone.on, isFalse);
-    expect(lock, findsNothing);
-    await full.up();
-    await tester.tap(find.byKey(kLeetcodeCloseKey));
-    await tester.pumpAndSettle();
-    expect(find.byType(LeetcodeView), findsNothing);
-  });
-
-  testWidgets('a phone without animations does not cut the 30 s short', (
-    tester,
-  ) async {
-    tester.platformDispatcher.accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    await open(tester);
-    await says(tester, _before);
-    final press = await tester.startGesture(
-      tester.getCenter(find.byKey(kLetGoKey)),
-    );
-    await tester.pump();
-    await tester.pump(kLetGoPress - const Duration(seconds: 1));
-    await tester.pump();
-    expect(phone.on, isTrue);
-    await press.up();
-  });
-
-  testWidgets('a phone that can not be held says so and lets him out', (
-    tester,
-  ) async {
-    await open(tester);
-    phone.allowed = false;
-    await says(tester, _before);
-    expect(find.byIcon(Icons.lock_open), findsOneWidget);
+    page.history = 0;
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(LeetcodeView), findsNothing);
   });
 
-  testWidgets('out of sight, it does not check: no reply is not silence', (
-    tester,
-  ) async {
+  testWidgets('out of sight, it does not check', (tester) async {
     await open(tester);
     await says(tester, _before);
     const away = [
@@ -182,9 +103,8 @@ void main() {
       AppLifecycleState.paused,
     ];
     away.forEach(tester.binding.handleAppLifecycleStateChanged);
-    await tester.pump(kProbeEvery * (kMaxSilent + 5));
+    await tester.pump(kProbeEvery * 3);
     expect(page.scripts, isEmpty);
-    expect(phone.on, isTrue);
     const back = [
       AppLifecycleState.hidden,
       AppLifecycleState.inactive,
@@ -193,17 +113,6 @@ void main() {
     back.forEach(tester.binding.handleAppLifecycleStateChanged);
     await tester.pump(kProbeEvery);
     expect(page.scripts, [kSolveProbe]);
-  });
-
-  testWidgets('no replies for too long give the phone back', (tester) async {
-    await open(tester);
-    await says(tester, _before);
-    for (var i = 0; i <= kMaxSilent; i++) {
-      await tester.pump(kProbeEvery);
-    }
-    await tester.pump();
-    expect(phone.on, isFalse);
-    expect(find.byKey(kLeetcodeCloseKey), findsOneWidget);
   });
 
   testWidgets('the search opens over the problem and keeps its page', (
@@ -218,7 +127,6 @@ void main() {
     expect(search.loaded, [kSearchStart]);
     await tester.tap(find.byKey(kSearchCloseKey));
     await tester.pumpAndSettle();
-    expect(phone.on, isTrue);
     await tester.tap(find.byKey(kLeetcodeSearchKey));
     await tester.pumpAndSettle();
     expect(web.controller, same(search), reason: 'one tab, not a new one');
@@ -241,7 +149,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('coach')), findsNothing);
     expect(page.loaded, [_problem, next]);
-    expect(phone.on, isTrue);
   });
 
   testWidgets('without a coach there is no button for it, and no opener', (

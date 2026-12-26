@@ -93,37 +93,14 @@ It does not show LeetCode, so you can not see how others did it.
 | A browser policy blocks each address that is not on the list | The sandbox puts the policy in place; without it Chromium does not start |
 | A small extension keeps it at one tab | A link that wants a new tab opens in the same tab |
 
-## The phone app can hold the screen too
+## The phone app does not hold the screen
 
-You start a LeetCode task in the phone app. Only then can the app hold the phone.
+The lock holds the PC only. The app does not hold your phone.
 
-- The app asks LeetCode what you solved. Only then does it hold the phone.
-- The home button and the list of apps do nothing while it holds.
-- You solve a task, and the phone is free. A green check shows it.
-- You press the lock for 30 seconds if you want to leave.
-  Android can turn off all things that move. The app still waits the full 30 seconds.
-- The search and the coach have a button each. You close them, and you see LeetCode again.
-
-| What happens | What the app does |
-|---|---|
-| You are not logged in to LeetCode | It does not hold the phone |
-| LeetCode says nothing for 5 minutes | It lets go of the phone |
-| Android does not let the app hold | The app shows a lock that is not shut |
-| The app dies | The phone is free when the app starts again |
-
-The app `focus-owner` says which apps may hold the phone (`lock_task_packages`).
-The app can not hold the phone without that list. The list has the phone calls and the clock too.
-
-Android hides each note while an app holds the phone.
-A call or the clock rang, and you saw no button for it. Now each one shows its own screen:
-
-- The app `com.kuhy.phone` shows you the call at once.
-- The app hears the clock ring, and it brings the clock up. Then you can stop the sound.
-  The app does this too if the clock rang before the hold.
-- The app knows only the clock `com.kuhy.clock`. You can not stop any other clock.
-
-You must not use `LOCK_TASK_FEATURE_NOTIFICATIONS` for this. Android wants the home button with it.
-We ran a test on Android 16. The home button then took us out of the task.
+- You see the unit, the cards you know, and a play button.
+- The play button shows you the tutor app.
+- If you have no card left, you see a LeetCode task in the app.
+- You can leave a task at any time. A green check shows that you solved it.
 
 ## Limits
 

@@ -7,6 +7,32 @@ library;
 
 import 'package:leetcode_guard/src/model/json_read.dart';
 
+/// The `status.unit` counts the PC lock's theory card shows.
+class LockCards {
+  /// Parses the `unit` object.
+  new fromJson(Json json)
+    : taught = readInt(json['cards_taught']),
+      total = readInt(json['cards_total']),
+      unreviewed = readInt(json['cards_unreviewed']),
+      flagged = readInt(json['cards_flagged']),
+      minutesPerCredit = readInt(json['minutes_per_credit']);
+
+  /// Cards of the unit already taught.
+  final int? taught;
+
+  /// Cards the unit has.
+  final int? total;
+
+  /// Taught cards still waiting for their first review.
+  final int? unreviewed;
+
+  /// Cards marked as wrong.
+  final int? flagged;
+
+  /// The tutor minutes that pay one credit.
+  final int? minutesPerCredit;
+}
+
 /// The lock's unit, phase and rows.
 class LockData {
   /// Parses the `lock` object.

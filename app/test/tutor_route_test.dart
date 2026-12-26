@@ -4,16 +4,22 @@ import 'package:leetcode_guard/src/tutor_route.dart';
 void main() {
   group('tutorRouteOf', () {
     test('is the reverse of tutorUri', () {
-      for (final route in ['/review/s/m', '/learn/s/m', '/review/a-b/c_d/e']) {
+      for (final route in [
+        '/review/s/m',
+        '/learn/s/m',
+        '/edit/s/m',
+        '/review/a-b/c_d/e',
+      ]) {
         expect(tutorRouteOf(tutorUri(route).toString()), route);
       }
     });
 
-    test('refuses anything but a lesson or review link', () {
+    test('refuses anything but a lesson, review or edit link', () {
       for (final url in [
         '',
         'kuhytutor://',
         'kuhytutor://settings',
+        'kuhytutor://plan/s/m',
         'kuhytutor:/review/s/m',
         'kuhytutor:///review/s/m',
         'kuhytutor://evil.example/review/s/m',

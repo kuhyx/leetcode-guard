@@ -19,6 +19,21 @@ String _withLock(Object? lock) {
   return jsonEncode(json);
 }
 
+/// A lock still on its cards, over the unit counts [unit].
+String _theory(String route, Map<String, Object?> unit) {
+  final json = jsonDecode(fixtureText('snapshot_lock_solve')) as Map;
+  final status = json['status'] as Map;
+  status['unit'] = unit;
+  status['lock'] = {
+    'unpaid': true,
+    'unit': 'Prefix sums',
+    'phase': 'theory',
+    'learn_route': route,
+    'rows': [_problem(1)],
+  };
+  return jsonEncode(json);
+}
+
 Map<String, Object?> _problem(int i) => {
   'kind': 'problem',
   'title': 'Problem $i',
@@ -54,10 +69,11 @@ void main() {
       ['Easy', 'Medium', 'Hard'],
     );
     await tester.tap(find.text('Subarray Sum Equals K'));
-    await tester.tap(find.byKey(kLockLearnKey));
+    await tester.tap(find.byKey(kLockPlayKey));
     expect(opened, [
       Uri.parse('https://leetcode.com/problems/subarray-sum-equals-k/'),
-      Uri.parse('kuhytutor://learn/arrays/prefix-sums'),
+      // Solving: play is the first problem.
+      Uri.parse('https://leetcode.com/problems/range-sum-query-immutable/'),
     ]);
     expectNoWords([block], {'Prefix sums', ...titles}, where: 'lock block');
   });
@@ -67,7 +83,6 @@ void main() {
   ) async {
     final opened = <Uri>[];
     await pumpApp(tester, answers: ['snapshot_lock_review'], opened: opened);
-    expect(find.byKey(kLockLearnKey), findsNothing);
     final review = find.byKey(const Key('lock-row-0'));
     expect(
       find.descendant(of: review, matching: find.byIcon(Icons.refresh)),
@@ -78,7 +93,72 @@ void main() {
       findsOneWidget,
     );
     await tester.tap(review);
-    expect(opened, [Uri.parse('kuhytutor://review/arrays/prefix-sums')]);
+    await tester.tap(find.byKey(kLockPlayKey));
+    final tutor = Uri.parse('kuhytutor://review/arrays/prefix-sums');
+    expect(opened, [tutor, tutor]);
+  });
+
+  testWidgets('learning shows the card counts; play opens the tutor', (
+    tester,
+  ) async {
+    final opened = <Uri>[];
+    await pumpApp(
+      tester,
+      opened: opened,
+      answers: [
+        _theory('/learn/arrays/prefix-sums', {
+          'cards_taught': 76,
+          'cards_total': 84,
+          'cards_unreviewed': 2,
+          'cards_flagged': 1,
+          'minutes_per_credit': 12,
+        }),
+      ],
+    );
+    final block = find.byType(StatusLockBlock);
+    for (final text in ['76 / 84', '2', '1', '12']) {
+      expect(
+        find.descendant(of: block, matching: find.text(text)),
+        findsOneWidget,
+      );
+    }
+    final bar = tester.widget<LinearProgressIndicator>(
+      find.descendant(
+        of: block,
+        matching: find.byType(LinearProgressIndicator),
+      ),
+    );
+    expect(bar.value, closeTo(76 / 84, 0.001));
+    await tester.tap(find.byKey(kLockPlayKey));
+    expect(opened, [Uri.parse('kuhytutor://learn/arrays/prefix-sums')]);
+  });
+
+  testWidgets('a flagged card sends play to its correction', (tester) async {
+    final opened = <Uri>[];
+    await pumpApp(
+      tester,
+      opened: opened,
+      answers: [_theory('/edit/arrays/prefix-sums', {})],
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(kLockPlayKey),
+        matching: find.byIcon(Icons.flag),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(kLockPlayKey));
+    expect(opened, [Uri.parse('kuhytutor://edit/arrays/prefix-sums')]);
+  });
+
+  testWidgets('a lesson with no cards yet does not skip to the problems', (
+    tester,
+  ) async {
+    await pumpApp(tester, answers: [_theory('/plan/arrays/prefix-sums', {})]);
+    expect(
+      tester.widget<FilledButton>(find.byKey(kLockPlayKey)).onPressed,
+      isNull,
+    );
   });
 
   for (final (name, answer) in [
@@ -119,11 +199,11 @@ void main() {
       find.descendant(of: row, matching: find.byIcon(Icons.open_in_new)),
       findsNothing,
     );
-    await tester.tap(find.byKey(kLockLearnKey));
+    await tester.tap(find.byKey(kLockPlayKey));
     await tester.pump();
     expect(
       find.descendant(
-        of: find.byKey(kLockLearnKey),
+        of: find.byKey(kLockPlayKey),
         matching: find.byIcon(Icons.link_off),
       ),
       findsOneWidget,
@@ -152,7 +232,10 @@ void main() {
         }),
       ],
     );
-    expect(find.byKey(kLockLearnKey), findsNothing);
+    expect(
+      tester.widget<FilledButton>(find.byKey(kLockPlayKey)).onPressed,
+      isNull,
+    );
     await tester.tap(find.text('Odd'));
     await tester.tap(find.byKey(const Key('lock-row-1')));
     expect(opened, isEmpty);

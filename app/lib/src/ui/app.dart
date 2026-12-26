@@ -98,6 +98,9 @@ class _Shell extends StatefulWidget {
 class _ShellState extends State<_Shell> {
   int _tab = 0;
 
+  /// Back from the tutor or another app: the lock may have moved on.
+  late final AppLifecycleListener _resume;
+
   StatusController get _c => widget.app.controller;
 
   @override
@@ -106,10 +109,12 @@ class _ShellState extends State<_Shell> {
     _c
       ..addListener(_changed)
       ..start();
+    _resume = AppLifecycleListener(onResume: () => unawaited(_c.refresh()));
   }
 
   @override
   void dispose() {
+    _resume.dispose();
     _c
       ..removeListener(_changed)
       ..stop();

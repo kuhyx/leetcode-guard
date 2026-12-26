@@ -1,14 +1,15 @@
-/// The tutor links the lock may hand on: a lesson or a review.
+/// The tutor links the lock may hand on: a lesson, a review or a
+/// flagged card to correct.
 ///
 /// Plain Dart (no Flutter) on purpose: the app builds these links, and the
 /// desktop wrapper, which runs under plain `dart`, vets them again before it
 /// starts the tutor.
 library;
 
-/// A tutor route the lock may open: a lesson or a review, then one or more
-/// plain path segments. The route arrives over the network, so nothing
-/// else (a host, a query, a settings screen) is ever passed on.
-final _tutorRoute = RegExp(r'^/(?:learn|review)(?:/[A-Za-z0-9_-]+)+$');
+/// A tutor route the lock may open: a lesson, a review or a card edit, then
+/// one or more plain path segments. The route arrives over the network, so
+/// nothing else (a host, a query, a settings screen) is ever passed on.
+final _tutorRoute = RegExp(r'^/(?:learn|review|edit)(?:/[A-Za-z0-9_-]+)+$');
 
 /// The scheme and empty host a tutor link starts with.
 const _tutorPrefix = 'kuhytutor://';

@@ -1,6 +1,8 @@
 /// The PC lock on the phone: while today is unpaid, the Status tab opens on
-/// the unit the lock is on and the rows it offers, each one tap from doing
-/// it (a problem in LeetCode, a lesson or review in the tutor).
+/// the unit the lock is on, the tutor cards left in it, a play button and the
+/// rows the lock offers. Play goes to the tutor while it has something to ask
+/// (lesson, review, flagged card), else to the first problem, in this app.
+/// Nothing here holds the phone: only the PC is ever locked.
 ///
 /// No words (textgate): the unit name and problem titles are content; the
 /// rest is a lock, the difficulty diamonds, the review `↻` and a count.
@@ -17,17 +19,20 @@ import 'package:leetcode_guard/src/ui/status_suggestions.dart';
 import 'package:leetcode_guard/src/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Key of the button that opens the unit's lesson in the tutor.
-const kLockLearnKey = Key('lock-learn');
-
 /// The most of the window the block may take; past it the rows scroll, so
 /// the phone's sections (the block sits above their chips) keep their room.
 const kLockMaxHeightShare = 0.4;
 
+/// Key of the play button: the next thing to do.
+const kLockPlayKey = Key('lock-play');
+
 /// The unit and rows of the lock, on a card like the sections below it.
 class StatusLockBlock extends StatelessWidget {
   /// Creates the block over [lock]; [openUrl] opens every row.
-  const new({required this.lock, required this.openUrl, super.key});
+  const new({required this.lock, required this.openUrl, this.cards, super.key});
+
+  /// The unit's card counts, shown while it is being learnt.
+  final LockCards? cards;
 
   /// The lock section on screen.
   final LockData lock;
@@ -39,12 +44,11 @@ class StatusLockBlock extends StatelessWidget {
   /// snapshot predates the lock section.
   static List<Widget> header(StatusData? s, UrlOpener openUrl) => [
     if (s?.lock case final LockData lock when lock.unpaid ?? false)
-      StatusLockBlock(lock: lock, openUrl: openUrl),
+      StatusLockBlock(lock: lock, cards: s?.cards, openUrl: openUrl),
   ];
 
   @override
   Widget build(BuildContext context) {
-    final learn = tutorUri(lock.learnRoute);
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * kLockMaxHeightShare,
@@ -69,14 +73,9 @@ class StatusLockBlock extends StatelessWidget {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
-                  if (learn != null)
-                    _LearnButton(
-                      key: kLockLearnKey,
-                      target: learn,
-                      openUrl: openUrl,
-                    ),
                 ],
               ),
+              _PlayPanel(lock: lock, cards: cards, openUrl: openUrl),
               for (final (i, row) in (lock.rows ?? const <LockRow>[]).indexed)
                 _LockRowTile(
                   key: Key('lock-row-$i'),
@@ -109,24 +108,112 @@ Widget _failedMark(BuildContext context) => Icon(
   semanticLabel: 'Unavailable',
 );
 
-class _LearnButton extends StatefulWidget {
-  const new({required this.target, required this.openUrl, super.key});
+/// The desktop lock's theory card: how many cards are left, what a credit
+/// costs, and one button for what to do next.
+class _PlayPanel extends StatefulWidget {
+  const new({required this.lock, required this.cards, required this.openUrl});
 
-  final Uri target;
+  final LockData lock;
+  final LockCards? cards;
   final UrlOpener openUrl;
 
   @override
-  State<_LearnButton> createState() => _LearnButtonState();
+  State<_PlayPanel> createState() => _PlayPanelState();
 }
 
-class _LearnButtonState extends State<_LearnButton> with _OpensLinks {
+class _PlayPanelState extends State<_PlayPanel> with _OpensLinks {
+  bool get _theory => widget.lock.phase == 'theory';
+
+  /// The tutor while it has something for this unit, else the first problem.
+  /// A lesson the tutor cannot open from here (no cards yet: `/plan/`) has no
+  /// target at all, rather than skipping ahead to the problems.
+  Uri? get _target {
+    if (_theory) return tutorUri(widget.lock.learnRoute);
+    final row = widget.lock.rows?.firstOrNull;
+    return switch (row) {
+      LockReview(:final route) => tutorUri(route),
+      LockProblem(:final url?) when isProblemUrl(url) => Uri.parse(url),
+      _ => null,
+    };
+  }
+
+  IconData get _icon => switch (_target) {
+    null => Icons.block,
+    Uri(scheme: 'kuhytutor', host: 'review') => Icons.refresh,
+    Uri(scheme: 'kuhytutor', host: 'edit') => Icons.flag,
+    _ => Icons.play_arrow,
+  };
+
+  List<Widget> _counts(BuildContext context, LockCards cards) {
+    final color = Theme.of(context).colorScheme.onSurface;
+    final taught = cards.taught;
+    final total = cards.total;
+    return [
+      LinearProgressIndicator(
+        value: taught == null || total == null || total <= 0
+            ? 0
+            : (taught / total).clamp(0, 1),
+      ),
+      const SizedBox(height: AppSpacing.sm),
+      Wrap(
+        spacing: AppSpacing.md,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          GlyphCount(
+            Icons.style,
+            '${show(taught)} / ${show(total)}',
+            semanticLabel: 'Cards taught',
+            color: color,
+          ),
+          if ((cards.unreviewed ?? 0) > 0)
+            GlyphCount(
+              Icons.refresh,
+              show(cards.unreviewed),
+              semanticLabel: 'Cards to review',
+              color: color,
+            ),
+          if ((cards.flagged ?? 0) > 0)
+            GlyphCount(
+              Icons.flag,
+              show(cards.flagged),
+              semanticLabel: 'Cards flagged',
+              color: color,
+            ),
+          GlyphCount(
+            Icons.timer_outlined,
+            show(cards.minutesPerCredit),
+            semanticLabel: 'Tutor minutes for one credit',
+            color: color,
+          ),
+        ],
+      ),
+      const SizedBox(height: AppSpacing.sm),
+    ];
+  }
+
   @override
-  Widget build(BuildContext context) => IconButton(
-    icon: failed
-        ? _failedMark(context)
-        : const Icon(Icons.school, semanticLabel: 'Tutor'),
-    onPressed: () => open(widget.openUrl, widget.target),
-  );
+  Widget build(BuildContext context) {
+    final target = _target;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.cards case final cards? when _theory)
+            ..._counts(context, cards),
+          FilledButton(
+            key: kLockPlayKey,
+            onPressed: target == null
+                ? null
+                : () => open(widget.openUrl, target),
+            child: failed
+                ? _failedMark(context)
+                : Icon(_icon, size: 32, semanticLabel: 'Start'),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _LockRowTile extends StatefulWidget {
