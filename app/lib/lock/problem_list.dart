@@ -173,7 +173,8 @@ class ProblemRow extends StatelessWidget {
           Expanded(
             child: Text(
               line.label,
-              maxLines: 1,
+              // Two on a phone: one cut two titles down to the same word.
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: theme.subtitle(AppPalette.textOnDark),
             ),
