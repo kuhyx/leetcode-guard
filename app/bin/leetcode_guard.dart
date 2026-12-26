@@ -28,6 +28,7 @@ import 'package:leetcode_guard/guard/mcp_server.dart';
 import 'package:leetcode_guard/guard/open_cli.dart';
 import 'package:leetcode_guard/guard/pool_resolve.dart';
 import 'package:leetcode_guard/guard/postmortem_cli.dart';
+import 'package:leetcode_guard/guard/program_end.dart';
 import 'package:leetcode_guard/guard/review_clear_repair.dart';
 import 'package:leetcode_guard/guard/settings.dart';
 import 'package:leetcode_guard/guard/shipped.dart';
@@ -49,8 +50,7 @@ void main(List<String> argv) {
     } on Object catch (error, stack) {
       errors.uncaught(error, stack);
     }
-    await Future.wait([stdout.flush(), stderr.flush()]);
-    exit(code);
+    await endProgram(code, failed: errors.uncaught);
   }, errors.uncaught);
   unawaited(run);
 }

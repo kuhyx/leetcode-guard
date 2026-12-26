@@ -38,6 +38,7 @@ import 'package:leetcode_guard/guard/coach/wiring.dart';
 import 'package:leetcode_guard/guard/error_report.dart';
 import 'package:leetcode_guard/guard/files.dart';
 import 'package:leetcode_guard/guard/ledger.dart' show guardLog;
+import 'package:leetcode_guard/guard/program_end.dart';
 import 'package:leetcode_guard/guard/shipped.dart';
 
 const _usage =
@@ -55,6 +56,7 @@ void main(List<String> argv) {
   final say = guardLog;
   if (!_loud.contains(argv.firstOrNull)) guardLog = (_) {};
   void crash(Object error, StackTrace stack) {
+    if (readerGone(error)) return;
     guardLog = say;
     errors.uncaught(error, stack);
   }
@@ -66,8 +68,7 @@ void main(List<String> argv) {
     } on Object catch (error, stack) {
       crash(error, stack);
     }
-    await Future.wait([stdout.flush(), stderr.flush()]);
-    exit(code);
+    await endProgram(code, failed: crash);
   }, crash);
   unawaited(run);
 }
@@ -154,7 +155,7 @@ Future<int> _call(List<String> rest) => programCall(
   ),
   read: () async {
     // The other program answers only what has reached it.
-    await stdout.flush();
+    await drained(stdout, failed: Error.throwWithStackTrace);
     return _line();
   },
   out: stdout,

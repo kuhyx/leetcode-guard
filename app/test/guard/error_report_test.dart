@@ -113,6 +113,15 @@ void main() {
     expect(log, hasLength(4));
   });
 
+  test('a reader of the output that has gone is no error', () {
+    final log = catchLog();
+    final spool = tempHome().home;
+    const gone = FileSystemException('writeFrom failed', '', OSError('', 32));
+    reporter(spool).uncaught(gone, StackTrace.empty);
+    expect(File('$spool/$errorApp.jsonl').existsSync(), isFalse);
+    expect(log, isEmpty);
+  });
+
   test('a spool it cannot write only goes to the log', () {
     final log = catchLog();
     final home = tempHome().home;

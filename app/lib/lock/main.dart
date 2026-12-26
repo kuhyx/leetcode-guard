@@ -24,6 +24,7 @@ import 'package:leetcode_guard/guard/glyphs.dart';
 import 'package:leetcode_guard/guard/ledger.dart';
 import 'package:leetcode_guard/guard/lock_preview.dart';
 import 'package:leetcode_guard/guard/lock_run.dart';
+import 'package:leetcode_guard/guard/program_end.dart';
 import 'package:leetcode_guard/guard/push_trigger.dart';
 import 'package:leetcode_guard/guard/screen_hold.dart';
 import 'package:leetcode_guard/guard/settings.dart';
@@ -47,6 +48,7 @@ void main(List<String> args) {
   final errors = ErrorReporter();
   // One failure must not end the lock: it goes on with a mark on its window.
   void failed(Object error, StackTrace? stack) {
+    if (readerGone(error)) return;
     errors.uncaught(error, stack ?? StackTrace.empty);
     _start?.window?.warn(Glyph.blind);
   }
@@ -71,8 +73,7 @@ void main(List<String> args) {
       // systemd starts it again.
       errors.uncaught(error, stack);
     }
-    await Future.wait([stdout.flush(), stderr.flush()]);
-    exit(code);
+    await endProgram(code, failed: errors.uncaught);
   }, failed);
   unawaited(run);
 }

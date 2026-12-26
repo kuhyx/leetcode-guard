@@ -12,6 +12,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:leetcode_guard/guard/ledger.dart';
+import 'package:leetcode_guard/guard/program_end.dart';
 import 'package:leetcode_guard/guard/signed_json.dart';
 
 /// The name the board files this app's reports under.
@@ -236,8 +237,10 @@ class ErrorReporter {
     }
   }
 
-  /// For `runZonedGuarded`: reports, and logs what would else be lost.
+  /// For `runZonedGuarded`: reports, and logs what would else be lost. A
+  /// reader of the output that has gone (`| head`) is no fault.
   void uncaught(Object error, StackTrace stack) {
+    if (readerGone(error)) return;
     report('uncaught.dart', error, stack);
     guardLog('uncaught: $error\n$stack');
   }
