@@ -59,6 +59,16 @@ void main() {
     }
   });
 
+  test('text copied on the page can be pasted to Claude', () {
+    final command = coachCommand(_kUrl, const {});
+    final keys = command[command.indexOf('-xrm') + 1];
+    expect(command.indexOf('-xrm'), lessThan(command.indexOf('-e')));
+    expect(keys, contains('Ctrl <Key>V: insert-selection(CLIPBOARD)'));
+    expect(keys, contains('Ctrl Shift <Key>C: copy-selection(CLIPBOARD)'));
+    // xterm wants the two characters, not a line break.
+    expect(keys, allOf(contains(r'\n'), isNot(contains('\n'))));
+  });
+
   test('works with an empty environment', () {
     final line = coachCommand(_kUrl, const {}).join(' ');
     expect(line, contains('--ro-bind /dev/null //.Xauthority'));

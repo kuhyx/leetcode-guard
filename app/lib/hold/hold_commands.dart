@@ -35,6 +35,17 @@ List<String> tutorCommand(String route, Map<String, String> env) => [
   route,
 ];
 
+/// The clipboard keys of the coach's terminal, as an X resource.
+///
+/// On its own xterm pastes only text marked with the mouse (Shift+Insert, which
+/// still works), so code copied on the page could not reach Claude. Ctrl+V
+/// pastes with and without Shift: Claude's own Ctrl+V asks the display, which
+/// the sandbox hides. Ctrl+Shift+C copies the marked text.
+const kCoachKeys =
+    '*VT100.translations: #override '
+    r'Ctrl <Key>V: insert-selection(CLIPBOARD) \n '
+    'Ctrl Shift <Key>C: copy-selection(CLIPBOARD)';
+
 /// Claude with `/leetcode <url>` in a terminal, in a sandbox.
 ///
 /// The skill runs a script to fetch the problem, so Claude needs a shell, and
@@ -49,7 +60,7 @@ List<String> coachCommand(String url, Map<String, String> env) {
   return [
     ...kOwnScope,
     'xterm',
-    ...['-class', kCoachClass, '-title', 'Claude'],
+    ...['-class', kCoachClass, '-title', 'Claude', '-xrm', kCoachKeys],
     ...['-fa', 'DejaVu Sans Mono', '-fs', '11', '-bg', '#1a1a1a'],
     ...['-fg', '#e0e0e0', '-e'],
     ...['bwrap', '--dev-bind', '/', '/', '--unshare-pid', '--proc', '/proc'],

@@ -69,6 +69,9 @@ The tutor has its own lock (`gate_hold.py` in that repo). That lock starts this 
 
 - If you close the page (a middle click on its tab does that), the hold opens it again.
 - Claude runs in a sandbox: it can not reach i3, systemd, the display or other processes.
+- You copy text on the page, and the keys `Ctrl+V` paste it to Claude.
+- You hold `Shift` and mark text in the Claude window with the mouse.
+- The keys `Ctrl+Shift+C` then copy it.
 - `Ctrl+Alt+F2` does nothing while the screen is held.
 - The page opens in the browser you use every day, so you are logged in.
 - The way out if both programs are dead: `Super+Ctrl+Shift+Escape`.
