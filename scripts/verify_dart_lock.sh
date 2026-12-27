@@ -197,8 +197,9 @@ readonly STUDY_MARKER="$WORK/run/leetcode-guard/study.json"
 export HOME="$WORK/home" XDG_RUNTIME_DIR="$WORK/run" LC_ALL=C.UTF-8
 unset XDG_DATA_HOME XDG_CONFIG_HOME XDG_STATE_HOME XDG_CACHE_HOME \
     XAUTHORITY I3SOCK DBUS_SESSION_BUS_ADDRESS WAYLAND_DISPLAY DISPLAY
-# It is after nine in the morning there: the gate is due.
-offset=$((14 - 10#$(date -u +%H)))
+# It is after eleven in the morning there: the gate is due. Not after noon: the
+# real night lockdown would then count as tonight's, and no lock would start.
+offset=$((11 - 10#$(date -u +%H)))
 export TZ="VRF$((-offset))"
 
 "$GUARD" >"$WORK/no_x.out" 2>"$WORK/no_x.err"
