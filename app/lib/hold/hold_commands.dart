@@ -46,6 +46,37 @@ const kCoachKeys =
     r'Ctrl <Key>V: insert-selection(CLIPBOARD) \n '
     'Ctrl Shift <Key>C: copy-selection(CLIPBOARD)';
 
+/// Runs Claude (`$1`, then its arguments) and, when its session is full,
+/// starts the next one in the same terminal.
+///
+/// The coach does not go through the user's `claude` shell function, so this
+/// does its part: the same flags, and `CC_CONTINUE_INPLACE`. At the context cap
+/// `~/.claude/scripts/cc_continue_launch.py` writes the next session to that
+/// file (the folder, then one argument per line) and ends this one. Without the
+/// file it starts the next one unseen, and the screen stays stuck. A normal
+/// exit writes no file, so the loop ends.
+///
+/// `--mcp-config` takes more than one value, so a flag must follow it.
+const kCoachLoop = r'''
+claude=$1; shift
+dir=$HOME/.claude/cache/cc-continue/inplace
+mkdir -p "$dir"
+lean=$HOME/.claude/min-system-prompt.txt
+mcp=$HOME/.claude/mcp-always/servers.json
+while :; do
+  if [ -f "$lean" ]; then
+    set -- --strict-mcp-config --system-prompt-file "$lean" "$@"
+    if [ -f "$mcp" ]; then set -- --mcp-config "$mcp" "$@"; fi
+  fi
+  req=$(mktemp -u "$dir/coach.XXXXXX")
+  CC_CONTINUE_INPLACE=$req "$claude" "$@"
+  mv "$req" "$req.taken" 2>/dev/null || break
+  { IFS= read -r cwd; set --; while IFS= read -r a; do set -- "$@" "$a"; done; } <"$req.taken"
+  rm -f "$req.taken"
+  cd "$cwd" || cd "$HOME"
+done
+''';
+
 /// Claude with `/leetcode <url>` in a terminal, in a sandbox.
 ///
 /// The skill runs a script to fetch the problem, so Claude needs a shell, and
@@ -76,6 +107,7 @@ List<String> coachCommand(String url, Map<String, String> env) {
       'DBUS_SESSION_BUS_ADDRESS',
     ]) ...['--unsetenv', name],
     ...['--chdir', env['EXERCISE_COACH_DIR'] ?? home],
+    ...['sh', '-c', kCoachLoop, 'coach'],
     env['EXERCISE_CLAUDE'] ?? '$home/.local/bin/claude',
     '/leetcode $url',
   ];
