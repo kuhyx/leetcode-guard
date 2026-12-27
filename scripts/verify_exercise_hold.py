@@ -63,7 +63,7 @@ def checks(desk: Desk) -> list[tuple[str, bool]]:
     seen.append(("lets go when the lock dies", second.wait(5) == 0 and not desk.held()))
     time.sleep(1)
     now = desk.windows()
-    back = behind and now["1."] == ("exercise", False) and "Search" not in now
+    back = behind and now["1."] == ("1", False) and "Search" not in now
     seen.append(("... the page is in sight again, the extra tab is gone", back))
     desk.i3('[title="LeetCode"] kill')
     third = desk.start(str(HOLD), "--url", URL)
@@ -107,7 +107,7 @@ def tutor_checks(desk: Desk) -> list[tuple[str, bool]]:
     )
     if hold.stdin is not None:
         hold.stdin.close()
-    free = hold.wait(5) == 0 and _tutor(desk) == {"New": ("exercise", False)}
+    free = hold.wait(5) == 0 and _tutor(desk) == {"New": ("1", False)}
     seen.append(("the lock dies: the tutor stays, the PC is free", free))
     return seen
 

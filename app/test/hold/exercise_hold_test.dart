@@ -89,6 +89,8 @@ void main() {
     expect(await bench.end, HoldEnd.stopped);
     expect(bench.i3.mode, 'default');
     expect(bench.i3.full, isEmpty);
+    // The editor has 1, so the page is on 2, and no `exercise` is left.
+    expect((bench.i3.workspace, bench.named('Helium').workspace), ('2', '2'));
     expect(bench.coachEnded, 1);
     expect(bench.i3.events.killed, true);
     expect(bench.log, isEmpty);
@@ -190,7 +192,8 @@ void main() {
       bench.stop.complete();
       await bench.end;
       expect(bench.extraEnded, 1);
-      expect(bench.named('Helium').workspace, kHoldWorkspace);
+      expect(bench.named('Helium').workspace, bench.i3.workspace);
+      expect(bench.i3.workspace, '1');
     });
 
     test('closing it brings LeetCode back; the next press opens it', () async {

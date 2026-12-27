@@ -9,7 +9,13 @@ I3Scene scene(
   List<I3Window> windows, {
   String workspace = kHoldWorkspace,
   String mode = kHoldMode,
-}) => I3Scene(windows: windows, workspace: workspace, mode: mode);
+  List<String> workspaces = const [],
+}) => I3Scene(
+  windows: windows,
+  workspace: workspace,
+  mode: mode,
+  workspaces: workspaces,
+);
 
 I3Window coach({
   String workspace = kHoldWorkspace,
@@ -169,6 +175,21 @@ void main() {
     expect(releaseSteps(scene([])), ['mode "default"']);
   });
 
+  test('release gives the workspace the lowest free number', () {
+    for (final (others, number) in [
+      (<String>[], 1),
+      (['2', kAsideWorkspace], 1),
+      (['1', '2: web', '4'], 3),
+    ]) {
+      expect(releaseSteps(scene([], workspaces: [...others, kHoldWorkspace])), [
+        'mode "default"',
+        'rename workspace "exercise" to "$number"',
+      ]);
+    }
+    // Never entered: there is nothing to rename.
+    expect(releaseSteps(scene([], workspaces: ['1'])), ['mode "default"']);
+  });
+
   group('the extra tab', () {
     I3Window tab({String workspace = kHoldWorkspace, int? covered}) => window(
       id: 3,
@@ -220,13 +241,17 @@ void main() {
     test('the end brings the page back in sight', () {
       expect(
         releaseSteps(
-          scene([tab(covered: 10), claude, window(workspace: kAsideWorkspace)]),
+          scene(
+            [tab(covered: 10), claude, window(workspace: kAsideWorkspace)],
+            workspaces: [kHoldWorkspace, kAsideWorkspace],
+          ),
           page: 1,
         ),
         [
           'mode "default"',
           '[con_id=10] fullscreen disable', // or i3 does not let the page in
           '[con_id=1] move container to workspace exercise',
+          'rename workspace "exercise" to "1"', // last: the page goes by name
         ],
       );
     });

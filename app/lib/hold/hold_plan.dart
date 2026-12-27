@@ -81,12 +81,31 @@ List<String> holdSteps(I3Scene scene, {int? page, int? coach, int? behind}) {
 
 /// The commands that give the PC back. The page stays open as a plain window,
 /// in sight also when the extra tab was in front of it.
+///
+/// The workspace gets a plain number, last, as the page still moves to it by
+/// name. Left as `exercise` it looked like a hold that was on, and
+/// session-resume opened the tutor on it again after a reboot (2026-12-27).
 List<String> releaseSteps(I3Scene scene, {int? page}) => [
   'mode "default"',
   ..._uncover(scene),
   if (scene.window(page)?.workspace == kAsideWorkspace)
     '[con_id=$page] move container to workspace $kHoldWorkspace',
+  if (scene.workspaces.contains(kHoldWorkspace))
+    'rename workspace "$kHoldWorkspace" to "${_freeNumber(scene.workspaces)}"',
 ];
+
+/// The lowest workspace number not in use. `2: web` uses 2, as in i3.
+int _freeNumber(List<String> names) {
+  final used = {
+    for (final name in names)
+      ?int.tryParse(RegExp(r'^\d+').stringMatch(name) ?? ''),
+  };
+  var number = 1;
+  while (used.contains(number)) {
+    number++;
+  }
+  return number;
+}
 
 /// Ends every fullscreen on the held workspace. i3 lets no window in while one
 /// there has the keyboard, and answers "success" all the same.

@@ -74,6 +74,7 @@ void main() {
     );
 
     expect(scene.workspace, 'exercise');
+    expect(scene.workspaces, ['1', 'exercise']);
     expect(scene.mode, 'default');
     expect(scene.windows.map((window) => window.id), [6, 7, 8]);
     final page = scene.window(6)!;

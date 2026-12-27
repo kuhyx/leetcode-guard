@@ -53,6 +53,7 @@ class I3Scene {
     required this.windows,
     required this.workspace,
     required this.mode,
+    this.workspaces = const [],
   });
 
   /// Reads `get_tree`, `get_workspaces` and `get_binding_state` answers.
@@ -64,15 +65,18 @@ class I3Scene {
     final windows = <I3Window>[];
     _walk(tree! as Map<String, Object?>, windows, '', 0, false, null);
     var front = '';
+    final names = <String>[];
     for (final workspace in workspaces! as List<Object?>) {
       final entry = workspace! as Map<String, Object?>;
-      if (entry['focused'] == true) front = '${entry['name']}';
+      names.add('${entry['name']}');
+      if (entry['focused'] == true) front = names.last;
     }
     final state = bindingState! as Map<String, Object?>;
     return I3Scene(
       windows: windows,
       workspace: front,
       mode: '${state['name']}',
+      workspaces: names,
     );
   }
 
@@ -84,6 +88,9 @@ class I3Scene {
 
   /// The active binding mode, `default` outside the exercise.
   final String mode;
+
+  /// The name of every workspace, an empty one in front included.
+  final List<String> workspaces;
 
   /// The window with container [id], or null when it is gone.
   I3Window? window(int? id) =>

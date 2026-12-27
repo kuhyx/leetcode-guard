@@ -51,6 +51,7 @@ This way needs no grab.
 | `Back to lock`, a solve or a restart of the lock ends the hold | `release_screen` |
 | The hold dies: the plain browser opens, and the lock does not try the hold again | `enter_held` in `_lock_open.py` |
 | The lock dies: its pipe closes, and the hold gives the PC back | stdin of the Dart program |
+| The hold ends: the workspace `exercise` gets the first free number as its name | `releaseSteps` in `hold_plan.dart` |
 
 The learn button and the row with due cards hold the tutor in the same way, without Claude:
 

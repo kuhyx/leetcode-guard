@@ -110,7 +110,8 @@ class FakeI3 {
       ['-t', 'get_binding_modes'] => jsonEncode(modes),
       ['-t', 'get_binding_state'] => jsonEncode({'name': mode}),
       ['-t', 'get_workspaces'] => jsonEncode([
-        {'name': workspace, 'focused': true},
+        for (final name in _workspaces)
+          {'name': name, 'focused': name == workspace},
       ]),
       ['-t', 'get_tree'] => jsonEncode(_tree()),
       _ => _apply(args.single),
@@ -126,6 +127,13 @@ class FakeI3 {
         if (command.startsWith('mode')) mode = command.split('"')[1];
         if (command.startsWith('workspace')) {
           workspace = command.split(' ').last;
+        }
+        if (command.startsWith('rename workspace')) {
+          final [_, from, _, to, _] = command.split('"');
+          for (final window in windows) {
+            if (window.workspace == from) window.workspace = to;
+          }
+          if (workspace == from) workspace = to;
         }
         if (command.startsWith('split')) {
           for (final window in windows) {
@@ -183,6 +191,12 @@ class FakeI3 {
             (window.group != null && full.contains(window.group))),
   );
 
+  /// The one in front, and every other one with a window.
+  Set<String> get _workspaces => {
+    workspace,
+    for (final window in windows) window.workspace,
+  };
+
   Map<String, Object?> _tree() {
     Map<String, Object?> node(Desktop window) => {
       'id': window.id,
@@ -198,10 +212,7 @@ class FakeI3 {
       'type': 'root',
       'fullscreen_mode': 0,
       'nodes': [
-        for (final (index, name) in {
-          workspace,
-          for (final window in windows) window.workspace,
-        }.indexed)
+        for (final (index, name) in _workspaces.indexed)
           {
             'id': 2000 + index,
             'type': 'workspace',
