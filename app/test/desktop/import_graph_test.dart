@@ -3,18 +3,20 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Every package-internal file reachable from [entry] by import or export.
-Set<String> _reachable(String entry) {
+/// With [web], a `dart.library.io` branch is left out: no browser takes it.
+Set<String> _reachable(String entry, {bool web = false}) {
   final seen = <String>{};
   final todo = [entry];
   final directive = RegExp(
-    r'''^(?:import|export)\s+'([^']+)'(?:\s+if\s*\([^)]*\)\s*'([^']+)')?''',
+    r'''^(?:import|export)\s+'([^']+)'(?:\s+if\s*\(([^)]*)\)\s*'([^']+)')?''',
     multiLine: true,
   );
   while (todo.isNotEmpty) {
     final path = todo.removeLast();
     if (!seen.add(path)) continue;
     for (final match in directive.allMatches(File(path).readAsStringSync())) {
-      for (final uri in [match[1], match[2]].nonNulls) {
+      final native = web && match[2] == 'dart.library.io';
+      for (final uri in [match[1], if (!native) match[3]].nonNulls) {
         if (uri.startsWith('package:leetcode_guard/')) {
           todo.add('lib/${uri.substring('package:leetcode_guard/'.length)}');
         } else if (!uri.contains(':')) {
@@ -55,7 +57,7 @@ void main() {
   });
 
   test('the web app does not pull the dart:io wrapper in', () {
-    final app = _reachable('lib/main.dart');
+    final app = _reachable('lib/main.dart', web: true);
     expect(app.where((f) => f.contains('/desktop/')), isEmpty);
     expect(_externalImports(app), isNot(contains('dart:io')));
   });

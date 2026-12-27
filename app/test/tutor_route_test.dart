@@ -8,6 +8,7 @@ void main() {
         '/review/s/m',
         '/learn/s/m',
         '/edit/s/m',
+        '/plan/s/m',
         '/review/a-b/c_d/e',
       ]) {
         expect(tutorRouteOf(tutorUri(route).toString()), route);
@@ -19,7 +20,6 @@ void main() {
         '',
         'kuhytutor://',
         'kuhytutor://settings',
-        'kuhytutor://plan/s/m',
         'kuhytutor:/review/s/m',
         'kuhytutor:///review/s/m',
         'kuhytutor://evil.example/review/s/m',

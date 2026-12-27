@@ -18,7 +18,11 @@ class _Scripted extends FakeCoachTransport {
   RelayResult? answer;
 
   @override
-  Future<RelayResult?> submit(String rid, Map<String, Object?> req) async {
+  Future<RelayResult?> submit(
+    String rid,
+    Map<String, Object?> req, {
+    bool over = false,
+  }) async {
     if (submitError case final CoachUnavailable e) throw e;
     if (answer case final RelayResult r) {
       sent.add((rid, req));

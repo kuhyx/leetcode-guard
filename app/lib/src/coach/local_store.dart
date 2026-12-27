@@ -70,6 +70,9 @@ String encodeOutbox(PendingRequest p, {required bool sent}) => jsonEncode({
   'body': p.body,
   'sent_at': p.sentAt.millisecondsSinceEpoch,
   'sent': sent,
+  'may_be_there': p.mayBeThere,
+  'claim': p.claim,
+  'asked': p.asked,
 });
 
 /// The stored request, or null when there is none or it is unreadable. One
@@ -84,14 +87,19 @@ PendingRequest? decodeOutbox(String? raw) {
   final body = readMap(json['body']);
   final at = readInt(json['sent_at']);
   if (rid == null || !isUlid(rid) || kind == null || body == null) return null;
-  final p = PendingRequest(
-    rid,
-    kind,
-    body,
-    sentAt: DateTime.fromMillisecondsSinceEpoch(at ?? 0),
-  );
-  if (readBool(json['sent']) != true) p.phase = RequestPhase.notSent;
-  return p;
+  return PendingRequest(
+      rid,
+      kind,
+      body,
+      sentAt: DateTime.fromMillisecondsSinceEpoch(at ?? 0),
+    )
+    // Written by a version that did not say: assume the PC may have it.
+    ..mayBeThere = readBool(json['may_be_there']) ?? true
+    ..claim = readBool(json['claim']) ?? false
+    ..asked = readBool(json['asked']) ?? false
+    ..phase = readBool(json['sent']) != true || readBool(json['claim']) == true
+        ? RequestPhase.notSent
+        : RequestPhase.queued;
 }
 
 /// The last pulled thread.

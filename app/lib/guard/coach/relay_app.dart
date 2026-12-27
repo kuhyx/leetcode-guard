@@ -24,6 +24,7 @@ import 'package:leetcode_guard/guard/coach/relay_host.dart';
 import 'package:leetcode_guard/guard/coach/relay_http.dart';
 import 'package:leetcode_guard/guard/coach/relay_lane.dart';
 import 'package:leetcode_guard/guard/coach/relay_phone.dart';
+import 'package:leetcode_guard/guard/coach/relay_phone_turn.dart';
 import 'package:leetcode_guard/guard/coach/relay_probe.dart';
 import 'package:leetcode_guard/guard/coach/relay_rtdb.dart';
 import 'package:leetcode_guard/guard/coach/relay_stop.dart';
@@ -120,7 +121,7 @@ class Relay {
     'beat': deps.clockMs(),
     'started': started,
     'state_rev': coach.rev,
-    'version': 1,
+    'version': relayVersion,
     if (lane.busy != null) 'busy': lane.busy,
   };
 

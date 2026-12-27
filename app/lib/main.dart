@@ -12,6 +12,8 @@ import 'package:flutter/foundation.dart';
 import 'package:leetcode_guard/src/coach/controller.dart';
 import 'package:leetcode_guard/src/coach/device_id.dart';
 import 'package:leetcode_guard/src/coach/local_store.dart';
+import 'package:leetcode_guard/src/coach/phone/open_phone.dart'
+    if (dart.library.io) 'package:leetcode_guard/src/coach/phone/open_phone_io.dart';
 import 'package:leetcode_guard/src/coach/rtdb_transport.dart';
 import 'package:leetcode_guard/src/coach/wrapper_transport.dart';
 import 'package:leetcode_guard/src/data/app_error_report.dart';
@@ -92,6 +94,7 @@ Future<void> main() async {
           ),
     devices: devices,
     reporter: reporter,
+    phone: openPhone(),
     // The outbox and the last thread, on the device (offline-first).
     store: PrefsCoachStore(),
   );

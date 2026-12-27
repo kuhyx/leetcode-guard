@@ -61,7 +61,7 @@ class _Scripted extends Arbiter {
   ];
 }
 
-/// The first Python that has gatelock: a pyenv or a venv earlier on the PATH may be without it.
+/// The first Python with gatelock: a venv earlier on PATH may lack it.
 final String _python = ['python3', '/usr/bin/python3'].firstWhere(
   (python) => Process.runSync(python, ['-c', 'import gatelock']).exitCode == 0,
   orElse: () => fail('no python3 here can import gatelock (see install.sh)'),

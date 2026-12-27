@@ -17,12 +17,15 @@ import 'package:leetcode_guard/src/coach/device_id.dart';
 import 'package:leetcode_guard/src/coach/ids.dart';
 import 'package:leetcode_guard/src/coach/local_store.dart';
 import 'package:leetcode_guard/src/coach/pending.dart';
+import 'package:leetcode_guard/src/coach/phone/kept_turn.dart';
+import 'package:leetcode_guard/src/coach/phone/phone_fallback.dart';
 import 'package:leetcode_guard/src/coach/transport.dart';
 import 'package:leetcode_guard/src/data/app_error_report.dart';
 import 'package:leetcode_guard/src/model/coach_relay.dart';
 import 'package:leetcode_guard/src/model/coach_state.dart';
 import 'package:leetcode_guard/src/model/json_read.dart';
 
+part 'controller_phone.dart';
 part 'controller_send.dart';
 part 'controller_store.dart';
 
@@ -51,6 +54,7 @@ class CoachController extends ChangeNotifier {
     required this.transport,
     required this.devices,
     this.reporter,
+    this.phone,
     CoachLocalStore? store,
     UlidGenerator? ulid,
     DateTime Function()? clock,
@@ -69,6 +73,10 @@ class CoachController extends ChangeNotifier {
 
   /// Keeps outages for the desktop and sends them once a beat lands.
   final ErrorReporter? reporter;
+
+  /// The coach on this device, for when the PC cannot answer; null where
+  /// there is none (the desktop).
+  final PhoneFallback? phone;
   final UlidGenerator _ulid;
   final DateTime Function() _clock;
 
@@ -91,6 +99,14 @@ class CoachController extends ChangeNotifier {
   RelayFailure? failure;
 
   final Map<int, Json> _grades = {};
+
+  /// The turns the phone answered that the PC has not taken in, oldest
+  /// first.
+  final List<KeptTurn> phoneTurns = [];
+  bool _handing = false;
+  DateTime? _holdUntil;
+  String? _handed;
+  DateTime? _handedAt;
   String? _dev;
   bool _beatRead = false;
   DateTime? _cooldownUntil;
@@ -173,6 +189,7 @@ class CoachController extends ChangeNotifier {
       final p = pending;
       if (p != null &&
           p.phase != RequestPhase.notSent &&
+          p.phase != RequestPhase.phone &&
           _due(_lastResult, transport.resultPollEvery)) {
         await _poll(p);
       }
@@ -203,10 +220,13 @@ class CoachController extends ChangeNotifier {
       if (p != null && p.phase == RequestPhase.queued && hb?.busy == p.rid) {
         p.phase = RequestPhase.working;
       }
+      // Older turns first, so the PC hears of them before the next request.
+      await _handOver();
       // The relay answers again: the outbox goes out by itself, same rid.
       if (p != null && p.phase == RequestPhase.notSent) await _submit(p);
       final rev = hb?.stateRev;
       if (rev != null && rev != state?.rev) await _sync();
+      await _takeBack();
     } on CoachUnavailable catch (e) {
       _setOutage(e);
     }

@@ -15,8 +15,17 @@ extension CoachLocalCopy on CoachController {
       messages.addAll(thread.messages);
       _grades.addAll(thread.grades);
     }
+    if (phoneTurns.isEmpty) {
+      phoneTurns.addAll(decodeTurns(await store.read(kTurnsKey)));
+    }
     final kept = decodeOutbox(await store.read(kOutboxKey));
-    if (kept != null && pending == null) pending = kept;
+    // Killed between keeping the phone's turn and emptying the outbox.
+    final answered = phoneTurns.any((t) => t.rid == kept?.rid);
+    if (kept != null && pending == null && !answered) {
+      // claude-phone runs on after a kill: withdrawn before the PC gets it.
+      if (kept.asked) await phone?.cancel(kept.rid);
+      pending = kept;
+    }
     _restored = true;
     _changed();
   }
@@ -26,10 +35,13 @@ extension CoachLocalCopy on CoachController {
   Future<void> _saveOutbox(PendingRequest? p, {bool sent = false}) async {
     if (p == null) {
       await store.write(kOutboxKey, null);
-    } else if (identical(pending, p)) {
+    } else if (identical(pending, p) && !p.said) {
       await store.write(kOutboxKey, encodeOutbox(p, sent: sent));
     }
   }
+
+  Future<void> _saveTurns() async =>
+      await store.write(kTurnsKey, encodeTurns(phoneTurns));
 
   Future<void> _saveThread() async =>
       await store.write(kThreadKey, encodeThread(state, messages, _grades));

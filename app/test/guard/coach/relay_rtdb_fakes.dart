@@ -12,6 +12,17 @@ class FakeRtdb {
   bool cancel = false;
   late final HttpServer server;
 
+  /// What stands at [path]: a value of its own, or a child of its parent.
+  Object? at(String path) {
+    if (nodes.containsKey(path)) return nodes[path];
+    final cut = path.lastIndexOf('/');
+    if (cut < 0) return null;
+    final parent = at(path.substring(0, cut));
+    return parent is Map<String, Object?>
+        ? parent[path.substring(cut + 1)]
+        : null;
+  }
+
   String get url => 'http://127.0.0.1:${server.port}';
 
   /// Serves until the test ends.
@@ -47,6 +58,11 @@ class FakeRtdb {
       return;
     }
     calls.add('${request.method} $path');
+    if (request.headers.value('if-match') == 'null_etag' && at(path) != null) {
+      answer.statusCode = HttpStatus.preconditionFailed;
+      await answer.close();
+      return;
+    }
     if (request.method == 'PUT') nodes[path] = jsonDecode(text);
     if (request.method == 'PATCH') {
       final old = nodes[path];
@@ -55,7 +71,7 @@ class FakeRtdb {
         ...jsonDecode(text) as Map<String, Object?>,
       };
     }
-    answer.write(jsonEncode(request.method == 'GET' ? nodes[path] : null));
+    answer.write(jsonEncode(request.method == 'GET' ? at(path) : null));
     await answer.close();
   }
 }

@@ -19,7 +19,14 @@ const requestKinds = [
   'hint',
   'reveal',
   'run_code',
+  'phone_turn',
 ];
+
+/// What kuhy did in a turn that the phone answered (`phone_turn`).
+const phoneTurnKinds = ['opener', 'chat', 'hint'];
+
+/// Who answered on the phone: his Claude there, or the small model.
+const phoneVoices = ['claude', 'local'];
 
 /// A ULID: 26 Crockford base-32 characters (no I, L, O, U).
 final ridPattern = RegExp(r'^[0-9A-HJKMNP-TV-Z]{26}$');
@@ -154,6 +161,27 @@ Map<String, Object?> _grade(Map<String, Object?> body) {
   return {...out, 'answer': _text(body, 'answer')};
 }
 
+/// A turn that the phone answered while the PC was away. Only what was said
+/// goes through: a grade, a step or any other field is dropped here, so no
+/// phone can hand one over.
+Map<String, Object?> _phoneTurn(Map<String, Object?> body) {
+  final kind = body['kind'];
+  if (!phoneTurnKinds.contains(kind)) _bad('unknown kind of phone turn');
+  final by = body['by'];
+  if (!phoneVoices.contains(by)) _bad('by must be claude or local');
+  final at = body['at'];
+  if (at is! int) _bad('at must be unix milliseconds');
+  return {
+    ..._sid(body),
+    'kind': kind,
+    'by': by,
+    'at': at,
+    'reply': _text(body, 'reply'),
+    if (kind == 'chat') 'text': _text(body, 'text'),
+    if (body['said'] == true) 'said': true,
+  };
+}
+
 Map<String, Object?> _body(String kind, Map<String, Object?> body) {
   switch (kind) {
     case 'session_start':
@@ -166,6 +194,8 @@ Map<String, Object?> _body(String kind, Map<String, Object?> body) {
       return {'slug': slug};
     case 'chat':
       return {..._sid(body), 'text': _text(body, 'text')};
+    case 'phone_turn':
+      return _phoneTurn(body);
     case 'run_code':
       return {..._sid(body), 'code': _text(body, 'code')};
     case 'grade_step':

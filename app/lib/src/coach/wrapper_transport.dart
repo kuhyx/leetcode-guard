@@ -32,7 +32,7 @@ class WrapperCoachTransport implements CoachTransport {
   Duration get resultPollEvery => const Duration(seconds: 1);
 
   @override
-  Future<RelayResult?> submit(String rid, Json req) async {
+  Future<RelayResult?> submit(String rid, Json req, {bool over = false}) async {
     final res = await _send(
       () => _client.post(
         base.resolve('/coach/requests'),
@@ -44,6 +44,10 @@ class WrapperCoachTransport implements CoachTransport {
     if (res.statusCode != 200) throw _failure(res);
     return RelayResult.tryParse(_decode(res.body)) ?? (throw _unreadable());
   }
+
+  /// The PC answers itself: there is nobody to take a request back for.
+  @override
+  Future<bool> withdraw(String rid) async => false;
 
   @override
   Future<RelayResult?> result(String rid) async {

@@ -20,6 +20,11 @@ Matcher _outage(CoachOutage outage, [Object? message]) => throwsA(
 );
 
 void main() {
+  test('there is nobody to take a request back for', () async {
+    final t = _wrapper((_) async => fail('nothing is sent'));
+    expect(await t.withdraw(_rid), isFalse);
+  });
+
   test('submit POSTs rid + req as JSON; 202 is "queued"', () async {
     late http.Request seen;
     final t = _wrapper((r) async {

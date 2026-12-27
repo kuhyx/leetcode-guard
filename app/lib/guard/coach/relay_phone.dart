@@ -11,6 +11,8 @@
 /// so a hanging or down database never slows the desktop.
 library;
 
+import 'dart:async';
+
 import 'package:leetcode_guard/guard/coach/python_text.dart';
 import 'package:leetcode_guard/guard/coach/relay_coach.dart';
 import 'package:leetcode_guard/guard/coach/relay_done.dart';
@@ -46,6 +48,12 @@ List<(List<String>, Object?)> _pairs(Event event) {
   return [(base, event.data)];
 }
 
+/// `requests/{rid}/claim` of a request that this PC runs.
+const claimPc = 'pc';
+
+/// `requests/{rid}/claim` of a request that the phone took back.
+const claimPhone = 'phone';
+
 /// Mirrors the relay into RTDB and feeds RTDB requests to the lane.
 class PhoneLink {
   /// Binds the database and the relay; [attach] starts mirroring.
@@ -79,6 +87,9 @@ class PhoneLink {
 
   /// The pending writes.
   final Outbox outbox = Outbox();
+
+  // The requests whose claim is being written right now.
+  final Set<String> _claiming = {};
 
   // Which session's chat RTDB holds, and the line keys already sent.
   String? _sid;
@@ -135,8 +146,33 @@ class PhoneLink {
     beat();
   }
 
-  /// One `requests/{rid}` node: answer, queue, or leave it.
-  void consider(String rid, Object? node) {
+  /// Takes request [rid] for this PC and gives it as it stands now; null when
+  /// it is the phone's, or cannot be taken yet (the next rescan asks again).
+  ///
+  /// The phone withdraws a request by writing the same node first, so a request
+  /// runs here or is answered there, never both. The request is read after the
+  /// claim: the phone may have put another one under this rid meanwhile.
+  Future<Object?> _claimed(String rid) async {
+    if (!_claiming.add(rid)) return null;
+    try {
+      final path = 'requests/$rid/claim';
+      if (!await rtdb.putNew(path, claimPc) &&
+          await rtdb.get(path) != claimPc) {
+        return null;
+      }
+      final req = await rtdb.get('requests/$rid/req');
+      if (req == null) await rtdb.delete(path);
+      return req;
+    } on RtdbError catch (error) {
+      guardLog('could not claim phone request $rid: $error');
+      return null;
+    } finally {
+      _claiming.remove(rid);
+    }
+  }
+
+  /// One `requests/{rid}` node: answer, claim and queue, or leave it.
+  Future<void> consider(String rid, Object? node) async {
     if (node is! Json ||
         !node.containsKey('req') ||
         node.containsKey('result')) {
@@ -150,7 +186,9 @@ class PhoneLink {
       putResult(rid, done.result);
       return;
     }
-    final raw = node['req'];
+    if (node['claim'] == claimPhone) return;
+    final raw = await _claimed(rid);
+    if (raw == null) return;
     final Request req;
     try {
       req = parseRequest(raw is Json ? {...raw, 'rid': rid} : raw, 'phone');
@@ -174,12 +212,12 @@ class PhoneLink {
         case [] when value is Json:
           final rids = value.keys.toList()..sort();
           for (final rid in rids) {
-            consider(rid, value[rid]);
+            unawaited(consider(rid, value[rid]));
           }
         case [final rid]:
-          consider(rid, value);
+          unawaited(consider(rid, value));
         case [final rid, 'req']:
-          consider(rid, {'req': value});
+          unawaited(consider(rid, {'req': value}));
       }
     }
   }
@@ -197,7 +235,7 @@ class PhoneLink {
     final now = _clock();
     for (final rid in nodes.keys.toList()..sort()) {
       final node = nodes[rid];
-      consider(rid, node);
+      await consider(rid, node);
       if (node is! Json || !node.containsKey('result')) continue;
       final done = lane.done.get(rid);
       if (done == null || now - done.at > dayMs) {

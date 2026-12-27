@@ -19,10 +19,11 @@ path, query, body <= 16 KiB) and nothing else; relay unreachable -> it answers
 
 | RTDB node | Shape | Writer |
 |---|---|---|
-| `heartbeat` | object `{"beat":{".sv":"timestamp"},"started":ms,"state_rev":n,"busy":rid?,"version":1}` (`busy` absent = idle) | relay, every 30 s and on every `state_rev` or `busy` change |
+| `heartbeat` | object `{"beat":{".sv":"timestamp"},"started":ms,"state_rev":n,"busy":rid?,"version":2}` (`busy` absent = idle) | relay, every 30 s and on every `state_rev` or `busy` change |
 | `state` | JSON **string** leaf: the §3 state | relay, on change |
 | `chat/{m0001}` | object `{"role","kind","text","at"}`, no empty fields | relay, append-only; cleared at `session_start` |
 | `requests/{rid}/req` | object (below) | phone only |
+| `requests/{rid}/claim` | `"pc"` \| `"phone"`, written only while absent (`if-match: null_etag`) | who runs it: the relay before it queues, the phone to take it back |
 | `requests/{rid}/result` | JSON **string** leaf: the §2 result | relay only |
 
 `state` and `result` are string leaves for the same reason `leetcode-guard/status` is: RTDB drops `null`, `[]` and `{}`.
@@ -63,7 +64,14 @@ while visible otherwise, never in the background. Offline = `phone_now - beat > 
 `state` (offline-first, `DOCS-coach-ui-spec.md` decision 10). RTDB / Firebase down: the relay logs why, keeps serving
 the desktop and retries with backoff; it never exits over the network.
 
-## 2. Request kinds (the only seven; spec decision 7)
+**The phone can take a request back.**
+You read the full plan in `DOCS-coach-phone.md`.
+The first side to write `claim` owns the request.
+The PC reads `req` after its claim, and then it runs it.
+The PC leaves each request that the phone owns.
+The phone needs a `version` of 2 or more for this.
+
+## Part 2 shows the eight kinds
 
 Result (both paths): `{"ok":true,"at":ms,"state_rev":n,"data":{...}}` or
 `{"ok":false,"at":ms,"code":"...","error":"<shown to kuhy>","retry":bool,...extra}`. `session` is a sid
@@ -77,6 +85,7 @@ Result (both paths): `{"ok":true,"at":ms,"state_rev":n,"data":{...}}` or
 | `grade_step` | `{"session","step":1\|2\|3\|5,"answer":str}`; step 3: `{"session","step":3,"picks":[entry names]}`; force: `{"session","step":n,"force":true}` | `{"step","grade":"pass"\|"partial"\|"fail","feedback","attempt":n,"can_force":bool,"via","next_step":n\|null}`; force -> `{"step","forced":true,"next_step"}`; a step-5 pass adds `"cards":{"built":n,"deck":"LeetCode","error":str\|null}` |
 | `hint` | `{"session"}` | `{"msg","rung":"H0".."H3"\|null}` |
 | `reveal` | `{"session"}` | `{"msg"}`; ends the session, reason `reveal` |
+| `phone_turn` | `{"session","kind":"opener"\|"chat"\|"hint","by":"claude"\|"local","at":ms,"reply","text"?,"said"?:true}` | `{"msg"}` |
 | `run_code` | `{"session","code"}` (JavaScript) | `{"examples":[{"n":1,"ok":bool,"got":"3","expected":"3"}],"error":null\|"timeout"\|"node_missing"\|"no_examples"\|"syntax"}` |
 
 **Errors:** `bad_request` (unknown kind, bad id, type or size); `rate_limited` (`retry:true`, `retry_after_ms`);
@@ -160,78 +169,4 @@ log a step-4 `grade` `pass` `via:"accepted"`, add a `system` / `accepted` chat l
 it within one heartbeat poll), `not_yet`, or `unknown` (probe unusable: F shows "could not check", never "not yet").
 The probe mints nothing; crediting stays the harvester's job.
 
-## 4. Limits and auth
-
-**Limits.** Each text field (`text`, `answer`, `code`) <= **8192 UTF-8 bytes**; `picks` <= 30 names of <= 64 chars; a
-whole `req` <= 16 KiB; slug `[a-z0-9]+(-[a-z0-9]+)*` <= 100 chars. Ids are regex-checked before any path is built from
-them; unknown fields are dropped. A kind outside the seven is never run: warning logged, answered `bad_request`. An
-invalid rid gets no result.
-
-**No path to the ledger.** From `leetcode_guard`, `leetcode_coach.relay` imports only `_submissions`, `_queries`,
-`_settings` (+ `_auth`, `_constants`, `_leetcode`, `_throttle`) and `_snapshot_auth`. `test_relay_boundary.py` walks
-the import closure (AST) and fails on `_ledger*`, `_balance`, `_debt`, `_harvest*`, `_gate*`, `_sync*`, `_lock*`,
-`_breakglass`, `_escape*`, `_snapshot_push`. The E2E asserts `~/.local/share/leetcode_guard/` is byte-identical after
-a full session. No route takes a path, command or URL; the only subprocesses are `claude` and `node` with fixed argv
-(Ollama is HTTP).
-
-**Desktop auth: loopback only.** The relay binds `127.0.0.1`, refuses a `Host` other than `127.0.0.1:8777` /
-`localhost:8777` (DNS rebinding) and requires `application/json` on POST, so a cross-origin POST needs a preflight
-that is never granted (`/open`'s rule). The wrapper refuses an `Origin` other than its own.
-
-**Phone auth.** RTDB rules give read/write only to the shared sync uid; the app's `expectedUid` guard (`kSyncUid`)
-keeps the phone on that account. The relay cannot see who wrote a node: trust = "only that uid can write here". The
-relay signs in as crdt_sync app `leetcode_coach_relay` (own `~/.config/leetcode_coach_relay/firebase_auth.json`) via
-`_snapshot_auth.connect`, which heals from a sibling's session; never the snapshot pusher's cache (two refreshers on
-one token file is what per-app caches prevent).
-
-## 5. Session log (extends `session_log.py` / `_coach_log.py`; renames nothing)
-
-Four new event names land in **one commit**, in `session_log.EVENTS`, `_coach_log.EVENTS` and
-`_coach_log._well_formed` (shape rules below). Otherwise the every-minute push counts them as "skipped" and warns. The
-same commit rewrites the `session_log` docstring's "never as a new event name" to "new names only together with the
-reader".
-
-| event | fields (all also carry `sid`; `cluster` passed explicitly, never via `os.environ`) | well-formed when |
-|---|---|---|
-| `session_start` | `source:"app"`, `transport:"desktop"\|"phone"`, `dev`, `slug`, `at` | always |
-| `grade` | `step` 1-5, `grade` pass/partial/fail, `attempt`, `forced`, `via`, `feedback` | `step` int in 1..5, `grade` in set |
-| `chat` | `role` kuhy/coach, `kind` chat/hint/reveal, `text` | `role` in set |
-| `session_end` | `reason` done/reveal/ended | `reason` in set |
-
-Existing events are unchanged (no `sid`; sessions split at `session_start`): `req` + `req_check` (step 2, via `PhaseGate`), `code` (chat code,
-`run_code`), `rung` (the coach's marker, incl. a Hint's reply), `reveal`, `postmortem` (the card builder). The file
-stays `<date>-<slug>.jsonl`, dated at `session_start`, so one file can hold several sessions.
-
-**Snapshot.** Each `coach.problems[]` row gains two optional fields (F parses missing or `null` as unknown, never 0):
-`grades`, from the file's **latest** `session_start` onward, keyed `constraint`, `requirements`, `toolbox`,
-`postmortem`, each `{"grade","attempts","forced","via"}|null` (last try's grade/via, tries, any forced); and
-`accepted` (step 4 passed in that session). A CLI-only file (no `session_start`) has `grades: null`,
-`accepted: null`. `max_rung`, `revealed`, `req_check` keep their meaning for the history.
-
-## 6. Systemd unit (`leetcode-coach-relay.service`, repo root, enabled by `install.sh`)
-
-You find the unit in `leetcode-coach-relay.service`.
-It starts the Dart program `leetcode-coach relay`.
-
-You run `install.sh`.
-It builds the Dart program.
-Then it starts the unit again.
-The file `~/.local/share/leetcode-coach/relay/live.json` names the live session.
-After a new start the program reads the log again.
-
-## 7. Test seams and ownership
-
-Seams: `LEETCODE_CLAUDE_BIN`, `LEETCODE_COACH_RTDB_URL` (fake RTDB), `LEETCODE_COACH_RELAY_PORT` / `_DIR`,
-`LEETCODE_NODE_BIN`, `LEETCODE_COACH_CARDS_DRY_RUN=1`, an injectable Accepted probe and clocks (`relay.coach.Deps`).
-**P** owns `leetcode_coach/`, `leetcode_guard/_coach_log.py` + snapshot fields, the unit, `install.sh`. **F** owns
-`app/lib/desktop/wrapper_server.dart` (the proxy) and in `app/lib/src/` the `coach.dart` grades, the coach client
-(RTDB + wrapper), and the Coach tab session UI with its offline and stalled states.
-
-## 8. Deviations from tutor
-
-1. **Desktop uses loopback HTTP, not RTDB**: it never holds a Firebase credential (`sources.dart`). 2. **No claims,
-leases or ETags**: one relay per account settles no race; "working" is `heartbeat.busy`. 3. **One paced lane**, capped
-at 5 queued, not two lanes. 4. **Clients poll** (no SSE code in the app; a result poll costs ~4 bytes). 5. **`state`
-and `result` are string leaves**, this repo's null-safe convention. 6. **PC offline = phone clock minus `beat` > 2 min**
-(the spec's rule; the status heartbeat does the same at 10 min; tutor uses 75 s of monotonic silence). 7. **Unknown
-kinds get `bad_request`**: "dropped" means never run, but the client is told, so it stops waiting.
+## You find parts 4 to 8 in `DOCS-coach-relay-log.md`

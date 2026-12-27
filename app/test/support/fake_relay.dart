@@ -44,6 +44,9 @@ class FakeRelay {
   /// How old the heartbeat is, ms (0 = beating now).
   int beatAge = 0;
 
+  /// The heartbeat's version; 2 claims a request before it runs it.
+  int version = 1;
+
   /// Answer the next request `rate_limited` (retry:true) without running it.
   bool rateLimitNext = false;
 
@@ -72,7 +75,7 @@ class FakeRelay {
     'started': 0,
     'state_rev': rev,
     'busy': ?busy,
-    'version': 1,
+    'version': version,
   };
 
   int? get _openStep {
@@ -133,6 +136,15 @@ class FakeRelay {
         'Claude is out',
         extra: {'reason': 'usage', 'resets_at': until},
       );
+    } else if (kind == 'phone_turn') {
+      ran.add((kind, body));
+      final shown = body['kind']! as String;
+      if (body['text'] case final String text when body['said'] != true) {
+        say('kuhy', shown, text);
+      }
+      say('coach', shown, body['reply']! as String);
+      _bump();
+      result = ok({});
     } else {
       ran.add((kind, body));
       result = _run(kind, body);

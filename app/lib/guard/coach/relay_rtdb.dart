@@ -65,6 +65,12 @@ String _quote(String part) => [
 
 final _safe = RegExp(r'^[A-Za-z0-9_.~-]$');
 
+/// A conditional write found a value already there.
+class RtdbTaken implements Exception {
+  /// The answer 412.
+  const new();
+}
+
 /// REST calls under [rtdbRoot]; `idToken` yields a fresh token.
 class Rtdb implements Streams {
   /// Binds the database. [timeout] bounds each step of a call, [streamRead]
@@ -116,6 +122,7 @@ class Rtdb implements Streams {
     required Duration limit,
     List<int>? body,
     String? accept,
+    String? ifMatch,
   }) async {
     var uri = target;
     for (var hop = 0; hop < 30; hop++) {
@@ -123,6 +130,7 @@ class Rtdb implements Streams {
       final request = await client.openUrl(method, uri).timeout(limit);
       request.followRedirects = false;
       if (accept != null) request.headers.set('accept', accept);
+      if (ifMatch != null) request.headers.set('if-match', ifMatch);
       if (body != null) {
         request
           ..contentLength = body.length
@@ -151,9 +159,13 @@ class Rtdb implements Streams {
     String path, [
     Object? value,
     bool body = false,
+    String? ifMatch,
   ]) async {
     final target = Uri.parse(url(path)).replace(
-      queryParameters: {'auth': await _token(), if (body) 'print': 'silent'},
+      queryParameters: {
+        'auth': await _token(),
+        if (body && ifMatch == null) 'print': 'silent',
+      },
     );
     final int status;
     final String text;
@@ -164,6 +176,7 @@ class Rtdb implements Streams {
         target,
         limit: timeout,
         body: body ? utf8.encode(plainJson(value)) : null,
+        ifMatch: ifMatch,
       );
       status = response.statusCode;
       text = await const Utf8Decoder(allowMalformed: true)
@@ -174,6 +187,7 @@ class Rtdb implements Streams {
     } on IOException {
       throw RtdbError('$method $path: ConnectionError');
     }
+    if (status == HttpStatus.preconditionFailed) throw const RtdbTaken();
     if (status >= 400) throw RtdbError('$method $path: HTTP $status');
     return text;
   }
@@ -191,6 +205,17 @@ class Rtdb implements Streams {
   /// Replaces [path] with [value] (a String is stored as a string leaf).
   Future<void> put(String path, Object? value) =>
       _call('PUT', path, value, true);
+
+  /// Writes [value] at [path] only while nothing is there; false when
+  /// something is. The database decides, so of two writers one wins.
+  Future<bool> putNew(String path, Object? value) async {
+    try {
+      await _call('PUT', path, value, true, 'null_etag');
+      return true;
+    } on RtdbTaken {
+      return false;
+    }
+  }
 
   /// Merges [value]'s children (keys may be nested `a/b` paths).
   Future<void> patch(String path, Map<String, Object?> value) =>

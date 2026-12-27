@@ -4,124 +4,19 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:leetcode_guard/guard/coach/local_backend.dart';
-import 'package:leetcode_guard/guard/coach/phase.dart';
 import 'package:leetcode_guard/guard/coach/relay_app.dart';
 import 'package:leetcode_guard/guard/coach/relay_chat.dart';
 import 'package:leetcode_guard/guard/coach/relay_coach.dart';
 import 'package:leetcode_guard/guard/coach/relay_config.dart';
-import 'package:leetcode_guard/guard/coach/relay_host.dart';
-import 'package:leetcode_guard/guard/coach/relay_probe.dart';
-import 'package:leetcode_guard/guard/coach/relay_protocol.dart';
 import 'package:leetcode_guard/guard/coach/relay_rtdb.dart';
-import 'package:leetcode_guard/guard/coach/relay_session.dart';
 import 'package:leetcode_guard/guard/coach/relay_sse.dart';
-import 'package:leetcode_guard/guard/coach/toolbox.dart';
-import 'package:leetcode_guard/guard/files.dart';
 import 'package:leetcode_guard/guard/solve_probe.dart';
 import 'package:test/test.dart';
 
 import '../golden.dart';
 import '../home.dart';
+import 'relay_host_fakes.dart';
 import 'relay_rtdb_fakes.dart';
-
-class Log implements GateLog {
-  new(this.path);
-  @override
-  final String path;
-  final List<Json> lines = [];
-  @override
-  void append(String event, [Json fields = const {}]) =>
-      lines.add({'event': event, ...fields});
-  @override
-  List<Json> events() => lines;
-  @override
-  bool hasCode() => false;
-}
-
-class Rules implements GateRules {
-  @override
-  bool isSql(String statement) => false;
-  @override
-  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class Host implements HostDeps {
-  @override
-  Toolbox box() => const Toolbox();
-  @override
-  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class Local implements LocalTurns {
-  new(this.reply);
-  Future<String> Function(String text) reply;
-  @override
-  Future<String> respond(String text) => reply(text);
-}
-
-final logs = <String, Log>{};
-const sid = '20261023-170448-5b71';
-const dev = '0f8c2a10-1111-4222-8333-444455556666';
-
-Session newSession(String log) => Session(
-  sid: sid,
-  slug: 'missing-number',
-  title: 'Missing Number',
-  url: 'u',
-  cluster: 'bits',
-  log: log,
-  started: 1000,
-  transport: 'desktop',
-  dev: dev,
-  gate: PhaseGate(
-    log: logs.putIfAbsent(log, () => Log(log)),
-    toolbox: const Toolbox(),
-    source: () async => 'missing-number',
-    rules: Rules(),
-  ),
-);
-
-final flow = CoachFlow(
-  start: (coach, req) async {
-    coach.session = newSession('log')
-      ..logEvent('session_start')
-      ..add('coach', 'chat', 'hello', 1);
-    return {'sid': sid};
-  },
-  chat: (coach, session, text) async {
-    if (text == 'fail') {
-      throw const CoachError('no', code: 'model_error', retry: true);
-    }
-    session.add('kuhy', 'chat', text, 2);
-    return {'text': text};
-  },
-  runCode: (coach, session, code) async => {'code': code},
-  gradeStep: (coach, session, body) async => {'step': body['step']},
-  gateFor: (coach, log, slug) => newSession(log).gate,
-);
-
-CoachDeps deps(String dir, {SolveProbe? answer, LocalStart? local}) =>
-    CoachDeps(
-      host: Host(),
-      flow: flow,
-      chat: CoachChat(startLocal: local ?? _noLocal),
-      probe: AcceptedProbe(
-        () async => answer ?? const SolveProbe.unknown('off'),
-        every: 0,
-      ),
-      stateDir: dir,
-      clockMs: () => 5000,
-    );
-
-LocalTurns _noLocal({
-  required String statement,
-  required List<ChatMessage> history,
-  required Future<LocalReply> Function(List<ChatMessage>) chat,
-  required List<String> Function(String, List<String>) leakGuard,
-}) => Local((_) async => 'local');
-
-Request request(String kind, int n, [Json body = const {'session': sid}]) =>
-    Request(rid(n), kind, dev, body, 'desktop');
 
 void main() {
   setUp(() {
@@ -252,7 +147,7 @@ void main() {
     Relay? relay;
     final code = runRelay(
       host: Host(),
-      startLocal: _noLocal,
+      startLocal: noLocal,
       probe: () async => const SolveProbe.unknown('off'),
       environment: {
         relayDirEnv: dir,
@@ -265,7 +160,7 @@ void main() {
     await until(() => relay?.phone != null);
     await until(() => rtdb.calls.contains('DELETE requests/${rid(3)}'));
     expect(rtdb.nodes.keys, containsAll(['state', 'heartbeat']));
-    expect(relay!.heartbeat()['version'], 1);
+    expect(relay!.heartbeat()['version'], 2);
     signal
       ..add(null)
       ..add(null);
@@ -278,7 +173,7 @@ void main() {
     addTearDown(taken.close);
     final code = await runRelay(
       host: Host(),
-      startLocal: _noLocal,
+      startLocal: noLocal,
       probe: () async => const SolveProbe.unknown('off'),
       environment: {
         relayDirEnv: tempHome().home,
@@ -311,14 +206,16 @@ void main() {
       'dev': dev,
       'body': {'slug': 'missing-number'},
     };
-    phone
-      ..consider(rid(4), {'req': start})
-      ..consider(rid(5), {
-        'req': {'kind': 'nope', 'dev': dev, 'body': <String, Object?>{}},
-      });
+    Future<void> send(int n, Object? req) {
+      rtdb.nodes['requests/${rid(n)}/req'] = req;
+      return phone.consider(rid(n), {'req': req});
+    }
+
+    unawaited(send(4, start));
+    await send(5, {'kind': 'nope', 'dev': dev, 'body': <String, Object?>{}});
     await until(() => rtdb.nodes.containsKey('requests/${rid(4)}/result'));
     await until(() => rtdb.nodes.containsKey('chat'));
-    phone.consider(rid(4), {'req': start});
+    await phone.consider(rid(4), {'req': start});
     rtdb.nodes['requests'] = [1];
     await phone.rescan();
     rtdb.nodes['requests'] = {
@@ -326,6 +223,9 @@ void main() {
     };
     await phone.rescan();
     // The stream's other two shapes: a patch below `requests`, and one node.
+    for (final n in [6, 7, 8]) {
+      rtdb.nodes['requests/${rid(n)}/req'] = start;
+    }
     phone
       ..onEvent(Event('patch', '/', {'${rid(6)}/req': start}))
       ..onEvent(Event('put', '/${rid(7)}', {'req': start}))

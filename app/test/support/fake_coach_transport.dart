@@ -72,8 +72,13 @@ class FakeCoachTransport implements CoachTransport {
   static Object? _wire(Object? value) => jsonDecode(jsonEncode(value));
 
   @override
-  Future<RelayResult?> submit(String rid, Map<String, Object?> req) async {
+  Future<RelayResult?> submit(
+    String rid,
+    Map<String, Object?> req, {
+    bool over = false,
+  }) async {
     _check();
+    if (submitFails case final CoachUnavailable e) throw e;
     sent.add((rid, req));
     final done = relay.done[rid];
     if (done != null) return RelayResult.tryParse(_wire(done));
@@ -106,6 +111,25 @@ class FakeCoachTransport implements CoachTransport {
       (req['body']! as Map).cast<String, Object?>(),
     );
     return RelayResult.tryParse(_wire(result));
+  }
+
+  /// What [withdraw] answers, and the rids it was asked for.
+  bool withdraws = true;
+
+  /// See [withdraws].
+  final List<String> withdrawn = [];
+
+  /// Thrown by [withdraw] alone while set.
+  CoachUnavailable? withdrawFails;
+
+  /// Thrown by [submit] alone while set.
+  CoachUnavailable? submitFails;
+
+  @override
+  Future<bool> withdraw(String rid) async {
+    if (withdrawFails case final CoachUnavailable e) throw e;
+    withdrawn.add(rid);
+    return withdraws;
   }
 
   @override

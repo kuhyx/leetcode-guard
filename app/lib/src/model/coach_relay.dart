@@ -11,7 +11,8 @@ class Heartbeat {
   new fromJson(Json json)
     : beat = readInt(json['beat']),
       stateRev = readInt(json['state_rev']),
-      busy = readString(json['busy']);
+      busy = readString(json['busy']),
+      version = readInt(json['version']) ?? 1;
 
   /// When the relay last beat, unix ms.
   final int? beat;
@@ -21,6 +22,10 @@ class Heartbeat {
 
   /// The rid running now; absent when idle.
   final String? busy;
+
+  /// The relay's version; from 2 on it claims a request before it runs it,
+  /// so the phone may take one back.
+  final int version;
 
   /// Parses a decoded heartbeat, or null when it is not an object.
   static Heartbeat? tryParse(Object? decoded) =>

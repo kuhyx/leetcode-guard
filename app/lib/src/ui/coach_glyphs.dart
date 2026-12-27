@@ -93,6 +93,7 @@ IconData phaseIcon(RequestPhase phase) => switch (phase) {
   RequestPhase.working => Icons.psychology,
   RequestPhase.stalled => Icons.hourglass_disabled,
   RequestPhase.notSent => Icons.cloud_off,
+  RequestPhase.phone => Icons.smartphone,
 };
 
 /// What the relay refused, by its error code (`DOCS-coach-relay.md` §2).

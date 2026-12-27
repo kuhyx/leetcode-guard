@@ -42,7 +42,7 @@ extension CoachSending on CoachController {
   /// unsent one also goes by itself on the next heartbeat that lands).
   Future<void> resend() async {
     final p = pending;
-    if (p == null || !p.resendable) return;
+    if (p == null || !p.resendable || p.moving) return;
     await _submit(p);
   }
 
@@ -60,32 +60,53 @@ extension CoachSending on CoachController {
   }
 
   Future<void> _submit(PendingRequest p) async {
+    if (p.moving) return;
     p
+      ..moving = true
       ..phase = RequestPhase.queued
       ..sentAt = now();
     _lastResult = now();
     _changed();
     try {
+      final gone = !p.mayBeThere && _pcGone;
+      // Kept before the phone is asked whether it is ready.
+      if (gone) await _saveOutbox(p);
+      if (!gone || !await _tryPhone(p)) await _put(p);
+    } finally {
+      p.moving = false;
+    }
+    _changed();
+  }
+
+  Future<void> _put(PendingRequest p) async {
+    final before = p.mayBeThere;
+    try {
       // On the device before the network: a failure or a kill keeps it.
+      p.mayBeThere = true;
       await _saveOutbox(p);
       final dev = _dev ??= await devices.deviceId();
+      // False: the PC claimed it, so this is a plain resend under its claim.
+      final over = p.claim && await transport.withdraw(p.rid);
       final r = await transport.submit(p.rid, {
         'kind': p.kind,
         'dev': dev,
         'body': p.body,
-      });
+      }, over: over);
+      p.claim = false;
       await (r == null ? _saveOutbox(p, sent: true) : _finish(p, r));
     } on CoachUnavailable catch (e) {
       if (e.outage == CoachOutage.rejected) {
         await _finish(p, CoachController.refused(e.message));
-      } else {
-        p
-          ..phase = RequestPhase.notSent
-          ..error = e.message;
-        _setOutage(e);
+        return;
       }
+      if (e.neverSent) p.mayBeThere = before;
+      p
+        ..phase = RequestPhase.notSent
+        ..error = e.message;
+      _setOutage(e);
+      await _saveOutbox(p);
+      if (!p.mayBeThere) await _tryPhone(p);
     }
-    _changed();
   }
 
   Future<void> _poll(PendingRequest p) async {
@@ -105,6 +126,7 @@ extension CoachSending on CoachController {
 
   Future<void> _finish(PendingRequest p, RelayResult r) async {
     if (!identical(pending, p)) return;
+    if (r.code == 'claude_unavailable' && await _phoneInstead(p, r)) return;
     pending = null;
     await _saveOutbox(null);
     _cooldownUntil = now().add(kCooldown);

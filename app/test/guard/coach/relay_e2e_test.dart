@@ -288,7 +288,7 @@ void main() {
     final (status, beat) = await app.http('GET', '/coach/heartbeat');
     expect(status, 200);
     expect(beat['state_rev'], relay.coach.rev);
-    expect(beat['version'], 1);
+    expect(beat['version'], 2);
     expect(beat, isNot(contains('busy')));
 
     // The phone sees the same session, and asks over RTDB.

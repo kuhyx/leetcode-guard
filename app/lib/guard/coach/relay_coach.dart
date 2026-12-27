@@ -16,6 +16,7 @@ import 'package:leetcode_guard/guard/coach/python_text.dart';
 import 'package:leetcode_guard/guard/coach/relay_chat.dart';
 import 'package:leetcode_guard/guard/coach/relay_config.dart';
 import 'package:leetcode_guard/guard/coach/relay_host.dart';
+import 'package:leetcode_guard/guard/coach/relay_phone_turn.dart';
 import 'package:leetcode_guard/guard/coach/relay_probe.dart';
 import 'package:leetcode_guard/guard/coach/relay_protocol.dart';
 import 'package:leetcode_guard/guard/coach/relay_session.dart';
@@ -226,6 +227,8 @@ class Coach implements CoachHost {
         return {};
       case 'grade_step':
         return await parts.flow.gradeStep(this, current, body);
+      case 'phone_turn':
+        return takePhoneTurn(this, current, body);
       case 'run_code':
         return await parts.flow.runCode(this, current, pythonStr(body['code']));
       default:

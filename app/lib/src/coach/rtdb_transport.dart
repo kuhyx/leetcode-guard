@@ -22,6 +22,11 @@ import 'package:leetcode_guard/src/model/json_read.dart';
 /// The contract root.
 const kCoachRoot = 'leetcode-guard/coach';
 
+// No connection was made, so nothing can have arrived.
+final _notConnected = RegExp(
+  'Failed host lookup|Connection refused|Network is unreachable',
+);
+
 /// [CoachTransport] over the shared Realtime Database.
 class RtdbCoachTransport implements CoachTransport {
   /// Creates the transport; [open] gives the signed-in client.
@@ -51,7 +56,7 @@ class RtdbCoachTransport implements CoachTransport {
   Duration get resultPollEvery => const Duration(seconds: 2);
 
   @override
-  Future<RelayResult?> submit(String rid, Json req) async {
+  Future<RelayResult?> submit(String rid, Json req, {bool over = false}) async {
     // `created` is the server's clock, so the relay can order a batch.
     final body = {
       'kind': req['kind'],
@@ -61,12 +66,21 @@ class RtdbCoachTransport implements CoachTransport {
     };
     await _call(
       'PUT',
-      'requests/${_checked(rid)}/req',
+      'requests/${_checked(rid)}${over ? '' : '/req'}',
       query: {'print': 'silent'},
-      body: jsonEncode(body),
+      body: jsonEncode(over ? {'req': body} : body),
     );
     // The relay answers on `result`, even for a rid it already finished.
     return null;
+  }
+
+  @override
+  Future<bool> withdraw(String rid) async {
+    // The database decides who writes the claim first (412 = the relay did).
+    final node = 'requests/${_checked(rid)}/claim';
+    final res = await _call('PUT', node, body: '"phone"', onlyNew: true);
+    // After a lost answer the claim that stands there may be this device's.
+    return res.statusCode != 412 || await _get(node) == 'phone';
   }
 
   @override
@@ -128,12 +142,14 @@ class RtdbCoachTransport implements CoachTransport {
     String node, {
     Map<String, String> query = const {},
     String? body,
+    bool onlyNew = false,
   }) async {
     final client = await open();
     if (client == null) {
       throw const CoachUnavailable(
         CoachOutage.signedOut,
         'Not signed in: connect the Sync account first',
+        neverSent: true,
       );
     }
     final http.Response res;
@@ -143,6 +159,7 @@ class RtdbCoachTransport implements CoachTransport {
         '$databaseUrl/${namespacedPath(_namespace, '$kCoachRoot/$node')}.json',
       ).replace(queryParameters: {...query, 'auth': token});
       final request = http.Request(method, uri);
+      if (onlyNew) request.headers['if-match'] = 'null_etag';
       if (body != null) {
         request
           ..headers['content-type'] = 'application/json'
@@ -150,13 +167,19 @@ class RtdbCoachTransport implements CoachTransport {
       }
       res = await http.Response.fromStream(await _http.send(request));
     } on http.ClientException catch (error) {
-      throw CoachUnavailable(CoachOutage.network, describeFailure(error));
+      throw CoachUnavailable(
+        CoachOutage.network,
+        describeFailure(error),
+        neverSent: _notConnected.hasMatch(error.message),
+      );
     } on RemoteSyncError catch (error) {
       throw CoachUnavailable(
         CoachOutage.signedOut,
         describeSignInFailure(error),
+        neverSent: true,
       );
     }
+    if (onlyNew && res.statusCode == 412) return res;
     if (res.statusCode != 200 && res.statusCode != 204) {
       throw CoachUnavailable(CoachOutage.network, httpFailure(res.statusCode));
     }

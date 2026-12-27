@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:leetcode_guard/src/coach/controller.dart';
 import 'package:leetcode_guard/src/coach/requests.dart';
 import 'package:leetcode_guard/src/ui/coach_chat_message.dart';
+import 'package:leetcode_guard/src/ui/coach_phone_turn.dart';
 import 'package:leetcode_guard/src/ui/coach_step_inputs.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -44,7 +45,11 @@ class ChatPanel extends StatelessWidget {
         : null;
     // Reversed, so the list sticks to the newest message as it grows.
     final rows = <Widget>[
-      if (sending is String) PendingBubble(sending),
+      // The PC has kuhy's line already when it could not answer itself.
+      if (sending is String && !pending!.said) PendingBubble(sending),
+      for (final turn in c.phoneTurns.reversed)
+        if (turn.session == c.state?.session?.id)
+          PhoneTurnRow(turn, controller: c),
       for (final m in c.messages.reversed) MessageBubble(m, controller: c),
     ];
     return Column(

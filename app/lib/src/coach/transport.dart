@@ -29,13 +29,16 @@ enum CoachOutage {
 /// Raised by a [CoachTransport] call that could not be answered.
 class CoachUnavailable implements Exception {
   /// Creates the error.
-  const new(this.outage, this.message);
+  const new(this.outage, this.message, {this.neverSent = false});
 
   /// Which kind of failure.
   final CoachOutage outage;
 
   /// Why, in words a banner can show.
   final String message;
+
+  /// Whether the request surely never left this device.
+  final bool neverSent;
 
   @override
   String toString() => message;
@@ -52,7 +55,13 @@ abstract interface class CoachTransport {
 
   /// Sends request [rid]: `{"kind","dev","body"}` in [req]. Returns the
   /// result when the relay already has one (a done rid), else null.
-  Future<RelayResult?> submit(String rid, Json req);
+  /// [over] replaces the whole request, also this device's claim on it: only
+  /// for a request that [withdraw] took back.
+  Future<RelayResult?> submit(String rid, Json req, {bool over = false});
+
+  /// Takes request [rid] back from the relay. True = it is this device's and
+  /// will never run there; false = the relay may have begun.
+  Future<bool> withdraw(String rid);
 
   /// The result of [rid], or null while it is queued or running.
   Future<RelayResult?> result(String rid);

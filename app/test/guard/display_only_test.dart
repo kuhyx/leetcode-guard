@@ -149,6 +149,32 @@ void main() {
     }
   });
 
+  test('nothing that decides hears of what the phone answered', () {
+    // The phone may answer and grade while the PC is away. All of that is
+    // told, never judged: no file that decides, charges or credits may reach
+    // it, and the guard never reads the app's own code (lib/src) at all.
+    final decide = {..._deciders, ..._both, 'lock_run'};
+    for (final name in decide.expand(_reached).toSet()) {
+      expect(name, isNot(startsWith('coach/relay')), reason: name);
+    }
+    for (final file in Directory('lib/guard').listSync(recursive: true)) {
+      if (file is! File || !file.path.endsWith('.dart')) continue;
+      final text = file.readAsStringSync();
+      expect(
+        text,
+        isNot(
+          matches(
+            RegExp(
+              '^(?:import|export).*(?:/src/|phone_claude)',
+              multiLine: true,
+            ),
+          ),
+        ),
+        reason: file.path,
+      );
+    }
+  });
+
   test('nothing that decides names the snapshot file of the app', () {
     for (final name in _deciders.expand(_reached).toSet()) {
       final text = File('lib/guard/$name.dart').readAsStringSync();

@@ -22,7 +22,11 @@ class _Flaky extends FakeCoachTransport {
   CoachUnavailable? submitError;
 
   @override
-  Future<RelayResult?> submit(String rid, Map<String, Object?> req) async {
+  Future<RelayResult?> submit(
+    String rid,
+    Map<String, Object?> req, {
+    bool over = false,
+  }) async {
     if (submitError case final CoachUnavailable e) throw e;
     return await super.submit(rid, req);
   }

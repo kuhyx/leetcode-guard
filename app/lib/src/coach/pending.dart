@@ -18,13 +18,22 @@ enum RequestPhase {
 
   /// The send itself failed: offer "retry" (the same rid).
   notSent,
+
+  /// The PC cannot answer and the phone is on it: not resent, not polled.
+  phone,
 }
 
 /// One request with its identity fixed: every resend reuses [rid], so the
 /// relay's done-map re-answers a finished one instead of running it twice.
 class PendingRequest {
   /// Creates the request, first sent at [sentAt].
-  new(this.rid, this.kind, this.body, {required this.sentAt});
+  new(
+    this.rid,
+    this.kind,
+    this.body, {
+    required this.sentAt,
+    this.said = false,
+  });
 
   /// The ULID.
   final String rid;
@@ -44,13 +53,36 @@ class PendingRequest {
   /// Why the last send failed ([RequestPhase.notSent]).
   String? error;
 
+  /// A PUT of it may have reached the database, so the PC may run it: the
+  /// phone takes it back first.
+  bool mayBeThere = false;
+
+  /// The phone may hold its claim; the next PUT replaces the whole node.
+  bool claim = false;
+
+  /// The phone was asked once; it is never asked again.
+  bool asked = false;
+
+  /// A send or a take-back is running: nothing else moves it now.
+  bool moving = false;
+
+  /// Why the phone had no answer; shown while it waits for the PC.
+  String? note;
+
+  /// The PC already has kuhy's line (it ran and could not answer). Such a
+  /// request is never written to the outbox.
+  final bool said;
+
   /// The banner's words.
-  String get text => switch (phase) {
-    RequestPhase.queued => 'Queued on the PC...',
-    RequestPhase.working => 'The coach is working...',
-    RequestPhase.stalled => 'No reply from PC, send again',
-    RequestPhase.notSent => 'Not sent: ${error ?? 'network error'}',
-  };
+  String get text =>
+      note ??
+      switch (phase) {
+        RequestPhase.queued => 'Queued on the PC...',
+        RequestPhase.working => 'The coach is working...',
+        RequestPhase.stalled => 'No reply from PC, send again',
+        RequestPhase.notSent => 'Not sent: ${error ?? 'network error'}',
+        RequestPhase.phone => 'The phone is answering...',
+      };
 
   /// Whether the user may resend it (same rid).
   bool get resendable =>

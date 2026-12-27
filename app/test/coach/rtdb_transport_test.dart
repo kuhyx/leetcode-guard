@@ -47,6 +47,36 @@ Matcher _outage(CoachOutage outage, [Object? message]) => throwsA(
 );
 
 void main() {
+  test('withdraw writes the claim only if none stands', () async {
+    final seen = <http.Request>[];
+    Future<bool> run(List<http.Response> answers) {
+      seen.clear();
+      return _rtdb((r) async {
+        seen.add(r);
+        return answers[seen.length - 1];
+      }).withdraw(_rid);
+    }
+
+    expect(await run([http.Response('"phone"', 200)]), isTrue);
+    expect(seen.single.headers['if-match'], 'null_etag');
+    expect(seen.single.url.path, endsWith('/requests/$_rid/claim.json'));
+    final lost = http.Response('', 412);
+    expect(await run([lost, http.Response('"pc"', 200)]), isFalse);
+    // Our own claim, after an answer that never arrived.
+    expect(await run([lost, http.Response('"phone"', 200)]), isTrue);
+  });
+
+  test('a send over a claim replaces the whole node', () async {
+    late http.Request seen;
+    final t = _rtdb((r) async {
+      seen = r;
+      return http.Response('', 204);
+    });
+    await t.submit(_rid, {'kind': 'chat'}, over: true);
+    expect(seen.url.path, '/leetcode-guard/coach/requests/$_rid.json');
+    expect((jsonDecode(seen.body) as Map).keys, ['req']);
+  });
+
   test('submit PUTs only req, with the server timestamp and no rid', () async {
     late http.Request seen;
     final t = _rtdb((r) async {
