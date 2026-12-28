@@ -11,7 +11,9 @@
 # same goes for study mode: an opened exercise must free both, and a restart
 # must not take them again.
 # This starts one of its own (Xvfb) with an empty home folder, so neither the
-# screen of whoever runs it nor the real ledger is ever touched.
+# screen of whoever runs it nor the real ledger is ever touched. Only the list
+# of problems is copied there: without one the first lock gets all of it from
+# LeetCode, 42 slowed requests (30 s), before it opens its window.
 #
 # Pictures and logs stay in the folder that the last line names.
 # Needs: Xvfb, xdotool, import (ImageMagick), setxkbmap, python3.
@@ -193,6 +195,11 @@ printf '#!/bin/sh\nwhile [ "${1#--}" != "$1" ]; do shift; done\nexec "$@"\n' \
     >"$WORK/bin/systemd-run"
 chmod 700 "$WORK/bin/xdg-open" "$WORK/bin/systemd-run"
 export PATH="$WORK/bin:$PATH"
+readonly LIST="leetcode_guard/pool_cache.json"
+list_here="$HOME/.local/share/$LIST"
+if [[ -r "$list_here" ]]; then
+    install -D -m 600 "$list_here" "$WORK/home/.local/share/$LIST"
+fi
 readonly STUDY_MARKER="$WORK/run/leetcode-guard/study.json"
 export HOME="$WORK/home" XDG_RUNTIME_DIR="$WORK/run" LC_ALL=C.UTF-8
 unset XDG_DATA_HOME XDG_CONFIG_HOME XDG_STATE_HOME XDG_CACHE_HOME \
