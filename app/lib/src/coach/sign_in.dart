@@ -85,13 +85,20 @@ class SignInSender {
     final dev = await devices.deviceId();
     try {
       await transport.submit(rid, {'kind': 'signin', 'dev': dev, 'body': body});
+      String? stale;
       for (var look = 0; look < tries; look++) {
         await pause(transport.resultPollEvery);
         final result = await transport.result(rid);
         if (result == null) continue;
+        // A relay too old for this kind can share the database and answer
+        // first; the current one then writes over it.
+        if (result.error == 'unknown request kind') {
+          stale = result.error;
+          continue;
+        }
         return result.ok ? null : result.error ?? 'The PC refused the sign-in';
       }
-      return 'No reply from the PC';
+      return stale ?? 'No reply from the PC';
     } finally {
       await transport.forget(rid);
     }

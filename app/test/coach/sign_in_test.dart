@@ -41,7 +41,9 @@ void main() {
     int? beatAgoMs = 0,
     Map<String, Object?>? result = const {'ok': true},
     int status = 200,
+    Map<String, Object?>? first,
   }) {
+    var early = first;
     calls = [];
     sent = '';
     return SignInSender(
@@ -55,6 +57,11 @@ void main() {
           final node = request.url.path.split('/').last;
           calls.add('${request.method} $node');
           if (request.method == 'PUT') sent = request.body;
+          if (node == 'result.json' && early != null) {
+            final stale = jsonEncode(early);
+            early = null;
+            return http.Response(jsonEncode(stale), status);
+          }
           final body = switch (node) {
             'heartbeat.json' =>
               beatAgoMs == null
@@ -99,6 +106,12 @@ void main() {
     expect(await sender(result: {'ok': false}).send(), contains('refused'));
     expect(await sender(result: null).send(), 'No reply from the PC');
     expect(calls.last, startsWith('DELETE '));
+  });
+
+  test('an old relay answering first does not hide the real one', () async {
+    const old = {'ok': false, 'error': 'unknown request kind'};
+    expect(await sender(first: old).send(), isNull);
+    expect(await sender(result: old).send(), 'unknown request kind');
   });
 
   test('a database that does not answer is said', () async {
