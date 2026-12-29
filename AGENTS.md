@@ -47,6 +47,10 @@ import the readers of `attempts.json` (`attempt_*.dart`, `solve_times.dart`, `so
 imports; flags are derived at read time, only the theory state at the solve is stored. `DOCS-attempts.md`.
 **So is the post-mortem view:** nothing that decides may import `postmortem_view.dart` (`DOCS-postmortem.md`).
 
+**The solve steps are display-only.** The due solve shows as ticked steps of at most 15 minutes
+(`maxStepMinutes`, `solve_steps.dart`; a test holds every step under it). A tick pays and unlocks nothing:
+`display_only_test.dart` bans the step files. The PC (`solve_steps.json`) and the phone each keep their own.
+
 **Review first is a view rule, never a decision.** A due tutor card of the SOLVE unit shows one
 `↻ n` row in place of the SOLVE rows, from signed `review_due.json` (`DOCS-review-first.md`); cannot
 check shows the SOLVE rows; no charge or lock depends on it. **A cleared review

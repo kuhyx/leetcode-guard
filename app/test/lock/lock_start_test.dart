@@ -227,6 +227,9 @@ void main() {
     await bench.show();
     expect(bench.arbiter.claim.grab, 'local');
     expect(bench.screen.asked, isNot(contains('grab')));
+    // A demo must not tick them.
+    bench.window.hooks.view.ticks!.keep('two-sum', 1);
+    expect(File(bench.home.solveSteps).existsSync(), isFalse);
     bench.window.hooks.onClose!();
     await settle();
     expect(bench.code, 0);
@@ -257,6 +260,9 @@ void main() {
     await bench.show();
     final view = bench.window.hooks.view;
     view.onReveal!(4);
+    // The real lock keeps his ticks, for the next day.
+    view.ticks!.keep('two-sum', 1);
+    expect(File(bench.home.solveSteps).existsSync(), isTrue);
     // Not on the problems yet: these two say so and leave the lock up.
     view.onRework!('slug');
     view.onLearn!('/learn/nothing');

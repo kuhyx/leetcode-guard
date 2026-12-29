@@ -8,6 +8,7 @@ import 'package:leetcode_guard/guard/glyphs.dart';
 import 'package:leetcode_guard/guard/view_data.dart';
 import 'package:leetcode_guard/guard/view_types.dart';
 import 'package:leetcode_guard/lock/lock_theme.dart';
+import 'package:leetcode_guard/lock/step_list.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// How many rows are there before any scrolling.
@@ -52,6 +53,9 @@ class ProblemRows extends StatefulWidget {
 class _ProblemRowsState extends State<ProblemRows> {
   final _scroll = ScrollController();
   int _shown = firstRows;
+
+  /// The problem whose steps stand in place of the rows.
+  String? _stepsOf;
 
   /// How many rows tall the list is, and on which kind of screen.
   int _tall = 1;
@@ -109,6 +113,23 @@ class _ProblemRowsState extends State<ProblemRows> {
                 2 * theme.xs,
           )
         : theme.row;
+    final ticks = widget.hooks.ticks;
+    if (ticks != null) {
+      // Gone from the list (solved): back to the rows.
+      for (final line in problems) {
+        if (line.slug.isEmpty || line.slug != _stepsOf) continue;
+        return StepList(
+          key: ValueKey(line.slug),
+          line: line,
+          ticks: ticks,
+          theme: theme,
+          row: row,
+          onOpen: widget.hooks.onOpen,
+          refused: widget.refused.contains(line.url),
+          onBack: () => setState(() => _stepsOf = null),
+        );
+      }
+    }
     return SizedBox(
       height: _tall * row,
       child: problems.isEmpty
@@ -132,6 +153,7 @@ class _ProblemRowsState extends State<ProblemRows> {
                   theme: theme,
                   hooks: widget.hooks,
                   rework: screen.rework != null,
+                  onSteps: () => setState(() => _stepsOf = problems[i].slug),
                 ),
               ),
             ),
@@ -148,8 +170,12 @@ class ProblemRow extends StatelessWidget {
     required this.hooks,
     required this.rework,
     this.refused = false,
+    this.onSteps,
     super.key,
   });
+
+  /// Shows its steps.
+  final VoidCallback? onSteps;
 
   /// Whether nothing took its link.
   final bool refused;
@@ -198,6 +224,16 @@ class ProblemRow extends StatelessWidget {
               style: theme.subtitle(_colour(line.difficulty)),
             ),
           ),
+          if (hooks.ticks case final ticks? when line.slug.isNotEmpty) ...[
+            SignButton(
+              icon: ticks.of(line.slug) > 0
+                  ? Icons.playlist_add_check
+                  : Icons.checklist,
+              label: 'steps',
+              onPressed: onSteps,
+            ),
+            SizedBox(width: theme.sm),
+          ],
           if (open != null)
             GlyphButton(
               icon: refused ? Icons.link_off : Icons.open_in_new,

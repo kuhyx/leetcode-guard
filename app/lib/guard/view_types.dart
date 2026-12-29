@@ -1,6 +1,7 @@
 /// What one surface remembers besides its widgets.
 library;
 
+import 'package:leetcode_guard/guard/solve_steps.dart';
 import 'package:leetcode_guard/guard/view_data.dart';
 
 /// What the surface can call back into; a null one renders it inert.
@@ -12,6 +13,7 @@ class ViewHooks {
     this.onEscape,
     this.onRework,
     this.onLearn,
+    this.ticks,
   });
 
   /// Open was pressed on the row with this URL.
@@ -28,6 +30,9 @@ class ViewHooks {
 
   /// The theory card's button was pressed, with this tutor route.
   final void Function(String route)? onLearn;
+
+  /// The kept steps of each problem; null builds no steps.
+  final StepTicks? ticks;
 }
 
 /// What the scrolling suggestion list was painted from.

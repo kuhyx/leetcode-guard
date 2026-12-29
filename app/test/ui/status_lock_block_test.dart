@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:leetcode_guard/lock/phase_card.dart';
 import 'package:leetcode_guard/src/ui/status_lock_block.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../support/fixtures.dart';
 import '../support/pump.dart';
@@ -66,6 +67,9 @@ Map<String, Object?> _problem(int i, {String? url}) => {
 };
 
 void main() {
+  // The kept ticks are read from here; without it no steps button appears.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets('a long title gets two whole lines on a phone', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -115,6 +119,11 @@ void main() {
     expect(opened, [
       Uri.parse('https://leetcode.com/problems/subarray-sum-equals-k/'),
     ]);
+    // The phone keeps its own ticks: every problem row leads to its steps.
+    expect(
+      find.descendant(of: block, matching: find.byIcon(Icons.checklist)),
+      findsNWidgets(titles.length),
+    );
     // Solving has no play button, as on the PC: the rows are the way in.
     expect(find.byKey(kLockPlayKey), findsNothing);
     expectNoWords(

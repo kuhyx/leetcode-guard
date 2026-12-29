@@ -17,6 +17,8 @@ import 'package:leetcode_guard/guard/lock_step_back.dart';
 import 'package:leetcode_guard/guard/lock_study.dart';
 import 'package:leetcode_guard/guard/lock_turn.dart';
 import 'package:leetcode_guard/guard/push_trigger.dart';
+import 'package:leetcode_guard/guard/solve_steps.dart';
+import 'package:leetcode_guard/guard/step_file.dart';
 import 'package:leetcode_guard/guard/study_restart.dart';
 import 'package:leetcode_guard/guard/view_types.dart';
 import 'package:leetcode_guard/hold/i3_scene.dart';
@@ -154,7 +156,14 @@ class LockStart {
         },
       ),
     );
-    window.hooks = _hooks(session, deps, kind, real: real);
+    window.hooks = _hooks(
+      session,
+      deps,
+      kind,
+      real: real,
+      // A demo or a preview must not tick his real steps.
+      ticks: real ? FileStepTicks(files.solveSteps) : MemoryStepTicks(),
+    );
     onWindow(window);
     final stopping = stop.listen((_) => unawaited(session.close()));
     final stepBack = StepBack(
@@ -189,6 +198,7 @@ class LockStart {
     LockDeps deps,
     RunKind kind, {
     required bool real,
+    required StepTicks ticks,
   }) {
     final study = session.study;
     return WindowHooks(
@@ -200,6 +210,7 @@ class LockStart {
             background('the rework', () => study.openRework(slug)),
         onReveal: session.onReveal,
         onEscape: session.openEscape,
+        ticks: ticks,
       ),
       onBack: () => background('going back', study.backToLock),
       onTab: deps.hold?.turnTab,

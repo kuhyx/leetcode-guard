@@ -4,12 +4,15 @@
 /// way out to offer and no break-glass lines.
 library;
 
+import 'dart:async';
+
 import 'package:design_system/design_system.dart';
 import 'package:leetcode_guard/guard/view_data.dart';
 import 'package:leetcode_guard/guard/view_types.dart';
 import 'package:leetcode_guard/lock/lock_card.dart';
 import 'package:leetcode_guard/lock/lock_theme.dart';
 import 'package:leetcode_guard/src/data/external_launch.dart';
+import 'package:leetcode_guard/src/data/prefs_step_ticks.dart';
 import 'package:leetcode_guard/src/model/snapshot.dart';
 import 'package:leetcode_guard/src/problem_url.dart';
 import 'package:leetcode_guard/src/ui/status_suggestions.dart' show UrlOpener;
@@ -45,6 +48,20 @@ class StatusLockBlock extends StatefulWidget {
 class _StatusLockBlockState extends State<StatusLockBlock> {
   final _refused = <String>{};
 
+  /// Null until read: the steps buttons come a frame later.
+  PrefsStepTicks? _ticks;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadTicks());
+  }
+
+  Future<void> _loadTicks() async {
+    final ticks = await PrefsStepTicks.load();
+    if (mounted) setState(() => _ticks = ticks);
+  }
+
   /// A problem's page, or the tutor at a route; anything else is not followed.
   Future<void> _open(String link) async {
     final url = link.startsWith('/')
@@ -78,6 +95,7 @@ class _StatusLockBlockState extends State<StatusLockBlock> {
               hooks: ViewHooks(
                 onOpen: _open,
                 onLearn: _open,
+                ticks: _ticks,
                 onRework: rework == null
                     ? null
                     : (slug) => _open(reworkRoute(rework, slug)),

@@ -72,6 +72,9 @@ class GuardFiles {
   String get focusProjects =>
       '${focusFolder ?? '$_share/focus_project'}/projects.json';
 
+  /// The ticked steps of each problem. Display-only.
+  String get solveSteps => data('solve_steps.json');
+
   /// What wake-alarm signs after a missed alarm.
   String get workdayPenalty => wakeAlarm('workday_penalty.json');
 }
