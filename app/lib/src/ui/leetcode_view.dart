@@ -17,6 +17,7 @@ import 'package:leetcode_guard/src/hold/exercise_watch.dart';
 import 'package:leetcode_guard/src/hold/solve_probe.dart';
 import 'package:leetcode_guard/src/problem_url.dart';
 import 'package:leetcode_guard/src/ui/search_view.dart';
+import 'package:leetcode_guard/src/ui/sign_in_button.dart';
 import 'package:leetcode_guard/src/ui/status_suggestions.dart';
 import 'package:leetcode_guard/src/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,7 +47,13 @@ bool isLeetcodePage(String url) {
 /// The page at [url], full screen.
 class LeetcodeView extends StatefulWidget {
   /// Creates the view on [url].
-  const new({required this.url, this.coach, this.openOther, super.key});
+  const new({
+    required this.url,
+    this.coach,
+    this.openOther,
+    this.signIn,
+    super.key,
+  });
 
   /// The problem page it opens on.
   final Uri url;
@@ -56,6 +63,9 @@ class LeetcodeView extends StatefulWidget {
 
   /// Opens a link of the coach that is no problem (the tutor).
   final UrlOpener? openOther;
+
+  /// Sends this page's sign-in to the PC; null hides its button.
+  final SignIn? signIn;
 
   @override
   State<LeetcodeView> createState() => _LeetcodeViewState();
@@ -170,6 +180,7 @@ class _LeetcodeViewState extends State<LeetcodeView> {
           ),
           title: _mark(context),
           actions: [
+            if (widget.signIn case final signIn?) SignInButton(signIn: signIn),
             IconButton(
               key: kLeetcodeSearchKey,
               icon: const Icon(Icons.search, semanticLabel: 'Look it up'),

@@ -72,6 +72,7 @@ class CoachDeps {
     required this.probe,
     required this.stateDir,
     required this.clockMs,
+    this.signIn,
   });
 
   /// What grading and the turns reach.
@@ -91,6 +92,9 @@ class CoachDeps {
 
   /// Unix milliseconds.
   final int Function() clockMs;
+
+  /// Checks and keeps the sign-in the phone sent (`keepCookies`).
+  final Future<(bool, String)> Function(String session, String csrf)? signIn;
 }
 
 /// Told the published state and its session.
@@ -220,6 +224,7 @@ class Coach implements CoachHost {
   Future<Json> _dispatch(Request req) async {
     final body = req.body;
     if (req.kind == 'session_start') return await parts.flow.start(this, req);
+    if (req.kind == 'signin') return await _signIn(body);
     final current = live(body['session']);
     switch (req.kind) {
       case 'session_end':
@@ -238,6 +243,17 @@ class Coach implements CoachHost {
         };
         return await parts.flow.chat(this, current, text);
     }
+  }
+
+  /// `signin`: its `session` is LeetCode's cookie, not a coach session.
+  Future<Json> _signIn(Json body) async {
+    final keep = parts.signIn;
+    final (ok, reason) = keep == null
+        ? (false, 'this relay cannot keep a sign-in')
+        : await keep(pythonStr(body['session']), pythonStr(body['csrf']));
+    if (!ok) throw CoachError(reason, code: 'signin_refused', retry: true);
+    guardLog('the LeetCode sign-in from the phone was saved');
+    return {};
   }
 
   /// `with self.lock`: [body] runs after everything that asked before it.

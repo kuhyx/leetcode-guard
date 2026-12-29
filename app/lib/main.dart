@@ -15,6 +15,7 @@ import 'package:leetcode_guard/src/coach/local_store.dart';
 import 'package:leetcode_guard/src/coach/phone/open_phone.dart'
     if (dart.library.io) 'package:leetcode_guard/src/coach/phone/open_phone_io.dart';
 import 'package:leetcode_guard/src/coach/rtdb_transport.dart';
+import 'package:leetcode_guard/src/coach/sign_in.dart';
 import 'package:leetcode_guard/src/coach/wrapper_transport.dart';
 import 'package:leetcode_guard/src/data/app_error_report.dart';
 import 'package:leetcode_guard/src/data/app_errors.dart';
@@ -85,13 +86,14 @@ Future<void> main() async {
       : HashGatedSource(FirebaseSnapshotSource(stores: stores));
   // The coach relay: the wrapper's /coach/* on the desktop, RTDB on the
   // phone (DOCS-coach-relay.md).
+  final rtdb = kIsWeb
+      ? null
+      : RtdbCoachTransport(
+          open: openFirebase,
+          databaseUrl: kProject.databaseUrl,
+        );
   final coach = CoachController(
-    transport: kIsWeb
-        ? WrapperCoachTransport(base: Uri.base)
-        : RtdbCoachTransport(
-            open: openFirebase,
-            databaseUrl: kProject.databaseUrl,
-          ),
+    transport: rtdb ?? WrapperCoachTransport(base: Uri.base),
     devices: devices,
     reporter: reporter,
     phone: openPhone(),
@@ -135,6 +137,7 @@ Future<void> main() async {
           : InAppProblemOpener(
               navigator: navigator,
               fallback: openExternally,
+              signIn: SignInSender(transport: rtdb!, devices: devices).send,
               coach: (openUrl) =>
                   CoachPage(status: status, coach: coach, openUrl: openUrl),
             ).call,

@@ -189,6 +189,10 @@ class PhoneLink {
     if (node['claim'] == claimPhone) return;
     final raw = await _claimed(rid);
     if (raw == null) return;
+    // A sign-in holds LeetCode cookies: off the database before it runs.
+    if (raw case {'kind': 'signin'}) {
+      outbox.put('signin', () => rtdb.delete('requests/$rid/req'));
+    }
     final Request req;
     try {
       req = parseRequest(raw is Json ? {...raw, 'rid': rid} : raw, 'phone');

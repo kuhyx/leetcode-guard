@@ -32,6 +32,7 @@ import 'package:leetcode_guard/guard/coach/relay_turns.dart';
 import 'package:leetcode_guard/guard/files.dart';
 import 'package:leetcode_guard/guard/firebase_session.dart';
 import 'package:leetcode_guard/guard/ledger.dart' show guardLog;
+import 'package:leetcode_guard/guard/login.dart';
 
 /// The seconds between two looks of the Accepted ticker.
 const double tickS = 5;
@@ -235,7 +236,8 @@ List<Stream<Object?>> _processSignals() => [
 /// Runs the relay until one of [signals] (SIGTERM, SIGINT); the exit code.
 ///
 /// [host], [startLocal] and [probe] are the parts other modules make.
-/// [started] hears of the listening relay.
+/// [started] hears of the listening relay; [leetcode] is where a sign-in from
+/// the phone is checked, LeetCode when not given.
 Future<int> runRelay({
   required HostDeps host,
   required LocalStart startLocal,
@@ -244,6 +246,7 @@ Future<int> runRelay({
   GuardFiles? files,
   List<Stream<Object?>>? signals,
   void Function(Relay relay)? started,
+  Uri? leetcode,
 }) async {
   final relay = Relay(
     CoachDeps(
@@ -253,6 +256,14 @@ Future<int> runRelay({
       probe: AcceptedProbe(probe),
       stateDir: relayStateDir(environment),
       clockMs: nowMs,
+      signIn: (session, csrf) async {
+        final kept = await keepCookies(
+          (files ?? GuardFiles.real(environment)).config('cookies.json'),
+          (session: session, csrf: csrf),
+          address: leetcode,
+        );
+        return (kept.saved, kept.reason);
+      },
     ),
     port: relayPort(environment),
   );

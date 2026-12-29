@@ -52,6 +52,35 @@ bool writeCookies(String path, Cookies cookies) {
   return true;
 }
 
+/// What became of cookies that [keepCookies] was given: whether LeetCode
+/// accepted them, whether they are saved now, and a sentence about it.
+typedef Kept = ({bool accepted, bool saved, String reason});
+
+/// Checks [cookies] live and saves them in [path] only if they work.
+Future<Kept> keepCookies(
+  String path,
+  Cookies cookies, {
+  Duration timeout = const Duration(seconds: 15),
+  Uri? address,
+}) async {
+  final client = LeetCodeClient(
+    cookies: cookies,
+    address: address,
+    timeout: timeout,
+  );
+  final (ok, reason) = await verifyCookies(client.post);
+  client.close();
+  if (!ok) return (accepted: false, saved: false, reason: reason);
+  if (!writeCookies(path, cookies)) {
+    return (
+      accepted: true,
+      saved: false,
+      reason: 'verified, but could not write $path',
+    );
+  }
+  return (accepted: true, saved: true, reason: '$reason; saved to $path');
+}
+
 /// Asks for the two cookies, checks them live, and saves them in [path] only if
 /// they work. True when they were saved.
 ///
@@ -76,24 +105,18 @@ Future<bool> login(
     out('\nboth values are required -- nothing was written\n');
     return false;
   }
-  final cookies = (session: session, csrf: csrf);
   out('\nverifying with LeetCode...\n');
-  final client = LeetCodeClient(
-    cookies: cookies,
-    address: address,
+  final kept = await keepCookies(
+    path,
+    (session: session, csrf: csrf),
     timeout: timeout,
+    address: address,
   );
-  final (ok, reason) = await verifyCookies(client.post);
-  client.close();
-  if (!ok) {
-    out('REFUSED: $reason\n');
+  if (!kept.accepted) {
+    out('REFUSED: ${kept.reason}\n');
     out('nothing was written -- any existing cookie file is untouched\n');
     return false;
   }
-  if (!writeCookies(path, cookies)) {
-    out('verified, but could not write $path\n');
-    return false;
-  }
-  out('$reason; saved to $path\n');
-  return true;
+  out('${kept.reason}\n');
+  return kept.saved;
 }

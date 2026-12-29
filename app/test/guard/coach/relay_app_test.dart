@@ -1,6 +1,7 @@
 // The relay assembled: chat, coach, phone link and app over fakes. Grading and
 // the turns are a fake CoachFlow; nothing leaves loopback.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:leetcode_guard/guard/coach/local_backend.dart';
@@ -166,6 +167,74 @@ void main() {
       ..add(null);
     expect(await code, 0);
     await signal.close();
+  });
+
+  test('a sign-in from the phone is checked, saved and removed', () async {
+    final log = catchLog();
+    var answer = '{"data":{"question":{"status":null}}}';
+    final leetcode = await HttpServer.bind(relayHost, 0);
+    addTearDown(() => leetcode.close(force: true));
+    leetcode.listen((request) async {
+      await request.drain<void>();
+      request.response.write(answer);
+      await request.response.close();
+    });
+    final rtdb = FakeRtdb();
+    await rtdb.start();
+    final files = tempHome();
+    final signal = StreamController<Object?>();
+    Relay? relay;
+    final code = runRelay(
+      host: Host(),
+      startLocal: noLocal,
+      probe: () async => const SolveProbe.unknown('off'),
+      environment: {
+        relayDirEnv: files.home,
+        relayPortEnv: '0',
+        relayRtdbEnv: rtdb.url,
+      },
+      files: files,
+      signals: [signal.stream],
+      started: (r) => relay = r,
+      leetcode: Uri.parse('http://$relayHost:${leetcode.port}/graphql/'),
+    );
+    await until(() => relay?.phone != null);
+
+    Future<Map<String, dynamic>> send(int n) async {
+      final req = {
+        'kind': 'signin',
+        'dev': dev,
+        'body': {'session': 'secret', 'csrf': 'token'},
+      };
+      rtdb.nodes['requests/${rid(n)}/req'] = req;
+      await relay!.phone!.consider(rid(n), {'req': req});
+      final path = 'requests/${rid(n)}/result';
+      await until(() => rtdb.nodes.containsKey(path));
+      await until(() => rtdb.calls.contains('DELETE requests/${rid(n)}/req'));
+      return jsonDecode(rtdb.nodes[path]! as String) as Map<String, dynamic>;
+    }
+
+    final cookies = File(files.config('cookies.json'));
+    final refused = await send(1);
+    expect(refused['ok'], isFalse);
+    expect(refused['code'], 'signin_refused');
+    expect(cookies.existsSync(), isFalse);
+
+    answer = '{"data":{"question":{"status":"ac"}}}';
+    expect((await send(2))['ok'], isTrue);
+    expect(cookies.readAsStringSync(), contains('secret'));
+    expect(log.join(), isNot(contains('secret')));
+    signal.add(null);
+    expect(await code, 0);
+    await signal.close();
+  });
+
+  test('a relay without a sign-in keeper refuses one', () async {
+    final coach = Coach(deps(tempHome().home));
+    final result = await coach.handle(
+      request('signin', 1, const {'session': 's', 'csrf': 'c'}),
+    );
+    expect(result['code'], 'signin_refused');
   });
 
   test('a taken port is exit 1', () async {

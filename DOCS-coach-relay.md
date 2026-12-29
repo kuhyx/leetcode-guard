@@ -86,6 +86,7 @@ Result (both paths): `{"ok":true,"at":ms,"state_rev":n,"data":{...}}` or
 | `hint` | `{"session"}` | `{"msg","rung":"H0".."H3"\|null}` |
 | `reveal` | `{"session"}` | `{"msg"}`; ends the session, reason `reveal` |
 | `phone_turn` | `{"session","kind":"opener"\|"chat"\|"hint","by":"claude"\|"local","at":ms,"reply","text"?,"said"?:true}` | `{"msg"}` |
+| `signin` | `{"session","csrf"}`: the two LeetCode cookies, from the phone | `{}` |
 | `run_code` | `{"session","code"}` (JavaScript) | `{"examples":[{"n":1,"ok":bool,"got":"3","expected":"3"}],"error":null\|"timeout"\|"node_missing"\|"no_examples"\|"syntax"}` |
 
 **Errors:** `bad_request` (unknown kind, bad id, type or size); `rate_limited` (`retry:true`, `retry_after_ms`);

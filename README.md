@@ -109,6 +109,11 @@ It writes `~/.config/leetcode_guard/cookies.json`, and that file holds just this
 {"LEETCODE_SESSION": "...", "csrftoken": "..."}
 ```
 
+The phone can do this step too.
+You tap the cloud button above a task in the app.
+The phone sends your `session` to the PC through `Firebase`.
+The PC checks it and saves it.
+
 LeetCode ends each `session` in about two weeks.
 The tool has no way to make it fresh.
 So you must run this step again.

@@ -83,6 +83,11 @@ class RtdbCoachTransport implements CoachTransport {
     return res.statusCode != 412 || await _get(node) == 'phone';
   }
 
+  /// Removes request [rid] and its result (a sign-in holds cookies).
+  Future<void> forget(String rid) async {
+    await _call('DELETE', 'requests/${_checked(rid)}');
+  }
+
   @override
   Future<RelayResult?> result(String rid) async => RelayResult.tryParse(
     _leaf(await _get('requests/${_checked(rid)}/result')),

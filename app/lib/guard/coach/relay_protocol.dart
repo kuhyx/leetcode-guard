@@ -20,6 +20,7 @@ const requestKinds = [
   'reveal',
   'run_code',
   'phone_turn',
+  'signin',
 ];
 
 /// What kuhy did in a turn that the phone answered (`phone_turn`).
@@ -196,6 +197,8 @@ Map<String, Object?> _body(String kind, Map<String, Object?> body) {
       return {..._sid(body), 'text': _text(body, 'text')};
     case 'phone_turn':
       return _phoneTurn(body);
+    case 'signin':
+      return {'session': _text(body, 'session'), 'csrf': _text(body, 'csrf')};
     case 'run_code':
       return {..._sid(body), 'code': _text(body, 'code')};
     case 'grade_step':
