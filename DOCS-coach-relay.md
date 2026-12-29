@@ -10,12 +10,19 @@ proxy in `app/lib/desktop/`). Spec: `DOCS-coach-ui-spec.md`. Modelled on `~/src/
 
 ## 1. Transport
 
-One process, `leetcode-coach-relay.service`, owns every coach session and feeds both inputs into **one serial queue**.
-**Desktop:** browser -> wrapper `127.0.0.1:8776` (same origin as the web build) -> relay `127.0.0.1:8777`, a loopback
-HTTP API on stdlib `ThreadingHTTPServer` (like `_web_server.py`). The wrapper forwards `/coach/*` verbatim (method,
-path, query, body <= 16 KiB) and nothing else; relay unreachable -> it answers
-`502 {"ok":false,"code":"relay_down","error":"coach service not running"}`. The browser never talks to 8777 itself.
-**Phone:** Firebase RTDB REST under `leetcode-guard/coach/`; the phone PUTs requests, the relay watches them over SSE.
+`leetcode-coach-relay.service` runs one program.
+It owns each `coach` session.
+It puts all work in `one queue`.
+
+`Desktop:` you load a page that calls `127.0.0.1:8776`.
+That port sends `/coach/*` to `127.0.0.1:8777`.
+It sends nothing else.
+You can send `16 KiB` at most.
+You get `502` with `relay_down` when `8777` is off.
+The page never calls `8777`.
+
+`Phone:` your phone writes each `request` to `leetcode-guard/coach-v2/`.
+Your PC reads each new one.
 
 | RTDB node | Shape | Writer |
 |---|---|---|

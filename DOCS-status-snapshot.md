@@ -56,17 +56,25 @@ acceptance rate).
 Built by `leetcode_guard/_snapshot*.py` (exporter landed 2026-10-23); the
 example below is trimmed from a real read-back of the RTDB node.
 
-**End-to-end encryption (2026-11-12).** `status`, `status_hash` and
-`heartbeat` live under `leetcode-guard/snapshot-e2e/`, each sealed with
-XChaCha20-Poly1305 under a key Argon2id-derived from the shared crdt-sync
-passphrase (header `leetcode-guard/e2e`, shared with the phone's
-`leetcode-guard/app_errors-e2e/<device>` reports). RTDB holds ciphertext only;
-the paths below name the leaves relative to that prefix. A device without the
-passphrase is *locked*: the PC skips the push, the phone shows a lock button
-and reads nothing. The pre-E2E `leetcode-guard/{status,status_hash,heartbeat}`
-nodes are no longer written and never deleted by code. The push state records
-the node it was written to, so the first push after the move is a full one.
-`leetcode-guard/coach` is NOT sealed: utils' leetcode_coach relay reads it too.
+`2026-11-12:` you get locked data.
+
+The PC keeps `status`, `status_hash` and `heartbeat` in `leetcode-guard/snapshot-e2e/`.
+The PC locks each one with `XChaCha20-Poly1305`.
+`Argon2id` makes the key from the shared `crdt-sync` password.
+The PC keeps the key data in `leetcode-guard/e2e`.
+You get the same key for `leetcode-guard/app_errors-e2e/<device>`.
+You read the paths below from that place.
+
+The PC sends nothing with no password.
+The phone then shows a lock button.
+The phone reads nothing.
+
+No code can edit the old `leetcode-guard/{status,status_hash,heartbeat}` nodes.
+The PC saves the node name it wrote to.
+So the PC sends all data after a move.
+
+`leetcode-guard/coach-v2` has no lock: the PC's `coach` reads it.
+
 Code: `leetcode_guard/_e2e.py`, `app/lib/src/data/e2e_stores.dart`.
 
 **Transport.** RTDB path `status` holds ONE JSON **string**
