@@ -8,7 +8,7 @@
 ///   `RtdbErrorReporter`, read by the PC.
 ///
 /// Both share one header, `leetcode-guard/e2e`, so one key opens both.
-/// `leetcode-guard/coach` stays clear: utils' leetcode_coach relay reads it
+/// `leetcode-guard/coach-v2` stays clear: utils' leetcode_coach relay reads it
 /// too and moves with that repo, never alone.
 ///
 /// **Locked fails closed**: no passphrase or a wrong one means no read and no

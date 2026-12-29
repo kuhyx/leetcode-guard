@@ -70,7 +70,7 @@ void main() {
     await rtdb.put('moved', 'ż');
     await rtdb.patch('chat', {'a/b': serverTime});
     await rtdb.delete('req/x');
-    const at = '/leetcode-guard/coach';
+    const at = '/leetcode-guard/coach-v2';
     const auth = 'auth=tok+en%26';
     expect(seen, [
       'GET $at/state.json?$auth ',

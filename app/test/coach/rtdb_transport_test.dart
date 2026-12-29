@@ -73,7 +73,7 @@ void main() {
       return http.Response('', 204);
     });
     await t.submit(_rid, {'kind': 'chat'}, over: true);
-    expect(seen.url.path, '/leetcode-guard/coach/requests/$_rid.json');
+    expect(seen.url.path, '/leetcode-guard/coach-v2/requests/$_rid.json');
     expect((jsonDecode(seen.body) as Map).keys, ['req']);
   });
 
@@ -92,7 +92,7 @@ void main() {
     });
     expect(result, isNull);
     expect(seen.method, 'PUT');
-    expect(seen.url.path, '/leetcode-guard/coach/requests/$_rid/req.json');
+    expect(seen.url.path, '/leetcode-guard/coach-v2/requests/$_rid/req.json');
     expect(seen.url.queryParameters, {'print': 'silent', 'auth': 'tok'});
     expect(jsonDecode(seen.body), {
       'kind': 'chat',

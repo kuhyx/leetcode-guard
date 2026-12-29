@@ -47,11 +47,11 @@ Future<List<String>> _paths({String? namespace}) async {
 void main() {
   test('empty namespace keeps every path byte-identical', () async {
     expect(await _paths(namespace: ''), [
-      '/leetcode-guard/coach/requests/$_rid/req.json',
-      '/leetcode-guard/coach/requests/$_rid/result.json',
-      '/leetcode-guard/coach/heartbeat.json',
-      '/leetcode-guard/coach/state.json',
-      '/leetcode-guard/coach/chat.json',
+      '/leetcode-guard/coach-v2/requests/$_rid/req.json',
+      '/leetcode-guard/coach-v2/requests/$_rid/result.json',
+      '/leetcode-guard/coach-v2/heartbeat.json',
+      '/leetcode-guard/coach-v2/state.json',
+      '/leetcode-guard/coach-v2/chat.json',
     ]);
   });
 
@@ -86,6 +86,6 @@ void main() {
       }),
     );
     await coach.state();
-    expect(seen, ['/leetcode-guard/coach/state.json']);
+    expect(seen, ['/leetcode-guard/coach-v2/state.json']);
   });
 }

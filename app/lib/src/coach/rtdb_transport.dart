@@ -1,5 +1,5 @@
 /// The phone's path to the relay: Firebase RTDB REST under
-/// `leetcode-guard/coach/` (`DOCS-coach-relay.md` §1). The phone PUTs only
+/// `leetcode-guard/coach-v2/` (`DOCS-coach-relay.md` §1). The phone PUTs only
 /// `requests/{rid}/req`; the relay writes everything else.
 ///
 /// `state` and `requests/{rid}/result` are JSON **string** leaves (RTDB
@@ -20,7 +20,7 @@ import 'package:leetcode_guard/src/model/coach_state.dart';
 import 'package:leetcode_guard/src/model/json_read.dart';
 
 /// The contract root.
-const kCoachRoot = 'leetcode-guard/coach';
+const kCoachRoot = 'leetcode-guard/coach-v2';
 
 // No connection was made, so nothing can have arrived.
 final _notConnected = RegExp(

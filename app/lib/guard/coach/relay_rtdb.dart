@@ -14,7 +14,7 @@ import 'package:leetcode_guard/guard/signed_json.dart';
 import 'package:leetcode_guard/guard/snapshot_rtdb.dart' show IdToken;
 
 /// The node everything of the coach lives under.
-const rtdbRoot = 'leetcode-guard/coach';
+const rtdbRoot = 'leetcode-guard/coach-v2';
 
 /// What RTDB replaces by its own clock.
 const serverTime = {'.sv': 'timestamp'};

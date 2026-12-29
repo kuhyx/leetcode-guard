@@ -39,7 +39,7 @@ class FakeRtdb {
 
   Future<void> _serve(HttpRequest request) async {
     final path = request.uri.path
-        .replaceFirst('/leetcode-guard/coach/', '')
+        .replaceFirst('/leetcode-guard/coach-v2/', '')
         .replaceFirst('.json', '');
     final text = await utf8.decoder.bind(request).join();
     final answer = request.response;
