@@ -122,10 +122,7 @@ void main() {
           ),
         ),
       );
-      expect(
-        find.text('Answered by the small model on the phone: check it'),
-        findsOneWidget,
-      );
+      expect(find.text('Check'), findsOneWidget);
       expect(
         find.bySemanticsLabel(refused ? kNotTaken : kWaitsForPc),
         findsOneWidget,
