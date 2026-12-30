@@ -55,13 +55,23 @@ int _openOwn(
 ///
 /// Only the owner can read it, before the first letter is in it. Throws a
 /// [FileSystemException] when it cannot; [path] is then as it was.
+///
+/// The lock calls this on the thread that draws. So on Linux, a write over an
+/// old file does not wait for the disk: that wait took seconds on a busy PC
+/// (`lock.frame`, 2026-12-30), and the kernel does not count it as a stall of
+/// the PC. ext4 still writes the new data before it commits the rename
+/// (`auto_da_alloc`), so a crash leaves the old file or the new one. A power
+/// cut may lose the last few seconds. A new file and the phone still wait.
 void writeAtomically(String path, String text) {
   final temp = File('$path.$pid.tmp');
   // One left by a process that died may be open to others.
   if (temp.existsSync()) temp.deleteSync();
   _close(_openOwn(temp.path, flags: _onlyNew));
   temp
-    ..writeAsStringSync(text, flush: true)
+    ..writeAsStringSync(
+      text,
+      flush: !(Platform.isLinux && File(path).existsSync()),
+    )
     ..renameSync(path);
 }
 
