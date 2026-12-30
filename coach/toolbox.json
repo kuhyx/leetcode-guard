@@ -41,7 +41,8 @@
     "O(log n) push and pop-min": "insert and remove-the-smallest each cost about log n; flip the comparison for largest",
     "partial order": "only the top element is guaranteed to be in place; the rest is in no particular order",
     "counts each element's share": "the total is built from each element's value times how many ranges contain it, never by building the ranges",
-    "one index derives the other": "the second position is a formula of the first, not a separately moving pointer"
+    "one index derives the other": "the second position is a formula of the first, not a separately moving pointer",
+    "closes in reverse order": "whatever was opened last has to be closed first, so nested items pair up from the inside out"
   },
   "entries": [
     {
@@ -330,6 +331,18 @@
         "from both ends",
         "single pass",
         "one index derives the other"
+      ]
+    },
+    {
+      "name": "stack",
+      "aliases": [
+        "LIFO stack",
+        "push and pop"
+      ],
+      "properties": [
+        "last-in-first-out",
+        "closes in reverse order",
+        "single pass"
       ]
     }
   ]
