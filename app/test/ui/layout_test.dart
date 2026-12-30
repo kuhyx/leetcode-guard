@@ -56,7 +56,7 @@ void main() {
   testWidgets('a wide window uses the width it has', (tester) async {
     await pumpApp(tester, size: const Size(1920, 1080));
     final list = tester.getSize(find.byKey(const Key('status-list')));
-    // Everything right of the navigation rail, not a 720 px strip.
+    // The whole width, not a 720 px strip.
     expect(list.width, greaterThan(1700));
   });
 

@@ -1,9 +1,10 @@
 // Guard for kuhy's textgate rule (2026-11-08): the shell, the Profile tab,
 // the projection card and its "more" sheet paint no words.
 //
-// Scope: the app bar, the navigation bar/rail, `ProfileTab`, the
+// Scope: the app bar, the places, `ProfileTab`, the
 // `ProjectionSection` card and its sheet. The other Status cards and the
 // Coach tab are reworked (and guarded) separately.
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leetcode_guard/src/format.dart';
 import 'package:leetcode_guard/src/ui/profile_tab.dart';
@@ -101,9 +102,9 @@ void main() {
     _expectNoWords(find.byType(ProfileTab), 'profile pages');
   });
 
-  testWidgets('desktop: rail and profile', (tester) async {
+  testWidgets('desktop: places and profile', (tester) async {
     await pumpApp(tester, size: kDesktop);
-    _expectNoWords(find.byType(NavigationRail), 'navigation rail');
+    _expectNoWords(find.byType(AppPlaces), 'places');
     await _openProfile(tester);
     _expectNoWords(find.byType(ProfileTab), 'desktop profile');
   });

@@ -1,5 +1,6 @@
 import 'package:crdt_sync_flutter/crdt_sync_flutter.dart'
     show E2ePassphraseButton;
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuhy_credit/kuhy_credit.dart';
 import 'package:leetcode_guard/src/data/snapshot_source.dart';
@@ -16,7 +17,7 @@ void main() {
   ) async {
     await pumpApp(tester);
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(NavigationRail), findsNothing);
+    expect(find.byType(AppPlaces), findsNothing);
     expect(find.text(asOf(kGeneratedAt)), findsOneWidget);
     expect(find.byKey(const Key('stale-banner')), findsNothing);
     expect(find.byType(KuhyCredit), findsOneWidget);
@@ -47,18 +48,17 @@ void main() {
     expect(inBar(kStatusTab), findsOneWidget);
   });
 
-  testWidgets('narrow desktop: navigation rail and capped content width', (
-    tester,
-  ) async {
-    // Rail, but below the grid breakpoint: one column, still capped.
-    await pumpApp(tester, size: const Size(1000, 900));
-    expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
-    final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-    expect(rail.labelType, NavigationRailLabelType.none);
-    final list = tester.getSize(find.byKey(const Key('status-list')));
-    expect(list.width, lessThanOrEqualTo(720));
-  });
+  testWidgets(
+    'narrow desktop: places in the top bar and capped content width',
+    (tester) async {
+      // Wide, but below the grid breakpoint: one column, still capped.
+      await pumpApp(tester, size: const Size(1000, 900));
+      expect(find.byType(AppPlaces), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+      final list = tester.getSize(find.byKey(const Key('status-list')));
+      expect(list.width, lessThanOrEqualTo(720));
+    },
+  );
 
   testWidgets('tabs switch on both layouts', (tester) async {
     await pumpApp(tester);
@@ -73,7 +73,7 @@ void main() {
     expect(find.byKey(const Key('section-difficulty-split')), findsWidgets);
   });
 
-  testWidgets('rail destinations switch tabs', (tester) async {
+  testWidgets('the places in the top bar switch tabs', (tester) async {
     await pumpApp(tester, size: kDesktop);
     await openTab(tester, kProfileTab);
     expect(find.byKey(const Key('profile-section-streaks')), findsWidgets);

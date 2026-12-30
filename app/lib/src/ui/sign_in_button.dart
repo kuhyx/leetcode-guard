@@ -4,6 +4,7 @@ library;
 
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:leetcode_guard/src/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -60,10 +61,7 @@ class _SignInButtonState extends State<SignInButton> {
       key: kSignInKey,
       tooltip: label,
       icon: _sending
-          ? const SizedBox.square(
-              dimension: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
+          ? const AppProgress.small()
           : Icon(icon, color: color, semanticLabel: label),
       onPressed: _sending ? null : () => unawaited(_send()),
     );

@@ -70,12 +70,13 @@ class _LogDialogState extends State<_LogDialog> {
         ),
         AppMenuField<String>(
           initialValue: _lang,
-          decoration: const InputDecoration(prefixIcon: Icon(Icons.code)),
+          tooltip: 'Language',
+          icon: const Icon(Icons.code),
           items: [
             for (final lang in kLangs)
               DropdownMenuItem(value: lang, child: Text(lang)),
           ],
-          onChanged: (lang) => _lang = lang ?? _lang,
+          onChanged: (lang) => setState(() => _lang = lang ?? _lang),
         ),
       ],
     ),

@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leetcode_guard/src/state/controller.dart';
 import 'package:leetcode_guard/src/ui/app.dart';
@@ -53,7 +54,7 @@ Future<StatusController> pumpApp(
   return controller;
 }
 
-/// The tab icons, as the navigation bar or rail paints them unselected.
+/// The tab icons, as the bottom or top bar paints them unselected.
 const IconData kStatusTab = Icons.shield_outlined;
 const IconData kCoachTab = Icons.school_outlined;
 const IconData kProfileTab = Icons.person_outline;
@@ -63,7 +64,7 @@ const IconData kPostmortemTab = Icons.fact_check_outlined;
 /// spoken only, so tests tap the icon).
 Future<void> openTab(WidgetTester tester, IconData icon) async {
   final nav = find.byWidgetPredicate(
-    (w) => w is NavigationBar || w is NavigationRail,
+    (w) => w is NavigationBar || w is AppPlaces,
   );
   await tester.tap(find.descendant(of: nav, matching: find.byIcon(icon)));
   await tester.pumpAndSettle();

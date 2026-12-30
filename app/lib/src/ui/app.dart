@@ -25,9 +25,9 @@ import 'package:leetcode_guard/src/ui/status_health.dart';
 import 'package:leetcode_guard/src/ui/tabs.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Width at which the bottom bar becomes a side rail (M3's medium/expanded
-/// breakpoint).
-const kRailBreakpoint = 840.0;
+/// Width at which the places move from the bottom to the top bar (M3's
+/// medium/expanded breakpoint).
+const kWideBreakpoint = 840.0;
 
 /// The root widget.
 class LeetGuardApp extends StatelessWidget {
@@ -164,7 +164,7 @@ class _ShellState extends State<_Shell> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final wide = width >= kRailBreakpoint;
+    final wide = width >= kWideBreakpoint;
     final settings = widget.app.settingsBuilder;
     final content = Column(
       children: [
@@ -182,15 +182,31 @@ class _ShellState extends State<_Shell> {
         ),
       ],
     );
+    final fresh = Text(
+      asOf(_c.freshAt),
+      style: Theme.of(context).textTheme.labelMedium
+          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+    );
     return Scaffold(
       appBar: AppBar(
         leading: const Padding(padding: EdgeInsets.all(8), child: KLogoSmall()),
-        title: Text(
-          asOf(_c.freshAt),
-          style: Theme.of(context).textTheme.labelMedium
-              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-        ),
+        title: wide
+            ? AppPlaces(
+                selectedIndex: _tab,
+                onDestinationSelected: _select,
+                destinations: [
+                  for (final (icon, selected, label) in kDestinations)
+                    NavigationDestination(
+                      icon: Icon(icon, semanticLabel: label),
+                      selectedIcon: Icon(selected, semanticLabel: label),
+                      // Spoken only, by the icon.
+                      label: '',
+                    ),
+                ],
+              )
+            : fresh,
         actions: [
+          if (wide) fresh,
           if (widget.app.debugThrow)
             IconButton(
               key: const Key('debug-throw'),
@@ -215,26 +231,7 @@ class _ShellState extends State<_Shell> {
           ),
         ],
       ),
-      body: wide
-          ? Row(
-              children: [
-                NavigationRail(
-                  selectedIndex: _tab,
-                  onDestinationSelected: _select,
-                  labelType: NavigationRailLabelType.none,
-                  destinations: [
-                    for (final (icon, selected, label) in kDestinations)
-                      NavigationRailDestination(
-                        icon: Icon(icon),
-                        selectedIcon: Icon(selected),
-                        label: Text(label),
-                      ),
-                  ],
-                ),
-                Expanded(child: content),
-              ],
-            )
-          : content,
+      body: content,
       bottomNavigationBar: wide
           ? null
           : NavigationBar(

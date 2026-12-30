@@ -19,7 +19,7 @@ void main() {
     );
     await tester.tap(find.byKey(kSignInKey));
     await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgress), findsOneWidget);
     answer.complete('The PC is offline');
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.error_outline), findsOneWidget);

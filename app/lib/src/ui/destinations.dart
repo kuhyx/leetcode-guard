@@ -8,8 +8,8 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 /// Outline icon, filled icon when selected, and the spoken name. The names
-/// are never painted (textgate): the bar hides its labels, the rail keeps
-/// them invisible for semantics only.
+/// are never painted (textgate): the bottom bar hides its labels, and the
+/// icons of the top bar speak them.
 const List<(IconData, IconData, String)> kDestinations = [
   (Icons.shield_outlined, Icons.shield, 'Status'),
   (Icons.school_outlined, Icons.school, 'Coach'),
