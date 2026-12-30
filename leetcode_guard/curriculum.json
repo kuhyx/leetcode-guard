@@ -54,7 +54,7 @@
       "id": "js-pandas",
       "tags": [],
       "untagged": true,
-      "tutor": {"subject": "javascript-and-pandas-for-leetcode-easy", "modules": ["js-closures-timers", "js-promises-arrays", "pandas-select-filter-group", "pandas-clean-reshape"]}
+      "tutor": {"subject": "leetcode-easy-algorithms-in-typescript", "modules": ["js-closures-timers", "js-promises-arrays", "pandas-select-filter-group", "pandas-clean-reshape"]}
     },
     {
       "id": "pointers-window",

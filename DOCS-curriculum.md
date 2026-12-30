@@ -54,7 +54,7 @@ The shipped file maps all 14 units (2026-11-21; `stack-queue` gained three modul
   They teach LeetCode 225, 232 and 20 (kuhy, 2026-12-20);
 - `js-pandas` maps all four modules (`js-closures-timers`, `js-promises-arrays`,
   `pandas-select-filter-group`, `pandas-clean-reshape`) of
-  `javascript-and-pandas-for-leetcode-easy`;
+  `leetcode-easy-algorithms-in-typescript`;
 - `sql` maps all four modules (`sql-lessons`, `select-group-basics`,
   `clause-order-where-vs-having-and-left-join`, `date-format-codes-decimal-division-and`)
   of `mysql-8-for-timed-sql-coding-tests-joins-and`.
