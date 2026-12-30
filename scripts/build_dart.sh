@@ -51,35 +51,51 @@ source_stamp() {
     } | sha256sum | cut -c1-16
 }
 
+# One build whose output is kept in $done/<name> once it succeeded: a pass that
+# fails (a build that waited too long for its turn) leaves it, and the next pass
+# over the same files builds only the rest.
+keep_build() {
+    local kept="$1" made="$2"
+    shift 2
+    [[ -d "$kept" ]] && return
+    rm -rf -- "$made" "$kept.tmp"
+    "$@" >&2 && cp -R "$made/." "$kept.tmp" && mv "$kept.tmp" "$kept"
+}
+
 build_programs() {
-    local out="$1" name
+    local out="$1" done="$2" name
     cd "$APP_DIR"
     "$FLUTTER" pub get --offline --enforce-lockfile >&2 \
         || "$FLUTTER" pub get --enforce-lockfile >&2 \
         || fail "flutter pub get"
-    # A program that an earlier build left here must not pass for a new one.
-    rm -rf build/dart
+    mkdir -p "$done"
     # Side by side: one after the other they need over a minute on a laptop.
     local -a jobs=()
     # One call per program: with several in bin/, a call without -t refuses.
     for name in "${PROGRAMS[@]}"; do
-        "$DART" build cli -t "bin/$name.dart" -o "build/dart/$name" >&2 &
+        keep_build "$done/$name" "build/dart/$name" \
+            "$DART" build cli -t "bin/$name.dart" -o "build/dart/$name" &
         jobs+=("$!:dart build cli bin/$name.dart")
     done
-    "$DART" build cli -t bin/exercise_hold.dart -o build/dart/hold >&2 &
+    keep_build "$done/hold" build/dart/hold \
+        "$DART" build cli -t bin/exercise_hold.dart -o build/dart/hold &
     jobs+=("$!:dart build cli bin/exercise_hold.dart")
-    "$FLUTTER" build linux --release -t lib/lock/main.dart >&2 &
+    keep_build "$done/lock" build/linux/x64/release/bundle \
+        "$FLUTTER" build linux --release -t lib/lock/main.dart &
     jobs+=("$!:flutter build linux")
+    # Every build ends before this one does: none may write on into a retry.
+    local failed=""
     for name in "${jobs[@]}"; do
-        wait "${name%%:*}" || fail "${name#*:}"
+        wait "${name%%:*}" || failed="${failed:-${name#*:}}"
     done
+    [[ -z "$failed" ]] || fail "$failed"
 
     mkdir -p "$out/bin" "$out/cli" "$out/hold" "$out/lock" "$out/share"
     for name in "${PROGRAMS[@]}"; do
-        cp -R "build/dart/$name/bundle/." "$out/cli/"
+        cp -R "$done/$name/bundle/." "$out/cli/"
     done
-    cp -R build/dart/hold/bundle/. "$out/hold/"
-    cp -R build/linux/x64/release/bundle/. "$out/lock/"
+    cp -R "$done/hold/bundle/." "$out/hold/"
+    cp -R "$done/lock/." "$out/lock/"
     cp "${SHARED[@]/#/${REPO_DIR}/leetcode_guard/}" \
         "${COACH_DATA[@]/#/${REPO_DIR}/coach/}" "${REPO_DIR}"/coach/*.md \
         "$out/share/"
@@ -151,7 +167,13 @@ main() {
     # A copy of these files may be running: never touch it, take a new name.
     name="$stamp"
     [[ -e "$root/$name" ]] && name="$stamp.$(date +%s)"
-    (build_programs "$root/$name.tmp")
+    # What a failed pass over these very files built is used again, unless forced.
+    local done="${APP_DIR}/build/done/$stamp" old
+    for old in "${APP_DIR}"/build/done/*; do
+        if ((force)) || [[ "$old" != "$done" ]]; then rm -rf -- "$old"; fi
+    done
+    (build_programs "$root/$name.tmp" "$done")
+    rm -rf -- "$done"
     check_copy "$root/$name.tmp"
     mv "$root/$name.tmp" "$root/$name"
     ln -sfn "$name" "$root/current.new"

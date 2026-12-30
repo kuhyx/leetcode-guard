@@ -293,3 +293,25 @@ def test_the_coach_command_runs_the_program_of_its_copy(box: Box) -> None:
     )
     assert proc.returncode == 3
     assert proc.stdout == f"{live.resolve()}/cli/bin/leetcode_coach fetch two sum\n"
+
+
+def test_a_retry_builds_only_what_the_failed_pass_did_not(box: Box) -> None:
+    """A build that waited too long for its turn must not cost the others again."""
+    assert box.build(FAKE_FAIL="exercise_hold").returncode != 0
+    before = box.calls().count(" build ")
+    box.built()
+    assert box.calls().count(" build ") == before + 1
+    assert (box.root / "current" / "hold/bin/exercise_hold").is_file()
+
+
+@pytest.mark.parametrize("why", ["force", "source"])
+def test_a_retry_after_a_change_or_by_force_builds_all(box: Box, why: str) -> None:
+    """Outputs of other files, or ones the caller distrusts, are not used."""
+    assert box.build(FAKE_FAIL="exercise_hold").returncode != 0
+    before = box.calls().count(" build ")
+    if why == "source":
+        box.source.write_text("new", encoding="utf-8")
+        box.built()
+    else:
+        box.built("--force")
+    assert box.calls().count(" build ") == before * 2
