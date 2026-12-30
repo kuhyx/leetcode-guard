@@ -1,4 +1,4 @@
-/// The app shell: four tabs, the as-of time and the stale banner.
+/// The app shell: four tabs, the as-of time and the stale row.
 ///
 /// Nothing here can unlock, credit or solve: a credit exists only once
 /// LeetCode confirms an accepted solve. The Coach tab's guided sessions
@@ -20,7 +20,7 @@ import 'package:leetcode_guard/src/ui/coach_tab.dart';
 import 'package:leetcode_guard/src/ui/destinations.dart';
 import 'package:leetcode_guard/src/ui/postmortem_tab.dart';
 import 'package:leetcode_guard/src/ui/profile_tab.dart';
-import 'package:leetcode_guard/src/ui/stale_banner.dart';
+import 'package:leetcode_guard/src/ui/stale_row.dart';
 import 'package:leetcode_guard/src/ui/status_health.dart';
 import 'package:leetcode_guard/src/ui/tabs.dart';
 import 'package:material_ui/material_ui.dart';
@@ -168,7 +168,7 @@ class _ShellState extends State<_Shell> {
     final settings = widget.app.settingsBuilder;
     final content = Column(
       children: [
-        if (_c.stale) StaleBanner(_c),
+        if (_c.stale) StaleRow(_c),
         Expanded(
           child: Align(
             alignment: Alignment.topCenter,

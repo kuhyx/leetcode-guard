@@ -12,7 +12,7 @@ import 'package:leetcode_guard/src/format.dart';
 import 'package:leetcode_guard/src/model/coach_state.dart';
 import 'package:leetcode_guard/src/ui/coach_glyphs.dart';
 import 'package:leetcode_guard/src/ui/coach_presence.dart';
-import 'package:leetcode_guard/src/ui/coach_session_banners.dart';
+import 'package:leetcode_guard/src/ui/coach_session_rows.dart';
 import 'package:leetcode_guard/src/ui/coach_session_screen.dart';
 import 'package:leetcode_guard/src/ui/status_health.dart';
 import 'package:leetcode_guard/src/ui/widgets.dart';

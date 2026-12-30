@@ -12,7 +12,7 @@ import 'package:leetcode_guard/src/ui/card_grid.dart';
 import 'package:leetcode_guard/src/ui/coach_chat.dart';
 import 'package:leetcode_guard/src/ui/coach_dialogs.dart';
 import 'package:leetcode_guard/src/ui/coach_presence.dart';
-import 'package:leetcode_guard/src/ui/coach_session_banners.dart';
+import 'package:leetcode_guard/src/ui/coach_session_rows.dart';
 import 'package:leetcode_guard/src/ui/coach_steps.dart';
 import 'package:leetcode_guard/src/ui/coach_visible.dart';
 import 'package:leetcode_guard/src/ui/status_health.dart';
@@ -214,8 +214,8 @@ class _CoachSessionScreenState extends State<CoachSessionScreen> {
         ),
         body: Column(
           children: [
-            PresenceBanner(_c),
-            SessionBanners(_c),
+            PresenceCard(_c),
+            SessionRows(_c),
             Expanded(child: _body(context)),
           ],
         ),

@@ -5,21 +5,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kuhy_credit/kuhy_credit.dart';
 import 'package:leetcode_guard/src/data/snapshot_source.dart';
 import 'package:leetcode_guard/src/format.dart';
-import 'package:leetcode_guard/src/ui/stale_banner.dart';
+import 'package:leetcode_guard/src/ui/stale_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fixtures.dart';
 import '../support/pump.dart';
 
 void main() {
-  testWidgets('phone: bottom navigation, as-of time, no banner when fresh', (
+  testWidgets('phone: bottom navigation, as-of time, no stale row when fresh', (
     tester,
   ) async {
     await pumpApp(tester);
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byType(AppPlaces), findsNothing);
     expect(find.text(asOf(kGeneratedAt)), findsOneWidget);
-    expect(find.byKey(const Key('stale-banner')), findsNothing);
+    expect(find.byKey(const Key('stale-row')), findsNothing);
     expect(find.byType(KuhyCredit), findsOneWidget);
     // One chip per Status section, the first one selected.
     expect(find.byType(ChoiceChip), findsNWidgets(9));
@@ -79,9 +79,9 @@ void main() {
     expect(find.byKey(const Key('profile-section-streaks')), findsWidgets);
   });
 
-  testWidgets('older than ten minutes shows the stale banner', (tester) async {
+  testWidgets('older than ten minutes shows the stale row', (tester) async {
     await pumpApp(tester, minutes: 25);
-    expect(find.byKey(const Key('stale-banner')), findsOneWidget);
+    expect(find.byKey(const Key('stale-row')), findsOneWidget);
   });
 
   testWidgets('a failed refresh keeps data and says why', (tester) async {
@@ -92,9 +92,9 @@ void main() {
     );
     await c.refresh();
     await tester.pumpAndSettle();
-    // The banner marks the failure by kind; the reason itself is spoken.
-    final banner = tester.widget<StaleBanner>(find.byType(StaleBanner));
-    expect(banner.spoken, contains('network down'));
+    // The row marks the failure by kind; the reason itself is spoken.
+    final row = tester.widget<StaleRow>(find.byType(StaleRow));
+    expect(row.spoken, contains('network down'));
     expect(find.byKey(const Key('failure-other')), findsOneWidget);
     expect(find.text('312 / 4055'), findsOneWidget);
   });
@@ -103,7 +103,7 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, answers: [const SnapshotUnavailable('offline')]);
-    expect(find.byKey(const Key('stale-banner')), findsOneWidget);
+    expect(find.byKey(const Key('stale-row')), findsOneWidget);
     expect(find.text(asOf(null)), findsOneWidget);
     expect(find.text('0'), findsNothing);
     expect(find.text(kUnknown), findsWidgets);

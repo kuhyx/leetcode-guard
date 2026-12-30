@@ -118,10 +118,7 @@ class _SolvedBar extends StatelessWidget {
     if (s == null || t == null || t <= 0) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-      child: LinearProgressIndicator(
-        value: (s / t).clamp(0, 1).toDouble(),
-        color: statusColors(context).success,
-      ),
+      child: LinearProgressIndicator(value: (s / t).clamp(0, 1).toDouble()),
     );
   }
 }

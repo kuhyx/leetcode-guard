@@ -87,9 +87,9 @@ List<Widget> presenceLines(BuildContext context, CoachController c) {
   }
 }
 
-/// [presenceLines] as a full-width banner, or nothing when online.
-class PresenceBanner extends StatelessWidget {
-  /// Creates the banner for [controller].
+/// [presenceLines] in a card, or nothing when online.
+class PresenceCard extends StatelessWidget {
+  /// Creates the card for [controller].
   const new(this.controller, {super.key});
 
   /// The session controller.
@@ -99,20 +99,11 @@ class PresenceBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final lines = presenceLines(context, controller);
     if (lines.isEmpty) return const SizedBox.shrink();
-    return DecoratedBox(
-      key: const Key('presence-banner'),
-      // AppBanner's fill: AppBanner itself needs words.
-      decoration: AppPillTone.neutral.decoration(Theme.of(context).colorScheme),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: lines,
-        ),
+    return AppCard(
+      key: const Key('presence-card'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: lines,
       ),
     );
   }

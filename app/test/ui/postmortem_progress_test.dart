@@ -168,7 +168,7 @@ void main() {
     expect(iconColour(tester, 'pm-stage-saving'), AppPalette.success);
   });
 
-  testWidgets('failed: a danger bar and the error behind a tap', (
+  testWidgets('failed: a full bar, a danger glyph and the error behind a tap', (
     tester,
   ) async {
     await pumpTab(tester, {
@@ -178,9 +178,10 @@ void main() {
       'error': 'claude unavailable',
     });
     expect(
-      tester.widget<LinearProgressIndicator>(key('pm-progress-bar')).color,
-      AppPalette.danger,
+      tester.widget<LinearProgressIndicator>(key('pm-progress-bar')).value,
+      1,
     );
+    expect(iconColour(tester, 'pm-progress-state'), AppPalette.danger);
     expect(find.text('claude unavailable'), findsNothing);
     await tester.tap(key('pm-progress-tap'));
     await tester.pump();

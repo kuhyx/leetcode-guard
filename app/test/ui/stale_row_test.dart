@@ -10,7 +10,7 @@ import 'package:leetcode_guard/src/data/firebase_snapshot_source.dart';
 import 'package:leetcode_guard/src/data/snapshot_source.dart';
 import 'package:leetcode_guard/src/state/controller.dart';
 import 'package:leetcode_guard/src/ui/app.dart';
-import 'package:leetcode_guard/src/ui/stale_banner.dart';
+import 'package:leetcode_guard/src/ui/stale_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_rtdb.dart';
@@ -22,19 +22,19 @@ const _token = 'eyJhbGciOiJSUzI1NiJ9.SECRETPAYLOAD.SIGNATURE';
 /// The Pixel 6a in portrait (logical pixels).
 const _pixel6a = Size(412, 915);
 
-/// Every string drawn in the banner.
+/// Every string drawn in the row.
 Iterable<String> _drawn(WidgetTester tester) => tester
     .widgetList<RichText>(
       find.descendant(
-        of: find.byKey(const Key('stale-banner')),
+        of: find.byKey(const Key('stale-row')),
         matching: find.byType(RichText),
       ),
     )
     .map((r) => r.text.toPlainText());
 
-/// What the banner says to a screen reader.
+/// What the row says to a screen reader.
 String _spoken(WidgetTester tester) =>
-    tester.widget<StaleBanner>(find.byType(StaleBanner)).spoken;
+    tester.widget<StaleRow>(find.byType(StaleRow)).spoken;
 
 Future<StatusController> _pump(
   WidgetTester tester,
@@ -101,7 +101,7 @@ void main() {
     );
     final semantics = tester.ensureSemantics();
     await _pump(tester, source);
-    expect(find.byKey(const Key('stale-banner')), findsOneWidget);
+    expect(find.byKey(const Key('stale-row')), findsOneWidget);
     // Painted: the age and the offline cloud, no words, no secret.
     expect(find.byKey(const Key('failure-offline')), findsOneWidget);
     expect(find.byKey(const Key('stale-age')), findsOneWidget);
@@ -131,7 +131,7 @@ void main() {
       FakeSource([SnapshotUnavailable(long)]),
       size: const Size(320, 640),
     );
-    final strip = tester.getSize(find.byKey(const Key('stale-banner')));
+    final strip = tester.getSize(find.byKey(const Key('stale-row')));
     expect(strip.height, lessThan(80));
     expect(tester.takeException(), isNull);
     expect(find.byKey(const Key('failure-other')), findsOneWidget);
@@ -143,7 +143,7 @@ void main() {
     expect(find.byKey(const Key('failure-http')), findsOneWidget);
     expect(
       find.descendant(
-        of: find.byKey(const Key('stale-banner')),
+        of: find.byKey(const Key('stale-row')),
         matching: find.text('503'),
       ),
       findsOneWidget,

@@ -96,15 +96,15 @@ void main() {
     'Firebase answered HTTP 401',
     'Refresh failed (FormatException)',
   ]) {
-    testWidgets('the stale banner paints no words: $reason', (tester) async {
+    testWidgets('the stale row paints no words: $reason', (tester) async {
       await pumpApp(
         tester,
         answers: [SnapshotUnavailable(reason)],
         size: const Size(390, 9000),
       );
-      final banner = find.byKey(const Key('stale-banner'));
-      expect(banner, findsOneWidget);
-      expect(_words(tester, banner), isEmpty);
+      final row = find.byKey(const Key('stale-row'));
+      expect(row, findsOneWidget);
+      expect(_words(tester, row), isEmpty);
     });
   }
 }

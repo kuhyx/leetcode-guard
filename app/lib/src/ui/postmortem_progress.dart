@@ -199,28 +199,21 @@ class _Bar extends StatelessWidget {
   Widget build(BuildContext context) {
     final start = p.startedAt;
     final guess = p.estimate;
-    final (double? value, Color colour) = switch (p.state) {
-      PostmortemState.done => (1.0, AppPalette.success),
-      PostmortemState.failed => (1.0, AppPalette.danger),
-      _ when start == null || guess == null || guess == Duration.zero => (
-        null,
-        AppPalette.accent,
-      ),
+    final value = switch (p.state) {
+      PostmortemState.done || PostmortemState.failed => 1.0,
+      _ when start == null || guess == null || guess == Duration.zero => null,
       _ => _running(now.difference(start), guess),
     };
     return LinearProgressIndicator(
       key: const Key('pm-progress-bar'),
       value: value,
-      color: colour,
       semanticsValue: value == null ? kUnknown : '${(value * 100).round()}%',
     );
   }
 
-  static (double, Color) _running(Duration spent, Duration guess) {
+  static double _running(Duration spent, Duration guess) {
     final share = spent.inMilliseconds / guess.inMilliseconds;
-    return share >= 1
-        ? (0.99, AppPalette.warning)
-        : (math.max(0, share), AppPalette.accent);
+    return share >= 1 ? 0.99 : math.max(0, share);
   }
 }
 

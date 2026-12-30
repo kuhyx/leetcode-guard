@@ -29,7 +29,7 @@ String endedSemantics(String? reason) => switch (reason) {
 };
 
 /// Every status row that applies to [controller] right now.
-class SessionBanners extends StatelessWidget {
+class SessionRows extends StatelessWidget {
   /// Creates the rows.
   const new(this.controller, {super.key});
 
@@ -118,26 +118,12 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final trailing = this.trailing;
-    return DecoratedBox(
-      // AppBanner's fill: AppBanner itself needs words.
-      decoration: AppPillTone.neutral.decoration(Theme.of(context).colorScheme),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: color, semanticLabel: spoken),
-            if (trailing != null) ...[
-              const SizedBox(width: AppSpacing.sm),
-              Muted(trailing),
-            ],
-            const Spacer(),
-            ?action,
-          ],
-        ),
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: ListTile(
+        leading: Icon(icon, color: color, semanticLabel: spoken),
+        title: trailing == null ? null : Muted(trailing),
+        trailing: action,
       ),
     );
   }

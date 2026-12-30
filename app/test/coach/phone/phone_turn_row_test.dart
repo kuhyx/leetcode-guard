@@ -13,7 +13,7 @@ import 'package:leetcode_guard/src/coach/phone/phone_fallback.dart';
 import 'package:leetcode_guard/src/coach/requests.dart';
 import 'package:leetcode_guard/src/ui/coach_chat.dart';
 import 'package:leetcode_guard/src/ui/coach_phone_turn.dart';
-import 'package:leetcode_guard/src/ui/coach_session_banners.dart';
+import 'package:leetcode_guard/src/ui/coach_session_rows.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_coach_transport.dart';
@@ -71,7 +71,7 @@ void main() {
             listenable: c,
             builder: (_, _) => Column(
               children: [
-                SessionBanners(c),
+                SessionRows(c),
                 Expanded(
                   child: ChatPanel(
                     controller: c,

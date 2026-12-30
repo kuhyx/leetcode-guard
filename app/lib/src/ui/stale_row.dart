@@ -1,8 +1,8 @@
-/// The "stale / could not refresh" strip above every tab.
+/// The "stale / could not refresh" row above every tab.
 ///
 /// 2026-10-24: an unbounded Text holding a raw exception overflowed the
 /// Pixel 6a by 140 px and put a Firebase token on screen. Since the textgate
-/// rework (2026-11-08) the strip paints no words at all: what is wrong is an
+/// rework (2026-11-08) the row paints no words at all: what is wrong is an
 /// icon, how old the data is a number. The (sanitised) reason is spoken,
 /// and scrubbed again here because the accessibility tree is exposed too.
 library;
@@ -26,15 +26,15 @@ IconData failureIcon(FailureKind kind) => switch (kind) {
 /// Spoken only: nothing was ever fetched.
 const kNoSnapshotSemantics = 'No snapshot yet';
 
-/// The banner over [c]'s age and last error.
-class StaleBanner extends StatelessWidget {
-  /// Creates the banner.
+/// The row over [c]'s age and last error.
+class StaleRow extends StatelessWidget {
+  /// Creates the row.
   const new(this.c, {super.key});
 
   /// The status controller.
   final StatusController c;
 
-  /// The words the strip used to paint, now its spoken label.
+  /// The words the row used to paint, now its spoken label.
   String get spoken {
     final error = c.error;
     final text = c.snapshot == null
@@ -50,50 +50,39 @@ class StaleBanner extends StatelessWidget {
     final error = c.error;
     final kind = error == null ? null : failureKind(error);
     final status = error == null ? null : httpStatusIn(error);
-    final scheme = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      key: const Key('stale-banner'),
-      // AppBanner's fill: AppBanner itself needs words.
-      decoration: AppPillTone.warning.decoration(scheme),
+    final warning = AppPillTone.warning.color;
+    final facts = <Widget>[
+      if (c.snapshot != null)
+        Text(ageText(c.freshAt, c.now()), key: const Key('stale-age')),
+      if (kind != null)
+        Icon(failureIcon(kind), key: Key('failure-${kind.name}')),
+      if (status != null) Text('$status'),
+    ];
+    return AppCard(
+      key: const Key('stale-row'),
+      padding: EdgeInsets.zero,
       child: Semantics(
         label: spoken,
         excludeSemantics: true,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          child: Row(
-            children: [
-              // The first load, before any snapshot or error: the app's one
-              // loader. WaitWatch times it (perf.slow over 1 s) and paints
-              // nothing new; an error swaps in the bare icon, ending the wait.
-              if (c.snapshot == null && error == null)
-                const WaitWatch(operation: 'snapshot.load', child: _noSnapshot)
-              else if (c.snapshot == null)
-                _noSnapshot
-              else ...[
-                const Icon(Icons.history),
-                const SizedBox(width: AppSpacing.xs),
-                Text(ageText(c.freshAt, c.now()), key: const Key('stale-age')),
-              ],
-              if (kind != null) ...[
-                const SizedBox(width: AppSpacing.md),
-                Icon(failureIcon(kind), key: Key('failure-${kind.name}')),
-              ],
-              if (status != null) ...[
-                const SizedBox(width: AppSpacing.xs),
-                Text('$status'),
-              ],
-            ],
-          ),
+        child: ListTile(
+          // The first load, before any snapshot or error: the app's one
+          // loader. WaitWatch times it (perf.slow over 1 s) and paints
+          // nothing new; an error swaps in the bare icon, ending the wait.
+          leading: c.snapshot != null
+              ? Icon(Icons.history, color: warning)
+              : error == null
+              ? WaitWatch(operation: 'snapshot.load', child: _noSnapshot)
+              : _noSnapshot,
+          title: facts.isEmpty
+              ? null
+              : Row(spacing: AppSpacing.sm, children: facts),
         ),
       ),
     );
   }
 }
 
-const _noSnapshot = Icon(
+final _noSnapshot = Icon(
   Icons.cloud_download_outlined,
-  color: AppPalette.onFill,
+  color: AppPillTone.warning.color,
 );
