@@ -15,7 +15,7 @@ import 'package:leetcode_guard/src/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Spoken while the PC starts the session.
-const kStartingSession = 'Waiting for the PC to start the session...';
+const kStartingSessionSemantics = 'Waiting for the PC to start the session...';
 
 /// The five steps.
 class StepsPanel extends StatelessWidget {
@@ -56,7 +56,7 @@ class StepsPanel extends StatelessWidget {
           child: Icon(
             Icons.hourglass_top,
             size: 48,
-            semanticLabel: kStartingSession,
+            semanticLabel: kStartingSessionSemantics,
           ),
         ),
       );

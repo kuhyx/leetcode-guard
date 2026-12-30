@@ -23,6 +23,9 @@ IconData failureIcon(FailureKind kind) => switch (kind) {
   FailureKind.other => Icons.error_outline,
 };
 
+/// Spoken only: nothing was ever fetched.
+const kNoSnapshotSemantics = 'No snapshot yet';
+
 /// The banner over [c]'s age and last error.
 class StaleBanner extends StatelessWidget {
   /// Creates the banner.
@@ -35,7 +38,7 @@ class StaleBanner extends StatelessWidget {
   String get spoken {
     final error = c.error;
     final text = c.snapshot == null
-        ? 'No snapshot yet${error == null ? '' : ': $error'}'
+        ? '$kNoSnapshotSemantics${error == null ? '' : ': $error'}'
         : 'Stale: ${ageText(c.freshAt, c.now())}'
               '${error == null ? '' : '. Could not refresh: $error'}';
     // Sanitised at the source; scrubbed again because a reader speaks it.

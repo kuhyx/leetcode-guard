@@ -10,6 +10,17 @@ import 'package:leetcode_guard/src/ui/status_health.dart';
 import 'package:leetcode_guard/src/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Spoken only: what the watch glyph says.
+const kAcceptedSemantics = 'Accepted on LeetCode.';
+
+/// Spoken only: the last check did not get through.
+const kCheckFailedSemantics =
+    'Could not check LeetCode just now; the PC tries again within a minute.';
+
+/// Spoken only: no Accepted seen yet.
+const kWaitingSemantics =
+    'Waiting for Accepted: the PC checks LeetCode once a minute.';
+
 /// Step 4: open the problem, then wait for LeetCode's Accepted.
 class ImplementStatus extends StatelessWidget {
   /// Creates the step-4 view.
@@ -40,20 +51,19 @@ class ImplementStatus extends StatelessWidget {
     final checked = step.probedAt;
     // Status hues are fills, not text colours: they mark the icon only.
     final colors = statusColors(context);
-    final (text, icon, color) = switch ((step.status, step.probe)) {
+    final (semantics, icon, color) = switch ((step.status, step.probe)) {
       (StepStatus.passed, _) => (
-        'Accepted on LeetCode.',
+        kAcceptedSemantics,
         Icons.check_circle,
         colors.success,
       ),
       (_, 'unknown') => (
-        'Could not check LeetCode just now; the PC tries again within a '
-            'minute.',
+        kCheckFailedSemantics,
         Icons.help_outline,
         colors.warning,
       ),
       _ => (
-        'Waiting for Accepted: the PC checks LeetCode once a minute.',
+        kWaitingSemantics,
         Icons.hourglass_empty,
         Theme.of(context).colorScheme.onSurfaceVariant,
       ),
@@ -74,7 +84,7 @@ class ImplementStatus extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
-            Icon(icon, color: color, size: 32, semanticLabel: text),
+            Icon(icon, color: color, size: 32, semanticLabel: semantics),
             if (checked != null) ...[
               const SizedBox(width: AppSpacing.md),
               Muted(

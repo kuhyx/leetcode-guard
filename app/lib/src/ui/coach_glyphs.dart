@@ -11,40 +11,42 @@ import 'package:leetcode_guard/src/model/coach_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A step's glyph, its spoken name and what it asks (spoken only).
-typedef StepGlyph = ({IconData icon, String name, String asks});
+typedef StepGlyph = ({IconData icon, String name, String spoken});
 
 /// The five steps, in order (`DOCS-coach-ui-spec.md`).
 const kStepGlyphs = <StepGlyph>[
   (
     icon: Icons.fence,
     name: 'Constraint',
-    asks:
+    spoken:
         'What does the hard constraint rule out, and what rule does it '
         'give you?',
   ),
   (
     icon: Icons.checklist,
     name: 'Requirements',
-    asks:
+    spoken:
         'List the properties a solution needs, one per field. No code and '
         'no tool names yet.',
   ),
   (
     icon: Icons.handyman,
     name: 'Toolbox',
-    asks: 'Pick the toolbox entries whose properties cover your requirements.',
+    spoken:
+        'Pick the toolbox entries whose properties cover your requirements.',
   ),
   (
     icon: Icons.code,
     name: 'Implement',
-    asks:
+    spoken:
         'Solve it on LeetCode. This step completes on its own once LeetCode '
         'shows an Accepted for this problem.',
   ),
   (
     icon: Icons.history_edu,
     name: 'Post-mortem',
-    asks: 'Why did it work? Name the property that made the solution possible.',
+    spoken:
+        'Why did it work? Name the property that made the solution possible.',
   ),
 ];
 

@@ -8,6 +8,7 @@
 library;
 
 import 'package:design_system/design_system.dart';
+import 'package:leetcode_guard/src/coach/commands.dart';
 import 'package:leetcode_guard/src/coach/controller.dart';
 import 'package:leetcode_guard/src/coach/wrapper_transport.dart';
 import 'package:leetcode_guard/src/format.dart';
@@ -16,17 +17,14 @@ import 'package:leetcode_guard/src/ui/coach_how_to.dart';
 import 'package:leetcode_guard/src/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The command that starts the relay (desktop, relay down).
-const kStartRelayCommand = 'systemctl --user start leetcode-coach-relay';
-
 /// Spoken while the first heartbeat is read.
-const kCheckingPc = 'Checking the PC...';
+const kCheckingPcSemantics = 'Checking the PC...';
 
 /// The relay's state as rows, or empty when it is online.
 List<Widget> presenceLines(BuildContext context, CoachController c) {
   final presence = c.presence;
   final danger = Theme.of(context).colorScheme.error;
-  Widget glyph(String spoken, {Color? color}) => Icon(
+  Widget glyph({required String spoken, Color? color}) => Icon(
     presenceIcon(presence, c.outage?.outage),
     key: const Key('presence'),
     color: color ?? danger,
@@ -39,13 +37,13 @@ List<Widget> presenceLines(BuildContext context, CoachController c) {
     case CoachPresence.checking:
       return [
         glyph(
-          kCheckingPc,
+          spoken: kCheckingPcSemantics,
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       ];
     case CoachPresence.relayDown:
       return [
-        glyph(kRelayDownText),
+        glyph(spoken: kRelayDownText),
         Row(
           children: [
             const Icon(Icons.terminal, semanticLabel: 'Start it on this PC'),
@@ -65,7 +63,7 @@ List<Widget> presenceLines(BuildContext context, CoachController c) {
         Row(
           children: [
             glyph(
-              beat == null
+              spoken: beat == null
                   ? 'PC offline. The relay has never checked in.'
                   : 'PC offline. No heartbeat for over 2 minutes.',
             ),
@@ -82,7 +80,9 @@ List<Widget> presenceLines(BuildContext context, CoachController c) {
       ];
     case CoachPresence.unreachable:
       return [
-        glyph('Cannot reach the coach: ${c.outage?.message ?? kUnknown}'),
+        glyph(
+          spoken: 'Cannot reach the coach: ${c.outage?.message ?? kUnknown}',
+        ),
       ];
   }
 }

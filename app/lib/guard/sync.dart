@@ -10,6 +10,7 @@ import 'dart:math';
 
 import 'package:crdt_sync/crdt_sync.dart';
 import 'package:http/http.dart' as http;
+import 'package:leetcode_guard/guard/commit_messages.dart';
 import 'package:leetcode_guard/guard/e2e.dart';
 import 'package:leetcode_guard/guard/files.dart';
 import 'package:leetcode_guard/guard/firebase_session.dart';
@@ -165,7 +166,7 @@ class LedgerSync {
         encode: encodeLog,
         decode: decodeLog,
         filename: 'ledger.json',
-        commitMessage: 'leetcode-guard: update ledger',
+        commitMessage: kLedgerCommit,
         stateStore: FileSyncState(files.data('sync_state-e2e.json')),
         revsPath: opened.layout.revsPath,
       );

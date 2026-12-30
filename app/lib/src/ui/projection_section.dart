@@ -13,10 +13,10 @@ import 'package:leetcode_guard/src/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Spoken only (textgate): SectionCard speaks its title and paints _leading.
-const _title = 'Progress & projection';
-const _leading = Icon(Icons.insights, semanticLabel: _title);
-const _noDates = 'No projection dates published';
-const _price = 'Tue-Thu price in credits';
+const _semantics = 'Progress & projection';
+const _leading = Icon(Icons.insights, semanticLabel: _semantics);
+const _noDatesSemantics = 'No projection dates published';
+const _priceSemantics = 'Tue-Thu price in credits';
 
 /// The section, with its own selected-date state.
 class ProjectionSection extends StatefulWidget implements Titled, Iconic {
@@ -43,7 +43,7 @@ class ProjectionSection extends StatefulWidget implements Titled, Iconic {
   final int? price;
 
   @override
-  String get cardTitle => _title;
+  String get cardTitle => _semantics;
 
   @override
   Widget get cardIcon => _leading;
@@ -71,16 +71,16 @@ class _ProjectionSectionState extends State<ProjectionSection> {
     final progress = widget.progress;
     final projections = widget.projections;
     if (progress == null && projections == null) {
-      return const SectionCard.unknown(title: _title, leading: _leading);
+      return const SectionCard.unknown(spoken: _semantics, leading: _leading);
     }
     return SectionCard(
-      title: _title,
+      spoken: _semantics,
       leading: _leading,
       children: [
         ...pairRows([
           InfoRow(
-            'Solved',
             _solved(progress?.solvedAll, progress?.totalAll),
+            spoken: 'Solved',
             icon: Icons.check_circle_outline,
           ),
           if (progress != null)
@@ -91,11 +91,11 @@ class _ProjectionSectionState extends State<ProjectionSection> {
               ),
         ]),
         if (projections == null)
-          InfoRow('Projection', kUnknown, icon: Icons.trending_up)
+          InfoRow(kUnknown, spoken: 'Projection', icon: Icons.trending_up)
         else if (projections.isEmpty)
           const Row(
             children: [
-              Icon(Icons.event_busy, semanticLabel: _noDates),
+              Icon(Icons.event_busy, semanticLabel: _noDatesSemantics),
               Muted(kNoneRecorded),
             ],
           )
@@ -106,11 +106,15 @@ class _ProjectionSectionState extends State<ProjectionSection> {
             context,
             label: '',
             icon: Icons.info_outline,
-            title: _title,
+            spoken: _semantics,
             rows: [
               ..._detailRows(projections[_selected]!),
               if (widget.price case final int price)
-                InfoRow(_price, '$price', icon: Icons.sell_outlined),
+                InfoRow(
+                  '$price',
+                  spoken: _priceSemantics,
+                  icon: Icons.sell_outlined,
+                ),
             ],
           ),
         ],
@@ -166,8 +170,8 @@ class _ProjectionSectionState extends State<ProjectionSection> {
 
   List<InfoRow> _rows(Projection p) => [
     InfoRow(
-      'Projected solved',
       show(p.projectedTotal),
+      spoken: 'Projected solved',
       icon: Icons.trending_up,
     ),
     for (final level in kLevels)
@@ -176,22 +180,30 @@ class _ProjectionSectionState extends State<ProjectionSection> {
         show(p.projected?[level]),
         semanticLabel: 'Projected $level',
       ),
-    InfoRow('Available now', show(p.available), icon: Icons.savings_outlined),
+    InfoRow(
+      show(p.available),
+      spoken: 'Available now',
+      icon: Icons.savings_outlined,
+    ),
   ];
 
   // Labels are spoken only (InfoRow paints the icon).
   List<Widget> _detailRows(Projection p) => [
-    InfoRow('First day counted', show(p.firstDay), icon: Icons.first_page),
-    InfoRow('Gated days', show(p.gatedDays), icon: Icons.lock_outline),
-    InfoRow('Free days', show(p.freeDays), icon: Icons.lock_open),
-    InfoRow('Sick days', show(p.sickDays), icon: Icons.sick_outlined),
-    InfoRow('Base cost', show(p.baseCost), icon: Icons.toll_outlined),
-    InfoRow('Debt', show(p.debt), icon: Icons.money_off),
-    InfoRow('Required', show(p.required), icon: Icons.flag_outlined),
-    InfoRow('Rules demand', show(p.rulesDemand), icon: Icons.gavel),
     InfoRow(
-      'Debt left by rules',
+      show(p.firstDay),
+      spoken: 'First day counted',
+      icon: Icons.first_page,
+    ),
+    InfoRow(show(p.gatedDays), spoken: 'Gated days', icon: Icons.lock_outline),
+    InfoRow(show(p.freeDays), spoken: 'Free days', icon: Icons.lock_open),
+    InfoRow(show(p.sickDays), spoken: 'Sick days', icon: Icons.sick_outlined),
+    InfoRow(show(p.baseCost), spoken: 'Base cost', icon: Icons.toll_outlined),
+    InfoRow(show(p.debt), spoken: 'Debt', icon: Icons.money_off),
+    InfoRow(show(p.required), spoken: 'Required', icon: Icons.flag_outlined),
+    InfoRow(show(p.rulesDemand), spoken: 'Rules demand', icon: Icons.gavel),
+    InfoRow(
       show(p.debtLeftByRules),
+      spoken: 'Debt left by rules',
       icon: Icons.running_with_errors,
     ),
   ];

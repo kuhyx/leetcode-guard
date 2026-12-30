@@ -18,7 +18,7 @@ void main() {
     ) async {
       await pumpApp(tester, size: kTallCoach);
       await openCoach(tester);
-      expect(byLabel(kHowToTitle), findsNothing);
+      expect(byLabel(kHowToSemantics), findsNothing);
       expect(find.text('missing-number'), findsNWidgets(2));
       expect(byLabel('bit-cancellation'), findsWidgets);
       expect(find.text('2026-10-23'), findsOneWidget);
@@ -113,10 +113,10 @@ void main() {
       await pumpApp(tester, size: kTallCoach, answers: ['snapshot_nulls']);
       await openCoach(tester);
       expect(_inTab(find.text(kUnknown)), findsOneWidget);
-      expect(byLabel(kCoachWhy), findsOneWidget);
+      expect(byLabel(kCoachWhySemantics), findsOneWidget);
       expect(find.byIcon(Icons.sync_problem), findsOneWidget);
       expect(find.text('0'), findsNothing);
-      expect(byLabel(kHowToTitle), findsNothing);
+      expect(byLabel(kHowToSemantics), findsNothing);
     });
 
     testWidgets('no snapshot at all reads as unknown too', (tester) async {

@@ -16,40 +16,54 @@ export 'package:leetcode_guard/src/ui/status_suggestions.dart';
 
 /// "Ledger integrity": HMAC verification counts.
 Widget integritySection(BuildContext context, StatusData? s) {
-  const title = 'Ledger integrity';
-  final leading = sectionIcon(Icons.verified_user_outlined, title);
+  const semantics = 'Ledger integrity';
+  final leading = sectionIcon(Icons.verified_user_outlined, spoken: semantics);
   final i = s?.integrity;
-  if (i == null) return SectionCard.unknown(title: title, leading: leading);
+  if (i == null) {
+    return SectionCard.unknown(spoken: semantics, leading: leading);
+  }
   final danger = Theme.of(context).colorScheme.error;
   return SectionCard(
-    title: title,
+    spoken: semantics,
     leading: leading,
     children: [
       ...iconPairs([
         InfoRow(
-          i.ok == false
+          show(i.ok),
+          spoken: i.ok == false
               ? 'HMAC checking OFF (key unreadable)'
               : 'HMAC checking',
-          show(i.ok),
           icon: i.ok == false ? Icons.key_off : Icons.key,
           color: i.ok == false ? danger : null,
           key: const Key('row-HMAC checking'),
         ),
         InfoRow(
-          'Tampered',
           show(i.tampered),
+          spoken: 'Tampered',
           icon: Icons.gpp_bad_outlined,
           color: (i.tampered ?? 0) > 0 ? danger : null,
         ),
         InfoRow(
-          'Discounted',
           show(i.discounted),
+          spoken: 'Discounted',
           icon: Icons.remove_circle_outline,
         ),
-        InfoRow('Unparsable', show(i.unparsable), icon: Icons.broken_image),
-        InfoRow('Ledger entries', show(i.totalEntries), icon: Icons.list_alt),
-        InfoRow('Seeded', show(i.bootstrapped), icon: Icons.grass),
-        InfoRow('Clock trusted', show(i.clockTrusted), icon: Icons.schedule),
+        InfoRow(
+          show(i.unparsable),
+          spoken: 'Unparsable',
+          icon: Icons.broken_image,
+        ),
+        InfoRow(
+          show(i.totalEntries),
+          spoken: 'Ledger entries',
+          icon: Icons.list_alt,
+        ),
+        InfoRow(show(i.bootstrapped), spoken: 'Seeded', icon: Icons.grass),
+        InfoRow(
+          show(i.clockTrusted),
+          spoken: 'Clock trusted',
+          icon: Icons.schedule,
+        ),
       ]),
       // The ledger's path on the PC: data, kept as written.
       if (i.ledgerPath case final String path) Muted(path),
@@ -72,43 +86,52 @@ Widget integritySection(BuildContext context, StatusData? s) {
 
 /// "Environment": clock trust, LeetCode auth and where suggestions came from.
 Widget environmentSection(BuildContext context, StatusData? s) {
-  const title = 'Environment';
-  final leading = sectionIcon(Icons.settings_suggest_outlined, title);
+  const semantics = 'Environment';
+  final leading = sectionIcon(
+    Icons.settings_suggest_outlined,
+    spoken: semantics,
+  );
   final e = s?.environment;
-  if (e == null) return SectionCard.unknown(title: title, leading: leading);
+  if (e == null) {
+    return SectionCard.unknown(spoken: semantics, leading: leading);
+  }
   final warning = statusColors(context).warning;
   final (poolIcon, poolWarn) = poolSourceIcon(e.poolSource);
   final nextFire = e.timer?.nextFire;
   return SectionCard(
-    title: title,
+    spoken: semantics,
     leading: leading,
     children: [
       ...iconPairs([
         InfoRow(
-          'Clock trusted',
           show(e.clockTrusted),
+          spoken: 'Clock trusted',
           icon: Icons.schedule,
           color: e.clockTrusted == false ? warning : null,
         ),
         InfoRow(
-          'LeetCode cookies loaded',
           show(e.authPresent),
+          spoken: 'LeetCode cookies loaded',
           icon: Icons.cookie_outlined,
           color: e.authPresent == false ? warning : null,
         ),
         InfoRow(
-          'Suggestions from ${show(e.poolSource)}',
           e.poolSource == null ? kUnknown : factsOf(e.poolSource!),
+          spoken: 'Suggestions from ${show(e.poolSource)}',
           icon: poolIcon,
           color: poolWarn ? warning : null,
           key: const Key('row-Suggestions from'),
         ),
-        InfoRow('Timer enabled', show(e.timer?.enabled), icon: Icons.timer),
+        InfoRow(
+          show(e.timer?.enabled),
+          spoken: 'Timer enabled',
+          icon: Icons.timer,
+        ),
       ]),
       // systemd's "Sat 2026-10-24 09:00:00 CEST": the date and time only.
       InfoRow(
-        'Next fire ${show(nextFire)}',
         nextFire == null ? kUnknown : factsOf(nextFire),
+        spoken: 'Next fire ${show(nextFire)}',
         icon: Icons.alarm,
         key: const Key('row-Next fire'),
       ),
@@ -116,32 +139,32 @@ Widget environmentSection(BuildContext context, StatusData? s) {
         context,
         label: '',
         icon: Icons.info_outline,
-        title: title,
+        spoken: semantics,
         rows: [
           if (e.authNote case final String note)
             spokenNote(Icons.cookie_outlined, note),
           ...iconPairs([
             InfoRow(
-              'Cookies configured',
               show(e.cookiesConfigured),
+              spoken: 'Cookies configured',
               icon: Icons.cookie_outlined,
             ),
             InfoRow(
-              'Sync token configured',
               show(e.syncConfigured),
+              spoken: 'Sync token configured',
               icon: Icons.sync,
             ),
           ]),
-          spokenNote(Icons.timer, e.timer?.detail, unknownSpoken: 'Timer'),
+          spokenNote(Icons.timer, e.timer?.detail, unknownSemantics: 'Timer'),
           spokenNote(
             Icons.inventory_2_outlined,
             e.poolCacheSummary,
-            unknownSpoken: 'Problem pool:',
+            unknownSemantics: 'Problem pool:',
           ),
           spokenNote(
             Icons.offline_pin_outlined,
             e.statementCacheSummary,
-            unknownSpoken: 'Offline statements:',
+            unknownSemantics: 'Offline statements:',
           ),
           for (final note in e.poolNotes ?? const <String>[])
             spokenNote(Icons.notes, note),

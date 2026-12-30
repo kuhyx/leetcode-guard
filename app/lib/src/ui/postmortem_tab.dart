@@ -21,23 +21,23 @@ import 'package:leetcode_guard/src/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Section titles: spoken only (SectionCard paints the icon).
-const _chart = 'One-shot rate after the theory';
-const _grid = 'Problems';
-const _cards = 'Card changes';
+const _chartSemantics = 'One-shot rate after the theory';
+const _gridSemantics = 'Problems';
+const _cardsSemantics = 'Card changes';
 
 const _chartIcon = Icon(
   Icons.bar_chart,
-  semanticLabel: _chart,
+  semanticLabel: _chartSemantics,
   key: Key('pm-section-chart'),
 );
 const _gridIcon = Icon(
   Icons.grid_on,
-  semanticLabel: _grid,
+  semanticLabel: _gridSemantics,
   key: Key('pm-section-grid'),
 );
 const _cardsIcon = Icon(
   Icons.style_outlined,
-  semanticLabel: _cards,
+  semanticLabel: _cardsSemantics,
   key: Key('pm-section-cards'),
 );
 
@@ -92,9 +92,15 @@ class _PostmortemTabState extends State<PostmortemTab> {
       return CardGrid(
         cards: [
           ...top,
-          const SectionCard.unknown(title: _chart, leading: _chartIcon),
-          const SectionCard.unknown(title: _grid, leading: _gridIcon),
-          const SectionCard.unknown(title: _cards, leading: _cardsIcon),
+          const SectionCard.unknown(
+            spoken: _chartSemantics,
+            leading: _chartIcon,
+          ),
+          const SectionCard.unknown(spoken: _gridSemantics, leading: _gridIcon),
+          const SectionCard.unknown(
+            spoken: _cardsSemantics,
+            leading: _cardsIcon,
+          ),
         ],
       );
     }
@@ -109,7 +115,7 @@ class _PostmortemTabState extends State<PostmortemTab> {
       cards: [
         ...top,
         SectionCard(
-          title: _chart,
+          spoken: _chartSemantics,
           leading: _chartIcon,
           children: [
             OneShotBars(units: units, selected: index, onTap: _selectUnit),
@@ -118,7 +124,7 @@ class _PostmortemTabState extends State<PostmortemTab> {
           ],
         ),
         SectionCard(
-          title: _grid,
+          spoken: _gridSemantics,
           leading: _gridIcon,
           children: problemGrid(
             context,
@@ -128,7 +134,7 @@ class _PostmortemTabState extends State<PostmortemTab> {
           ),
         ),
         SectionCard(
-          title: _cards,
+          spoken: _cardsSemantics,
           leading: _cardsIcon,
           children: cardChips(unit.cards, selected: _card, onTap: _toggleCard),
         ),

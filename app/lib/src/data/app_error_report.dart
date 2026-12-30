@@ -14,6 +14,7 @@ import 'dart:developer' as developer;
 
 import 'package:crdt_sync/crdt_sync.dart';
 import 'package:http/http.dart' as http;
+import 'package:leetcode_guard/guard/commit_messages.dart';
 import 'package:leetcode_guard/src/coach/device_id.dart';
 import 'package:leetcode_guard/src/data/app_errors.dart';
 import 'package:leetcode_guard/src/data/e2e_stores.dart';
@@ -73,7 +74,7 @@ class RtdbErrorReporter implements ErrorReporter {
       await store.putFileText(
         '$kAppErrorsRoot/$device',
         batch.body,
-        message: 'leetcode-guard: app errors',
+        message: kAppErrorsCommit,
       );
     } on E2eLockedFailure {
       return _gaveUp(kE2eLockedText);

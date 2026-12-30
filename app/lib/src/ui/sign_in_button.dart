@@ -8,6 +8,12 @@ import 'package:design_system/design_system.dart';
 import 'package:leetcode_guard/src/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Spoken only: after the sign-in went over.
+const kSentSemantics = 'The PC has your sign-in';
+
+/// Spoken only: before it did.
+const kSendSemantics = 'Send sign-in to the PC';
+
 /// Key of the button.
 const kSignInKey = Key('leetcode-sign-in');
 
@@ -44,7 +50,7 @@ class _SignInButtonState extends State<SignInButton> {
 
   @override
   Widget build(BuildContext context) {
-    final (icon, color, label) = switch ((_why, _sent)) {
+    final (icon, color, semantics) = switch ((_why, _sent)) {
       (final why?, _) => (
         Icons.error_outline,
         Theme.of(context).colorScheme.error,
@@ -53,17 +59,20 @@ class _SignInButtonState extends State<SignInButton> {
       (_, true) => (
         Icons.cloud_done,
         statusColors(context).success,
-        'The PC has your sign-in',
+        kSentSemantics,
       ),
-      _ => (Icons.cloud_upload_outlined, null, 'Send sign-in to the PC'),
+      _ => (Icons.cloud_upload_outlined, null, kSendSemantics),
     };
-    return IconButton(
-      key: kSignInKey,
-      tooltip: label,
-      icon: _sending
-          ? const AppProgress.small()
-          : Icon(icon, color: color, semanticLabel: label),
-      onPressed: _sending ? null : () => unawaited(_send()),
+    return AppTip(
+      word: _why ?? (_sent ? 'Sent' : 'Send'),
+      demo: AppDemo.send,
+      child: IconButton(
+        key: kSignInKey,
+        icon: _sending
+            ? const AppProgress.small()
+            : Icon(icon, color: color, semanticLabel: semantics),
+        onPressed: _sending ? null : () => unawaited(_send()),
+      ),
     );
   }
 }

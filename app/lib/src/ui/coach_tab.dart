@@ -30,7 +30,7 @@ import 'package:leetcode_guard/src/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Why the whole tab can be unknown, and what to check.
-const kCoachWhy =
+const kCoachWhySemantics =
     "The PC hasn't published coach data; is the harvester running?";
 
 /// The coach's session logs and, with a relay, the guided sessions.
@@ -69,11 +69,11 @@ class CoachTab extends StatelessWidget {
         cards: [
           ...live,
           const SectionCard(
-            title: kCoachTitle,
+            spoken: kCoachTitle,
             leading: _unknownIcon,
             children: [
               Muted(kUnknown),
-              Icon(Icons.sync_problem, semanticLabel: kCoachWhy),
+              Icon(Icons.sync_problem, semanticLabel: kCoachWhySemantics),
             ],
           ),
         ],
@@ -90,15 +90,15 @@ class CoachTab extends StatelessWidget {
         cards: [
           ...live,
           SectionCard(
-            title: kProblemsTitle,
+            spoken: kProblemsTitle,
             leading: const Icon(Icons.history, semanticLabel: kProblemsTitle),
             children: listRows(c.problems, ProblemHistoryTile.new),
           ),
           SectionCard(
-            title: kRetestsTitle,
+            spoken: kRetestsSemantics,
             leading: const Icon(
               Icons.event_repeat,
-              semanticLabel: kRetestsTitle,
+              semanticLabel: kRetestsSemantics,
             ),
             children: listRows(c.retestsDue, _RetestRow.new),
           ),
@@ -123,7 +123,7 @@ const kCoachTitle = 'Coach';
 const kProblemsTitle = 'Problems';
 
 /// See [kCoachTitle].
-const kRetestsTitle = 'Re-tests due';
+const kRetestsSemantics = 'Re-tests due';
 
 const _unknownIcon = Icon(Icons.school_outlined, semanticLabel: kCoachTitle);
 

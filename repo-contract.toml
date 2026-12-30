@@ -9,3 +9,16 @@ kind = "tool"
 build = "scripts/build_site_app.sh"
 dist = "app/build/site"
 limits = "Solves are logged by hand: no LeetCode check, PC lock, sync, coach or post-mortems. No free or sick days."
+
+[one_word]
+content = [
+  "app/lib/guard/coach/review_cli_usage.dart",
+  "app/lib/guard/coach/history.dart",
+  "app/lib/guard/coach/shape.dart",
+  "app/lib/guard/coach_real.dart",
+  "app/lib/guard/mcp_tools.dart",
+  "app/lib/guard/commit_messages.dart",
+  "app/lib/guard/display_lines.dart",
+  "app/lib/src/coach/commands.dart",
+]
+reason = "CLI help and output, coaching text, tool descriptions for a model, git commit messages and a shell command to type: no screen words"

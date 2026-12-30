@@ -78,7 +78,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
     await tester.pump();
-    expect(byLabel(kSendingLabel), findsOneWidget);
+    expect(byLabel(kSendingSemantics), findsOneWidget);
     expect(find.text('why xor?'), findsOneWidget);
     await settle(tester, rig);
     expect(find.text(kReply), findsOneWidget);
@@ -113,7 +113,7 @@ void main() {
     await wait(tester, rig, 5);
     expect(find.byKey(const Key('grade-2')), findsNothing);
     expect(find.text(kUnknown), findsOneWidget);
-    expect(byLabel(kNotChecked), findsOneWidget);
+    expect(byLabel(kNotCheckedSemantics), findsOneWidget);
   });
 
   testWidgets('a card failure is shown with the post-mortem pass', (

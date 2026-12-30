@@ -17,11 +17,15 @@ import 'package:leetcode_guard/src/ui/coach_glyphs.dart';
 import 'package:leetcode_guard/src/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
+const _doneSemantics = 'Session ended: all five steps done.';
+const _revealSemantics = 'Session ended: the solution was revealed.';
+const _endedSemantics = 'Session ended.';
+
 /// Spoken for each `end_reason`.
-String endedText(String? reason) => switch (reason) {
-  'done' => 'Session ended: all five steps done.',
-  'reveal' => 'Session ended: the solution was revealed.',
-  _ => 'Session ended.',
+String endedSemantics(String? reason) => switch (reason) {
+  'done' => _doneSemantics,
+  'reveal' => _revealSemantics,
+  _ => _endedSemantics,
 };
 
 /// Every status row that applies to [controller] right now.
@@ -81,7 +85,7 @@ class SessionBanners extends StatelessWidget {
           _Row(
             key: const Key('ended'),
             icon: endIcon(session.endReason),
-            spoken: endedText(session.endReason),
+            spoken: endedSemantics(session.endReason),
           ),
       ],
     );

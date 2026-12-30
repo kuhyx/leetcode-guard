@@ -22,7 +22,7 @@ import 'package:leetcode_guard/src/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The section's spoken title.
-const kProgressTitle = 'Post-mortem progress';
+const kProgressSemantics = 'Post-mortem progress';
 
 /// How long a finished run's card stays up.
 const kShowDoneFor = Duration(hours: 6);
@@ -120,7 +120,7 @@ class _CardState extends State<PostmortemProgressCard> {
     };
     return SectionCard(
       key: const Key('pm-progress'),
-      title: kProgressTitle,
+      spoken: kProgressSemantics,
       leading: Icon(
         icon,
         color: colour,

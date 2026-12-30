@@ -19,23 +19,26 @@ import 'package:leetcode_guard/src/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The card's spoken title (a [SectionCard] title is never painted).
-const kHowToTitle = 'How to start';
+const kHowToSemantics = 'How to start';
 
 /// The card's painted mark, also its phone chip.
 const kHowToIcon = Icon(
   Icons.rocket_launch_outlined,
-  semanticLabel: kHowToTitle,
+  semanticLabel: kHowToSemantics,
 );
 
 /// "How to start" over [howTo]; unknown when it is null. A bare
 /// [SectionCard], so the phone chip shows its icon.
 SectionCard howToCard(HowTo? howTo) {
   if (howTo == null) {
-    return const SectionCard.unknown(title: kHowToTitle, leading: kHowToIcon);
+    return const SectionCard.unknown(
+      spoken: kHowToSemantics,
+      leading: kHowToIcon,
+    );
   }
   final first = howTo.firstCommand;
   return SectionCard(
-    title: kHowToTitle,
+    spoken: kHowToSemantics,
     leading: kHowToIcon,
     children: [
       _Method(howTo.steps ?? const []),

@@ -40,7 +40,7 @@ class GradeBadge extends StatelessWidget {
 }
 
 /// Spoken for a grade the grader did not check (it was down).
-const kNotChecked = 'not checked';
+const kNotCheckedSemantics = 'not checked';
 
 /// A count beside its glyph: `↻ 2`.
 class GlyphCount extends StatelessWidget {
@@ -124,7 +124,7 @@ class GradeView extends StatelessWidget {
                 Icon(
                   Icons.help_outline,
                   color: warning,
-                  semanticLabel: kNotChecked,
+                  semanticLabel: kNotCheckedSemantics,
                 ),
               ],
               const Spacer(),

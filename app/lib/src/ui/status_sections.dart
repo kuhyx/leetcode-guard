@@ -33,9 +33,11 @@ IconData gateStateIcon(String? state) => switch (state) {
 
 /// "Right now": am I locked, and why.
 Widget verdictSection(BuildContext context, StatusData? s) {
-  const title = 'Right now';
-  final leading = sectionIcon(Icons.lock_clock, title);
-  if (s == null) return SectionCard.unknown(title: title, leading: leading);
+  const semantics = 'Right now';
+  final leading = sectionIcon(Icons.lock_clock, spoken: semantics);
+  if (s == null) {
+    return SectionCard.unknown(spoken: semantics, leading: leading);
+  }
   final colors = statusColors(context);
   final danger = Theme.of(context).colorScheme.error;
   final reason = s.reason ?? 'Reason $kUnknown';
@@ -65,22 +67,22 @@ Widget verdictSection(BuildContext context, StatusData? s) {
   };
   final explanation = s.explanation;
   return SectionCard(
-    title: title,
+    spoken: semantics,
     leading: leading,
     children: [
       KeyedSubtree(key: const Key('verdict'), child: headline),
       ...iconPairs([
-        InfoRow('Day', show(s.day), icon: Icons.today),
-        InfoRow('Cost', show(s.cost), icon: Icons.sell_outlined),
-        InfoRow('Surcharge', show(s.surcharge), icon: Icons.add_card),
-        InfoRow('Paid today', show(s.chargedToday), icon: Icons.paid),
+        InfoRow(show(s.day), spoken: 'Day', icon: Icons.today),
+        InfoRow(show(s.cost), spoken: 'Cost', icon: Icons.sell_outlined),
+        InfoRow(show(s.surcharge), spoken: 'Surcharge', icon: Icons.add_card),
+        InfoRow(show(s.chargedToday), spoken: 'Paid today', icon: Icons.paid),
       ]),
       if (explanation != null && explanation.isNotEmpty)
         showAllButton(
           context,
           label: '',
           icon: Icons.help_outline,
-          title: title,
+          spoken: semantics,
           rows: [
             for (final (i, line) in explanation.indexed)
               spokenNote(Icons.notes, '${i + 1}. $line'),
@@ -92,13 +94,15 @@ Widget verdictSection(BuildContext context, StatusData? s) {
 
 /// "Credits (tokens)": what you have, earned and spent.
 Widget creditsSection(BuildContext context, StatusData? s) {
-  const title = 'Credits (tokens)';
-  final leading = sectionIcon(Icons.toll, title);
-  if (s == null) return SectionCard.unknown(title: title, leading: leading);
+  const semantics = 'Credits (tokens)';
+  final leading = sectionIcon(Icons.toll, spoken: semantics);
+  if (s == null) {
+    return SectionCard.unknown(spoken: semantics, leading: leading);
+  }
   final colors = statusColors(context);
   final debt = s.debt;
   return SectionCard(
-    title: title,
+    spoken: semantics,
     leading: leading,
     children: [
       GlyphLine(
@@ -110,21 +114,41 @@ Widget creditsSection(BuildContext context, StatusData? s) {
         key: const Key('available'),
       ),
       ...iconPairs([
-        InfoRow('Earned all-time', show(s.earnedAllTime), icon: Icons.add),
-        InfoRow('Spent all-time', show(s.spentAllTime), icon: Icons.remove),
-        InfoRow('Needed today', show(s.needed), icon: Icons.flag_outlined),
+        InfoRow(
+          show(s.earnedAllTime),
+          spoken: 'Earned all-time',
+          icon: Icons.add,
+        ),
+        InfoRow(
+          show(s.spentAllTime),
+          spoken: 'Spent all-time',
+          icon: Icons.remove,
+        ),
+        InfoRow(
+          show(s.needed),
+          spoken: 'Needed today',
+          icon: Icons.flag_outlined,
+        ),
         if (debt == null)
-          InfoRow('Debt', kUnknown, icon: Icons.money_off)
+          InfoRow(kUnknown, spoken: 'Debt', icon: Icons.money_off)
         else ...[
           InfoRow(
-            'Debt outstanding',
             show(debt.outstanding),
+            spoken: 'Debt outstanding',
             icon: Icons.money_off,
             color: (debt.outstanding ?? 0) > 0 ? colors.warning : null,
           ),
-          InfoRow('Debt owed', show(debt.owed), icon: Icons.receipt_long),
-          InfoRow('Debt repaid', show(debt.repaid), icon: Icons.replay),
-          InfoRow('Missed days', show(debt.missedDays), icon: Icons.event_busy),
+          InfoRow(
+            show(debt.owed),
+            spoken: 'Debt owed',
+            icon: Icons.receipt_long,
+          ),
+          InfoRow(show(debt.repaid), spoken: 'Debt repaid', icon: Icons.replay),
+          InfoRow(
+            show(debt.missedDays),
+            spoken: 'Missed days',
+            icon: Icons.event_busy,
+          ),
         ],
       ]),
       if (s.pricingNote case final String note)
@@ -132,7 +156,7 @@ Widget creditsSection(BuildContext context, StatusData? s) {
           context,
           label: '',
           icon: Icons.sell_outlined,
-          title: title,
+          spoken: semantics,
           rows: [spokenNote(Icons.sell_outlined, note)],
         ),
     ],

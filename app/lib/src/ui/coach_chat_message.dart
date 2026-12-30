@@ -155,7 +155,7 @@ class PendingBubble extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Semantics(
-                label: kSendingLabel,
+                label: kSendingSemantics,
                 child: ExcludeSemantics(
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -177,4 +177,4 @@ class PendingBubble extends StatelessWidget {
 }
 
 /// Spoken over a message still being sent.
-const kSendingLabel = 'You (sending...)';
+const kSendingSemantics = 'You (sending...)';

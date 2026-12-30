@@ -10,12 +10,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:phone_claude/phone_claude.dart';
 
 /// Spoken for a turn the PC has not heard of yet.
-const kWaitsForPc =
+const kWaitsForPcSemantics =
     'The PC hears of this turn when it is back. Running code, grading a step '
     'and reveal wait for the PC.';
 
 /// Spoken for a turn the PC did not take.
-const kNotTaken = 'The PC did not take this turn in.';
+const kNotTakenSemantics = 'The PC did not take this turn in.';
 
 /// kuhy's line, the phone's answer and who gave it.
 class PhoneTurnRow extends StatelessWidget {
@@ -63,7 +63,9 @@ class PhoneTurnRow extends StatelessWidget {
                 turn.refused ? Icons.sync_problem : Icons.schedule_send,
                 size: AppSpacing.md,
                 color: muted,
-                semanticLabel: turn.refused ? kNotTaken : kWaitsForPc,
+                semanticLabel: turn.refused
+                    ? kNotTakenSemantics
+                    : kWaitsForPcSemantics,
               ),
             ],
           ),

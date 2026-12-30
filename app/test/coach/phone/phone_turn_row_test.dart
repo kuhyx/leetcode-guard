@@ -124,7 +124,9 @@ void main() {
       );
       expect(find.text('Check'), findsOneWidget);
       expect(
-        find.bySemanticsLabel(refused ? kNotTaken : kWaitsForPc),
+        find.bySemanticsLabel(
+          refused ? kNotTakenSemantics : kWaitsForPcSemantics,
+        ),
         findsOneWidget,
       );
     });

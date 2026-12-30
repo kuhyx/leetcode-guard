@@ -50,14 +50,14 @@ class CoachSessionLink {
 }
 
 /// The card's spoken title.
-const kGuidedTitle = 'Guided session';
+const kGuidedSemantics = 'Guided session';
 
 /// "Guided session": where the PC stands, and the live session if any. A
 /// bare [SectionCard], so the phone chip shows its icon; the tab rebuilds
 /// it on every controller change.
 SectionCard liveSessionCard(CoachSessionLink link) => SectionCard(
-  title: kGuidedTitle,
-  leading: const Icon(Icons.route, semanticLabel: kGuidedTitle),
+  spoken: kGuidedSemantics,
+  leading: const Icon(Icons.route, semanticLabel: kGuidedSemantics),
   children: [_Live(link)],
 );
 
@@ -85,7 +85,7 @@ class _Live extends StatelessWidget {
               child: Icon(
                 endIcon(session.endReason),
                 key: const Key('last-session'),
-                semanticLabel: 'Last: ${endedText(session.endReason)}',
+                semanticLabel: 'Last: ${endedSemantics(session.endReason)}',
               ),
             ),
         ],

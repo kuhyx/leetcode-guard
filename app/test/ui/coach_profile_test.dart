@@ -88,7 +88,7 @@ void main() {
     expect(find.byType(ProjectionSection), findsOneWidget);
     expect(tester.takeException(), isNull);
     await openTab(tester, kCoachTab);
-    expect(byLabel(kHowToTitle), findsWidgets);
+    expect(byLabel(kHowToSemantics), findsWidgets);
     expect(find.text('0 / 4'), findsNWidgets(6));
     expect(
       find.descendant(of: find.byType(CoachTab), matching: find.text(kUnknown)),

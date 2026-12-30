@@ -10,6 +10,7 @@ import 'package:crdt_sync/crdt_sync.dart';
 import 'package:http/http.dart' as http;
 import 'package:leetcode_guard/guard/coach_log.dart';
 import 'package:leetcode_guard/guard/coach_view.dart';
+import 'package:leetcode_guard/guard/commit_messages.dart';
 import 'package:leetcode_guard/guard/e2e.dart';
 import 'package:leetcode_guard/guard/files.dart';
 import 'package:leetcode_guard/guard/firebase_session.dart';
@@ -171,23 +172,11 @@ Future<PushResult> pushSnapshot(
   try {
     final store = await connect();
     if (changed) {
-      await store.putFileText(
-        snapshotPath,
-        text,
-        message: 'leetcode-guard: status',
-      );
-      await store.putFileText(
-        statusHashPath,
-        digest,
-        message: 'leetcode-guard: hash',
-      );
+      await store.putFileText(snapshotPath, text, message: kStatusCommit);
+      await store.putFileText(statusHashPath, digest, message: kHashCommit);
       writePushedHash(state, digest, target: snapshotPath);
     }
-    await store.putFileText(
-      heartbeatPath,
-      beat,
-      message: 'leetcode-guard: beat',
-    );
+    await store.putFileText(heartbeatPath, beat, message: kBeatCommit);
   } on ConfigException catch (error) {
     return _failed(error.message);
   } on RemoteSyncError catch (error) {

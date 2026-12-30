@@ -10,27 +10,34 @@ import 'package:leetcode_guard/src/ui/status_glyphs.dart';
 import 'package:leetcode_guard/src/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Spoken only: before an escape budget's wait.
+const kNextUseSemantics = 'next use waits';
+
 /// The spoken name of the full list of recent solves.
-const _recentSolves = 'Recent solves';
+const _recentSemantics = 'Recent solves';
 
 /// "Solves": what you actually solved.
 Widget solvesSection(BuildContext context, StatusData? s) {
-  const title = 'Solves';
-  final leading = sectionIcon(Icons.task_alt, title);
+  const semantics = 'Solves';
+  final leading = sectionIcon(Icons.task_alt, spoken: semantics);
   final solves = s?.solves;
   if (solves == null) {
-    return SectionCard.unknown(title: title, leading: leading);
+    return SectionCard.unknown(spoken: semantics, leading: leading);
   }
   return SectionCard(
-    title: title,
+    spoken: semantics,
     leading: leading,
     children: [
       ...iconPairs([
-        InfoRow('Today', show(solves.today), icon: Icons.today),
-        InfoRow('Last 7 days', show(solves.last7Days), icon: Icons.date_range),
+        InfoRow(show(solves.today), spoken: 'Today', icon: Icons.today),
         InfoRow(
-          'Total credited',
+          show(solves.last7Days),
+          spoken: 'Last 7 days',
+          icon: Icons.date_range,
+        ),
+        InfoRow(
           show(solves.totalCredited),
+          spoken: 'Total credited',
           icon: Icons.functions,
         ),
       ]),
@@ -43,29 +50,31 @@ Widget solvesSection(BuildContext context, StatusData? s) {
           key: ObjectKey(solve),
         );
         // Never painted: showAllButton speaks it and keys the sheet with it.
-      }, title: _recentSolves),
+      }, spoken: _recentSemantics),
     ],
   );
 }
 
 /// "Days settled": which days were charged, and since when.
 Widget daysSection(StatusData? s) {
-  const title = 'Days settled';
-  final leading = sectionIcon(Icons.event_available, title);
+  const semantics = 'Days settled';
+  final leading = sectionIcon(Icons.event_available, spoken: semantics);
   final days = s?.days;
-  if (days == null) return SectionCard.unknown(title: title, leading: leading);
+  if (days == null) {
+    return SectionCard.unknown(spoken: semantics, leading: leading);
+  }
   final charged = days.charged;
   return SectionCard(
-    title: title,
+    spoken: semantics,
     leading: leading,
     children: [
       InfoRow(
-        'Gate in force from ${show(days.startDate)}',
         '${show(days.gateInForce)} ${show(days.startDate)}',
+        spoken: 'Gate in force from ${show(days.startDate)}',
         icon: Icons.play_circle_outline,
         key: const Key('row-Gate in force'),
       ),
-      InfoRow('Days charged', show(charged?.length), icon: Icons.paid),
+      InfoRow(show(charged?.length), spoken: 'Days charged', icon: Icons.paid),
       if (charged == null)
         const Muted(kUnknown)
       else if (charged.isEmpty)
@@ -78,15 +87,15 @@ Widget daysSection(StatusData? s) {
 
 /// "Escape budgets": the escape hatch and network-incident allowances.
 Widget budgetsSection(BuildContext context, StatusData? s) {
-  const title = 'Escape budgets';
-  final leading = sectionIcon(Icons.emergency_share, title);
+  const semantics = 'Escape budgets';
+  final leading = sectionIcon(Icons.emergency_share, spoken: semantics);
   final budgets = s?.budgets;
   if (budgets == null) {
-    return SectionCard.unknown(title: title, leading: leading);
+    return SectionCard.unknown(spoken: semantics, leading: leading);
   }
   final danger = Theme.of(context).colorScheme.error;
   return SectionCard(
-    title: title,
+    spoken: semantics,
     leading: leading,
     children: [
       if (budgets.isEmpty) const Muted(kNoneRecorded),
@@ -131,7 +140,7 @@ Widget _budgetLine(String name, Budget? b, Color danger) {
   final exhausted = b.exhausted ?? false;
   final spoken = [
     b.summary ?? b.label ?? name,
-    if (wait != null) 'next use waits ${wait ~/ 60} min',
+    if (wait != null) '$kNextUseSemantics ${wait ~/ 60} min',
     if (exhausted) 'EXHAUSTED',
     if (b.summary == null)
       for (final MapEntry(:key, :value) in b.extra.entries)

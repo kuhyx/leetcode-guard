@@ -85,11 +85,23 @@ class _ShellState extends State<_Shell> {
     await _c.refresh();
   }
 
-  Future<void> _replace(Future<void> Function() change, String question) async {
+  Future<void> _replace(
+    Future<void> Function() change, {
+    required String spoken,
+  }) async {
     final sure = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        icon: Icon(Icons.delete_forever, size: 48, semanticLabel: question),
+        icon: Icon(Icons.delete_forever, size: 48, semanticLabel: spoken),
+        // How many logged solves the tick throws away.
+        content: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.code),
+            const SizedBox(width: AppSpacing.sm),
+            Text('${_store.ledger.solves.length}'),
+          ],
+        ),
         actionsAlignment: MainAxisAlignment.spaceEvenly,
         actions: [
           Tooltip(
@@ -119,8 +131,8 @@ class _ShellState extends State<_Shell> {
     final today = dayKey(_store.today);
     final solves = _store.ledger.solves.where((s) => s.day == today).toList();
     return SectionCard(
-      title: 'Logged today',
-      leading: sectionIcon(Icons.edit_note, 'Logged today'),
+      spoken: 'Logged today',
+      leading: sectionIcon(Icons.edit_note, spoken: 'Logged today'),
       children: [
         if (solves.isEmpty)
           const Icon(Icons.inbox_outlined, semanticLabel: 'Nothing logged yet'),
@@ -188,8 +200,14 @@ class _ShellState extends State<_Shell> {
             tooltip: 'Data',
             onSelected: (choice) => unawaited(
               choice == 'empty'
-                  ? _replace(_store.startEmpty, 'Start an empty ledger?')
-                  : _replace(_store.loadSample, 'Load the sample month?'),
+                  ? _replace(
+                      _store.startEmpty,
+                      spoken: 'Start an empty ledger?',
+                    )
+                  : _replace(
+                      _store.loadSample,
+                      spoken: 'Load the sample month?',
+                    ),
             ),
             itemBuilder: (_) => const [
               PopupMenuItem(
@@ -226,7 +244,7 @@ class _ShellState extends State<_Shell> {
       ),
       floatingActionButton: FloatingActionButton(
         key: const Key('log-solve'),
-        tooltip: 'Log a solve',
+        tooltip: 'Log',
         onPressed: _log,
         child: const Icon(Icons.add),
       ),

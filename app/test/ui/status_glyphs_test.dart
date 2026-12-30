@@ -86,7 +86,7 @@ void main() {
   });
 
   test('section icons are keyed by their spoken title', () {
-    final icon = sectionIcon(Icons.toll, 'Credits (tokens)');
+    final icon = sectionIcon(Icons.toll, spoken: 'Credits (tokens)');
     expect(icon.semanticLabel, 'Credits (tokens)');
     expect(icon.key, const Key('section-credits-tokens'));
   });

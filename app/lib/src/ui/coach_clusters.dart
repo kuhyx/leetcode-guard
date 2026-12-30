@@ -36,12 +36,12 @@ List<Widget> clusterCards(
   CoachSessionLink? link,
 ]) {
   if (clusters == null) {
-    return const [SectionCard.unknown(title: kClustersTitle, leading: _icon)];
+    return const [SectionCard.unknown(spoken: kClustersTitle, leading: _icon)];
   }
   if (clusters.isEmpty) {
     return const [
       SectionCard(
-        title: kClustersTitle,
+        spoken: kClustersTitle,
         leading: _icon,
         children: [Muted(kNoneRecorded)],
       ),
@@ -78,12 +78,12 @@ SectionCard _cluster(
   final next = _nextTitle(p);
   final nextSlug = p?.next;
   return SectionCard(
-    title: name,
+    spoken: name,
     leading: Icon(clusterIcon(name), semanticLabel: name),
     children: [
       InfoRow(
-        'Solved',
         fraction(p?.solved, p?.total),
+        spoken: 'Solved',
         icon: Icons.check_circle_outline,
         key: Key('row-$name'),
       ),

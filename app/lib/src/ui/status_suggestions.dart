@@ -20,18 +20,20 @@ Widget suggestionsSection(
   StatusData? s,
   UrlOpener openUrl,
 ) {
-  const title = 'Suggested problems';
-  final leading = sectionIcon(Icons.lightbulb_outline, title);
-  if (s == null) return SectionCard.unknown(title: title, leading: leading);
+  const semantics = 'Suggested problems';
+  final leading = sectionIcon(Icons.lightbulb_outline, spoken: semantics);
+  if (s == null) {
+    return SectionCard.unknown(spoken: semantics, leading: leading);
+  }
   return SectionCard(
-    title: title,
+    spoken: semantics,
     leading: leading,
     children: limitedRows(
       context,
       s.suggestions,
       3,
       (item) => _SuggestionTile(item: item, openUrl: openUrl),
-      title: title,
+      spoken: semantics,
     ),
   );
 }

@@ -21,7 +21,7 @@ void main() {
         answers: ['snapshot_coach_empty'],
       );
       await openCoach(tester);
-      expect(byLabel(kHowToTitle), findsWidgets);
+      expect(byLabel(kHowToSemantics), findsWidgets);
       // The method: one step glyph each, in order, the names spoken.
       expect(byLabelContaining('1. Constraint'), findsOneWidget);
       expect(byLabelContaining('4. Post-mortem'), findsOneWidget);
@@ -51,7 +51,7 @@ void main() {
       expect(find.text(kUnknown), findsNothing);
       expect(find.byIcon(Icons.error), findsNothing);
       expect(find.byIcon(Icons.table_view), findsNothing);
-      expect(byLabel(kCoachWhy), findsNothing);
+      expect(byLabel(kCoachWhySemantics), findsNothing);
     });
 
     testWidgets('the method is spoken; the commands sit behind a button', (
@@ -172,7 +172,7 @@ void main() {
         ],
       );
       await openCoach(tester);
-      expect(byLabel(kHowToTitle), findsWidgets);
+      expect(byLabel(kHowToSemantics), findsWidgets);
       expect(find.text(kUnknown), findsOneWidget);
       expect(find.byKey(const Key('command-box')), findsNothing);
       expect(find.text(kNoneRecorded), findsOneWidget);

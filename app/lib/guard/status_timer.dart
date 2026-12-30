@@ -7,6 +7,9 @@ import 'dart:io';
 
 import 'package:leetcode_guard/guard/ledger.dart';
 
+/// Read out only: no timer state could be asked for.
+const kNoSystemctlSemantics = 'systemctl unavailable';
+
 const _unit = 'leetcode-guard.timer';
 
 /// Runs `systemctl --user` with the arguments and gives what it printed; null
@@ -40,7 +43,7 @@ Future<TimerStatus> gatherTimer({Systemctl run = runSystemctl}) async {
     return const TimerStatus(
       enabled: false,
       nextFire: 'unknown',
-      detail: 'systemctl unavailable',
+      detail: kNoSystemctlSemantics,
     );
   }
   // `name=value`, the value already formatted.

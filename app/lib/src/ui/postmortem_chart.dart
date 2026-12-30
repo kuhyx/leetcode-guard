@@ -88,13 +88,12 @@ class _Bar extends StatelessWidget {
     final fraction = rate?.fraction;
     final ink = AppPalette.accent.withValues(alpha: selected ? 1 : 0.45);
     final label = rate == null ? kUnknown : '${rate.k}/${rate.n}';
-    final spoken = rate == null
-        ? '${unit.unit}: one-shot rate unknown'
-        : '${unit.unit}: ${rate.k} of ${rate.n} one-shot after the theory';
     return Semantics(
       button: true,
       selected: selected,
-      label: spoken,
+      label: rate == null
+          ? '${unit.unit}: one-shot rate unknown'
+          : '${unit.unit}: ${rate.k} of ${rate.n} one-shot after the theory',
       child: ExcludeSemantics(
         child: AppTap(
           onTap: onTap,

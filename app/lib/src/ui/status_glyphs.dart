@@ -11,14 +11,14 @@ import 'package:leetcode_guard/src/format.dart';
 import 'package:leetcode_guard/src/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The header icon of the section titled [title]: painted in the card's
-/// header and as the phone layout's chip, spoken as [title]. Keyed
+/// The header icon of the section spoken as [spoken]: painted in the card's
+/// header and as the phone layout's chip, spoken as [spoken]. Keyed
 /// `section-<slug>` ("Credits (tokens)" is `section-credits-tokens`).
-Icon sectionIcon(IconData icon, String title) {
-  final words = RegExp('[a-z]+').allMatches(title.toLowerCase());
+Icon sectionIcon(IconData icon, {required String spoken}) {
+  final words = RegExp('[a-z]+').allMatches(spoken.toLowerCase());
   return Icon(
     icon,
-    semanticLabel: title,
+    semanticLabel: spoken,
     key: Key('section-${words.map((m) => m[0]).join('-')}'),
   );
 }
@@ -107,12 +107,15 @@ String factsOf(String sentence) =>
 
 /// A sentence Python wrote, painted as [icon] and its own dates and numbers
 /// ([kUnknown] when the sentence is missing); the sentence is spoken.
-Widget spokenNote(IconData icon, String? sentence, {String? unknownSpoken}) =>
-    GlyphLine(
-      icon,
-      sentence == null ? kUnknown : factsOf(sentence),
-      spoken: sentence ?? '${unknownSpoken ?? ''} $kUnknown'.trim(),
-    );
+Widget spokenNote(
+  IconData icon,
+  String? sentence, {
+  String? unknownSemantics,
+}) => GlyphLine(
+  icon,
+  sentence == null ? kUnknown : factsOf(sentence),
+  spoken: sentence ?? '${unknownSemantics ?? ''} $kUnknown'.trim(),
+);
 
 /// A dated row: the ISO [date] muted on the left, [value] on the right.
 class DatedRow extends StatelessWidget {

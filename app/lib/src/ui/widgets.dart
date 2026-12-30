@@ -24,26 +24,26 @@ abstract interface class Iconic {
 
 /// One titled group of rows on a card.
 class SectionCard extends StatelessWidget implements Titled {
-  /// Creates a section titled [title] holding [children].
+  /// Creates a section spoken as [spoken] holding [children].
   const new({
-    required this.title,
+    required this.spoken,
     required this.children,
     this.leading,
     super.key,
   });
 
   /// A section whose data is unknown: the title and the word, nothing else.
-  const new unknown({required this.title, this.leading, super.key})
+  const new unknown({required this.spoken, this.leading, super.key})
     : children = const [Muted(kUnknown)];
 
-  /// The heading.
-  final String title;
+  /// The heading, for screen readers. Never painted.
+  final String spoken;
 
   /// Optional leading icon for text-free headers.
   final Widget? leading;
 
   @override
-  String get cardTitle => title;
+  String get cardTitle => spoken;
 
   /// The rows.
   final List<Widget> children;
@@ -58,7 +58,7 @@ class SectionCard extends StatelessWidget implements Titled {
           // The title is spoken only (textgate): the header paints the icon.
           Semantics(
             header: true,
-            label: title,
+            label: spoken,
             child: ExcludeSemantics(child: Row(children: [?leading])),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -72,18 +72,18 @@ class SectionCard extends StatelessWidget implements Titled {
 /// An icon on the left, its value on the right. An unknown value is muted
 /// so it never reads as a measured number.
 ///
-/// No words (textgate): [label] is spoken only (the icon's semantic label);
+/// No words (textgate): [spoken] is spoken only (the icon's semantic label);
 /// what is painted is [icon]. Every caller passes an icon that says what the
 /// value is; the fallback dot exists only so a forgotten one is visible.
 class InfoRow extends StatelessWidget {
   /// Creates a row; the key `row-<label>` lets tests find its value. Rows
   /// in a list whose labels can repeat (two solves on one day) pass their
   /// own [key] instead.
-  new(this.label, this.value, {this.icon, this.color, Key? key})
-    : super(key: key ?? Key('row-$label'));
+  new(this.value, {required this.spoken, this.icon, this.color, Key? key})
+    : super(key: key ?? Key('row-$spoken'));
 
   /// What the value is, for screen readers and tests. Never painted.
-  final String label;
+  final String spoken;
 
   /// What the value is, painted.
   final IconData? icon;
@@ -108,7 +108,7 @@ class InfoRow extends StatelessWidget {
             icon ?? Icons.circle_outlined,
             color: muted,
             size: AppSpacing.lg,
-            semanticLabel: label,
+            semanticLabel: spoken,
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(

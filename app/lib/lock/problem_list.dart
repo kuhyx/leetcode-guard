@@ -229,7 +229,7 @@ class ProblemRow extends StatelessWidget {
               icon: ticks.of(line.slug) > 0
                   ? Icons.playlist_add_check
                   : Icons.checklist,
-              label: 'steps',
+              spoken: 'steps',
               onPressed: onSteps,
             ),
             SizedBox(width: theme.sm),

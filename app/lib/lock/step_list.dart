@@ -15,10 +15,10 @@ const stepRows = 6;
 /// A button that says what it is aloud only: no tooltip, so nothing new is
 /// ever painted.
 class SignButton extends StatelessWidget {
-  /// Shows [icon], spoken as [label].
+  /// Shows [icon], spoken as [spoken].
   const new({
     required this.icon,
-    required this.label,
+    required this.spoken,
     required this.onPressed,
     super.key,
   });
@@ -27,7 +27,7 @@ class SignButton extends StatelessWidget {
   final IconData icon;
 
   /// What it is.
-  final String label;
+  final String spoken;
 
   /// What a press does.
   final VoidCallback? onPressed;
@@ -35,7 +35,7 @@ class SignButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => OutlinedButton(
     onPressed: onPressed,
-    child: Icon(icon, semanticLabel: label),
+    child: Icon(icon, semanticLabel: spoken),
   );
 }
 
@@ -153,7 +153,7 @@ class _StepListState extends State<StepList> {
             children: [
               SignButton(
                 icon: Icons.arrow_back,
-                label: 'back',
+                spoken: 'back',
                 onPressed: widget.onBack,
               ),
               Expanded(
@@ -166,7 +166,7 @@ class _StepListState extends State<StepList> {
               ),
               SignButton(
                 icon: Icons.restart_alt,
-                label: 'start over',
+                spoken: 'start over',
                 onPressed: () => _keep(0),
               ),
               if (onOpen != null)

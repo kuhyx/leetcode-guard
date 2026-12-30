@@ -166,6 +166,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.auto_awesome));
     await tester.pumpAndSettle();
+    // The question counts what it replaces, without words.
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('${store.ledger.solves.length}'),
+      ),
+      findsOneWidget,
+    );
+    noWords();
     await tester.tap(find.byTooltip('Replace'));
     await tester.pumpAndSettle();
     expect(store.ledger.solves, isNotEmpty);

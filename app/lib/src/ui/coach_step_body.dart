@@ -119,7 +119,7 @@ class _StepBodyState extends State<StepBody> {
           // What the step asks is spoken only: the header's number and
           // glyph name it, the field's glyph repeats it.
           Semantics(
-            label: stepGlyph(n).asks,
+            label: stepGlyph(n).spoken,
             child: const SizedBox(width: double.infinity),
           ),
           if (showInput) _input(),

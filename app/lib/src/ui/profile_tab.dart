@@ -16,29 +16,29 @@ import 'package:material_ui/material_ui.dart';
 
 // Section titles: spoken only. SectionCard speaks its title and paints
 // `leading`; the phone's section chip shows the icon, which speaks it too.
-const _split = 'Difficulty split';
-const _streaks = 'Streaks';
-const _acceptance = 'Acceptance rate';
-const _calendar = 'Submission calendar';
+const _splitSemantics = 'Difficulty split';
+const _streaksSemantics = 'Streaks';
+const _acceptanceSemantics = 'Acceptance rate';
+const _calendarSemantics = 'Submission calendar';
 
 const _splitIcon = Icon(
   Icons.pie_chart_outline,
-  semanticLabel: _split,
+  semanticLabel: _splitSemantics,
   key: Key('section-difficulty-split'),
 );
 const _streaksIcon = Icon(
   Icons.local_fire_department,
-  semanticLabel: _streaks,
+  semanticLabel: _streaksSemantics,
   key: Key('profile-section-streaks'),
 );
 const _acceptanceIcon = Icon(
   Icons.percent,
-  semanticLabel: _acceptance,
+  semanticLabel: _acceptanceSemantics,
   key: Key('section-acceptance-rate'),
 );
 const _calendarIcon = Icon(
   Icons.calendar_month,
-  semanticLabel: _calendar,
+  semanticLabel: _calendarSemantics,
   key: Key('section-submission-calendar'),
 );
 
@@ -78,11 +78,19 @@ class ProfileTab extends StatelessWidget {
     if (p == null) {
       return const CardGrid(
         cards: [
-          SectionCard.unknown(title: _split, leading: _splitIcon),
-          SectionCard.unknown(title: _streaks, leading: _streaksIcon),
-          SectionCard.unknown(title: _acceptance, leading: _acceptanceIcon),
+          SectionCard.unknown(spoken: _splitSemantics, leading: _splitIcon),
+          SectionCard.unknown(spoken: _streaksSemantics, leading: _streaksIcon),
+          SectionCard.unknown(
+            spoken: _acceptanceSemantics,
+            leading: _acceptanceIcon,
+          ),
         ],
-        footer: [SectionCard.unknown(title: _calendar, leading: _calendarIcon)],
+        footer: [
+          SectionCard.unknown(
+            spoken: _calendarSemantics,
+            leading: _calendarIcon,
+          ),
+        ],
       );
     }
     final calendar = p.calendar;
@@ -91,7 +99,7 @@ class ProfileTab extends StatelessWidget {
       header: [_FetchedAt(asOfDated(p.fetchedAt, now))],
       cards: [
         SectionCard(
-          title: _split,
+          spoken: _splitSemantics,
           leading: _splitIcon,
           children: [
             for (final MapEntry(:key, :value) in _levels.entries)
@@ -105,29 +113,29 @@ class ProfileTab extends StatelessWidget {
           ],
         ),
         SectionCard(
-          title: _streaks,
+          spoken: _streaksSemantics,
           leading: _streaksIcon,
           children: [
             InfoRow(
-              'Current streak in days',
               show(p.streakCurrent),
+              spoken: 'Current streak in days',
               icon: Icons.local_fire_department_outlined,
             ),
             InfoRow(
-              'Longest streak in days',
               show(p.streakLongest),
+              spoken: 'Longest streak in days',
               icon: Icons.emoji_events_outlined,
             ),
           ],
         ),
         if (totalsKnown)
           SectionCard(
-            title: _acceptance,
+            spoken: _acceptanceSemantics,
             leading: _acceptanceIcon,
             children: [
               InfoRow(
-                'Accepted',
                 percent(p.acceptanceRate),
+                spoken: 'Accepted',
                 icon: Icons.check_circle_outline,
               ),
             ],
@@ -136,16 +144,19 @@ class ProfileTab extends StatelessWidget {
       // The heatmap is 52 weeks wide: it gets the whole row, not a column.
       footer: [
         if (calendar == null)
-          const SectionCard.unknown(title: _calendar, leading: _calendarIcon)
+          const SectionCard.unknown(
+            spoken: _calendarSemantics,
+            leading: _calendarIcon,
+          )
         else
           SectionCard(
-            title: _calendar,
+            spoken: _calendarSemantics,
             leading: _calendarIcon,
             children: [
               Heatmap(counts: calendar, today: today),
               InfoRow(
-                'Submissions in the last 52 weeks',
                 '${Heatmap.total(calendar, today)}',
+                spoken: 'Submissions in the last 52 weeks',
                 icon: Icons.functions,
               ),
             ],

@@ -58,10 +58,10 @@ class DifficultyMark extends StatelessWidget {
 /// An [InfoRow] whose painted label is [level]'s [DifficultyMark].
 class LevelRow extends InfoRow {
   /// Creates the row. [semanticLabel] (default: [level]) is what a screen
-  /// reader says; it becomes [label], which keys the row (`row-<label>`) and
+  /// reader says; it becomes [spoken], which keys the row (`row-<spoken>`) and
   /// is never painted.
   new(this.level, String value, {String? semanticLabel, super.key})
-    : super(semanticLabel ?? level, value);
+    : super(value, spoken: semanticLabel ?? level);
 
   /// A [kLevels] key.
   final String level;
@@ -76,7 +76,7 @@ class LevelRow extends InfoRow {
           Expanded(
             child: Align(
               alignment: Alignment.centerLeft,
-              child: DifficultyMark(level, semanticLabel: label),
+              child: DifficultyMark(level, semanticLabel: spoken),
             ),
           ),
           const SizedBox(width: AppSpacing.md),

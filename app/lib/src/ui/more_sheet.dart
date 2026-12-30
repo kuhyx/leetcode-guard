@@ -42,13 +42,13 @@ class _Tile extends StatelessWidget {
         children: [
           // The label is spoken only (textgate); the row's icon is painted.
           if (row case final LevelRow level)
-            DifficultyMark(level.level, semanticLabel: level.label)
+            DifficultyMark(level.level, semanticLabel: level.spoken)
           else
             Icon(
               row.icon ?? Icons.circle_outlined,
               color: muted,
               size: AppSpacing.lg,
-              semanticLabel: row.label,
+              semanticLabel: row.spoken,
             ),
           Text(
             row.value,
@@ -61,29 +61,29 @@ class _Tile extends StatelessWidget {
   }
 }
 
-/// A button that opens [rows] in a bottom sheet for the section [title].
+/// A button that opens [rows] in a bottom sheet for the section [spoken].
 ///
 /// No words (textgate): it paints [icon] and [label], which is a count or
-/// empty; [title] is spoken ("Show all <title>") and keys the button and
+/// empty; [spoken] is read out (`Show all <spoken>`) and keys the button and
 /// the sheet.
 Widget showAllButton(
   BuildContext context, {
   required String label,
-  required String title,
+  required String spoken,
   required List<Widget> rows,
   IconData? icon,
 }) => Align(
   alignment: Alignment.centerLeft,
   widthFactor: 1,
   child: TextButton(
-    key: Key('show-all-$title'),
+    key: Key('show-all-$spoken'),
     onPressed: () => showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => SafeArea(
         child: ListView(
-          key: Key('sheet-$title'),
+          key: Key('sheet-$spoken'),
           padding: kGutter,
           shrinkWrap: true,
           children: rows,
@@ -93,7 +93,7 @@ Widget showAllButton(
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon ?? Icons.expand_more, semanticLabel: 'Show all $title'),
+        Icon(icon ?? Icons.expand_more, semanticLabel: 'Show all $spoken'),
         if (label.isNotEmpty) ...[
           const SizedBox(width: AppSpacing.xs),
           Text(label),
@@ -110,7 +110,7 @@ List<Widget> limitedRows<T>(
   List<T>? items,
   int limit,
   Widget Function(T) row, {
-  required String title,
+  required String spoken,
   Widget? leading,
 }) {
   if (items == null || items.length <= limit) return listRows(items, row);
@@ -119,7 +119,7 @@ List<Widget> limitedRows<T>(
     showAllButton(
       context,
       label: '${items.length}',
-      title: title,
+      spoken: spoken,
       rows: [for (final item in items) row(item)],
       icon: leading is Icon ? leading.icon : Icons.expand_more,
     ),

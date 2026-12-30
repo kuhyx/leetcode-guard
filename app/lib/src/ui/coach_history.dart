@@ -26,13 +26,16 @@ const kGradedSteps = <(String, int)>[
 
 /// Spoken: "Constraint: pass, forced, not checked, 2 tries"; an ungraded
 /// step says so, an unknown field says "?", and nothing turns into a zero.
-String gradeLine(String label, StepGradeSummary? g) {
-  if (g == null) return '$label: not graded';
+const kNotGradedSemantics = 'not graded';
+
+/// Spoken for one step's grade.
+String gradeSemantics(String label, StepGradeSummary? g) {
+  if (g == null) return '$label: $kNotGradedSemantics';
   final attempts = g.attempts;
   return [
     '$label: ${show(g.grade)}',
     if (g.forced ?? false) 'forced',
-    if (g.via == 'unverified') kNotChecked,
+    if (g.via == 'unverified') kNotCheckedSemantics,
     if (attempts != null) '$attempts ${attempts == 1 ? 'try' : 'tries'}',
   ].join(', ');
 }
@@ -67,28 +70,28 @@ class ProblemHistoryTile extends StatelessWidget {
         // A CLI-only session has neither grades nor an Accepted watch: one
         // mark says so, rather than two rows of "?".
         if (grades == null)
-          InfoRow('Grades', kUnknown, icon: Icons.grading)
+          InfoRow(kUnknown, spoken: 'Grades', icon: Icons.grading)
         else ...[
           for (final (key, n) in kGradedSteps)
             _GradeRow(n, grades[key], key: Key('grades-${p.slug}-$n')),
           InfoRow(
-            'Accepted on LeetCode',
             show(p.accepted),
+            spoken: 'Accepted on LeetCode',
             icon: Icons.verified,
             key: Key('accepted-${p.slug}'),
           ),
         ],
         InfoRow(
-          'Hint rung${p.revealed ?? false ? ', revealed' : ''}',
           show(p.maxRung),
+          spoken: 'Hint rung${p.revealed ?? false ? ', revealed' : ''}',
           icon: p.revealed ?? false
               ? Icons.visibility
               : Icons.lightbulb_outline,
           key: Key('rung-${p.slug}'),
         ),
         InfoRow(
-          'Requirements before code',
           show(p.reqBeforeCode),
+          spoken: 'Requirements before code',
           icon: Icons.checklist,
           key: Key('req-first-${p.slug}'),
         ),
@@ -114,7 +117,7 @@ class _GradeRow extends StatelessWidget {
     final grade = Grade.parse(g?.grade);
     final warning = statusColors(context).warning;
     final attempts = g?.attempts;
-    final spoken = gradeLine(stepGlyph(n).name, g);
+    final spoken = gradeSemantics(stepGlyph(n).name, g);
     return Semantics(
       label: spoken,
       child: ExcludeSemantics(
