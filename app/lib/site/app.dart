@@ -174,58 +174,43 @@ class _ShellState extends State<_Shell> {
         solvesSection(context, s),
         daysSection(s),
       ],
-      // Room to scroll the last card clear of the button.
-      footer: const [SizedBox(height: 72)],
+      footer: const [
+        Align(alignment: Alignment.centerRight, child: KuhyCredit()),
+      ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    return Scaffold(
-      appBar: AppBar(
-        leading: const Padding(padding: EdgeInsets.all(8), child: KLogoSmall()),
-        actions: [
-          IconButton(
-            tooltip: 'Lock',
-            icon: const Icon(Icons.lock, semanticLabel: 'Lock demo'),
-            onPressed: () => unawaited(
-              showSolveLockDemo(
-                context,
-                price: _store.ledger.cost(_store.today),
-              ),
+    return AppPage(
+      actions: [
+        IconButton(
+          tooltip: 'Lock',
+          icon: const Icon(Icons.lock, semanticLabel: 'Lock demo'),
+          onPressed: () => unawaited(
+            showSolveLockDemo(context, price: _store.ledger.cost(_store.today)),
+          ),
+        ),
+        PopupMenuButton<String>(
+          tooltip: 'Data',
+          onSelected: (choice) => unawaited(
+            choice == 'empty'
+                ? _replace(_store.startEmpty, spoken: 'Start an empty ledger?')
+                : _replace(_store.loadSample, spoken: 'Load the sample month?'),
+          ),
+          itemBuilder: (_) => const [
+            PopupMenuItem(
+              value: 'empty',
+              child: Icon(Icons.delete_sweep, semanticLabel: 'Start empty'),
             ),
-          ),
-          PopupMenuButton<String>(
-            tooltip: 'Data',
-            onSelected: (choice) => unawaited(
-              choice == 'empty'
-                  ? _replace(
-                      _store.startEmpty,
-                      spoken: 'Start an empty ledger?',
-                    )
-                  : _replace(
-                      _store.loadSample,
-                      spoken: 'Load the sample month?',
-                    ),
+            PopupMenuItem(
+              value: 'sample',
+              child: Icon(Icons.auto_awesome, semanticLabel: 'Sample month'),
             ),
-            itemBuilder: (_) => const [
-              PopupMenuItem(
-                value: 'empty',
-                child: Icon(Icons.delete_sweep, semanticLabel: 'Start empty'),
-              ),
-              PopupMenuItem(
-                value: 'sample',
-                child: Icon(Icons.auto_awesome, semanticLabel: 'Sample month'),
-              ),
-            ],
-          ),
-          const Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: KuhyCredit(size: 32, below: true),
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(

@@ -125,14 +125,13 @@ void main() {
     final c = await pumpApp(
       tester,
       answers: ['snapshot_full', const SnapshotUnavailable('after settings')],
-      settingsBuilder: (_) =>
-          Scaffold(appBar: AppBar(), body: const Text('sign-in page')),
+      settingsBuilder: (_) => const AppPage(body: Text('sign-in page')),
     );
     await tester.tap(find.bySemanticsLabel('Sync account'));
     await tester.pumpAndSettle();
     expect(find.text('sign-in page'), findsOneWidget);
     expect(c.error, isNull);
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(c.error, 'after settings');
   });
@@ -142,17 +141,9 @@ void main() {
     expect(find.bySemanticsLabel('Sync account'), findsNothing);
   });
 
-  testWidgets('the E2E lock sits in the app bar, icon only', (tester) async {
+  testWidgets('the E2E lock is an icon', (tester) async {
     await pumpApp(tester, lockAction: const E2ePassphraseButton(locked: true));
-    final lock = find.descendant(
-      of: find.byType(AppBar),
-      matching: find.byIcon(Icons.lock),
-    );
-    expect(lock, findsOneWidget);
-    expect(
-      find.descendant(of: find.byType(AppBar), matching: find.byType(Text)),
-      findsOneWidget, // the as-of age only
-    );
+    expect(find.byIcon(Icons.lock), findsOneWidget);
   });
 
   testWidgets('no lock where the wrapper holds every secret', (tester) async {

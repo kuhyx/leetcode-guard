@@ -88,12 +88,18 @@ class _CardPagesState extends State<CardPages> {
               key: kTabContentKey,
               child: SingleChildScrollView(
                 key: widget.listKey,
-                child: KeyedSubtree(key: ValueKey(index), child: pages[index]),
+                padding: AppPage.room,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    KeyedSubtree(key: ValueKey(index), child: pages[index]),
+                    for (final f in widget.footer)
+                      if (f is! Titled) f,
+                  ],
+                ),
               ),
             ),
           ),
-          for (final f in widget.footer)
-            if (f is! Titled) f,
         ],
       ),
     );

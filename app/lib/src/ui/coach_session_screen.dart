@@ -113,6 +113,7 @@ class _CoachSessionScreenState extends State<CoachSessionScreen> {
     selected: _shown(),
     onSelect: (n) => setState(() => _selected = n),
     openUrl: widget.openUrl,
+    onEnd: _c.sid == null ? null : _end,
   );
 
   Widget _chat() =>
@@ -184,42 +185,15 @@ class _CoachSessionScreenState extends State<CoachSessionScreen> {
   @override
   Widget build(BuildContext context) => CoachVisible(
     controller: _c,
-    builder: (context) {
-      final session = _c.state?.session;
-      // The problem's own name is content; before the relay has named it
-      // the bar shows the coach's glyph.
-      final name = session?.title ?? session?.slug;
-      return Scaffold(
-        appBar: AppBar(
-          // Flutter's own BackButton paints "Back" as a long-press tooltip.
-          leading: IconButton(
-            key: const Key('back'),
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: const Icon(Icons.arrow_back, semanticLabel: 'Back'),
-          ),
-          title: name != null
-              ? Text(name)
-              : const Icon(Icons.school, semanticLabel: 'Coach session'),
-          actions: [
-            if (_c.sid != null)
-              TextButton(
-                key: const Key('end-session'),
-                onPressed: _c.canAct ? _end : null,
-                child: const Icon(
-                  Icons.stop_circle_outlined,
-                  semanticLabel: 'End session',
-                ),
-              ),
-          ],
-        ),
-        body: Column(
-          children: [
-            PresenceCard(_c),
-            SessionRows(_c),
-            Expanded(child: _body(context)),
-          ],
-        ),
-      );
-    },
+    builder: (context) => AppPage(
+      name: 'Coach session',
+      body: Column(
+        children: [
+          PresenceCard(_c),
+          SessionRows(_c),
+          Expanded(child: _body(context)),
+        ],
+      ),
+    ),
   );
 }

@@ -11,7 +11,6 @@ import 'package:leetcode_guard/src/ui/profile_tab.dart';
 import 'package:leetcode_guard/src/ui/projection_section.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../support/fixtures.dart';
 import '../support/pump.dart';
 
 /// A run of two or more ASCII letters: a word, or the start of one.
@@ -73,11 +72,6 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester, size: tall);
-    _expectNoWords(
-      find.byType(AppBar),
-      'app bar',
-      expected: asOf(kGeneratedAt),
-    );
     _expectNoWords(find.byType(NavigationBar), 'navigation bar');
     _expectNoWords(
       find.byType(ProjectionSection),

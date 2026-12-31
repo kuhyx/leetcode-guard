@@ -135,10 +135,9 @@ Future<bool> enabled(WidgetTester tester, String key) async {
   return tester.widget<ButtonStyleButton>(finder).onPressed != null;
 }
 
-/// Leaves the session screen by its icon-only back button (Flutter's own
-/// paints a "Back" tooltip, so `pageBack` has nothing to find).
+/// Leaves the session screen the way the phone does: the page has no bar.
 Future<void> leaveSession(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('back')));
+  await tester.binding.handlePopRoute();
   await tester.pumpAndSettle();
 }
 

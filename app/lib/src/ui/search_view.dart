@@ -9,6 +9,7 @@ library;
 
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:leetcode_guard/src/search_sites.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -74,14 +75,15 @@ class SearchView extends StatelessWidget {
     onPopInvokedWithResult: (didPop, _) {
       if (!didPop) unawaited(_back(Navigator.of(context)));
     },
-    child: Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
+    child: AppPage(
+      actions: [
+        // The system's own back goes to the last web page.
+        IconButton(
           key: kSearchCloseKey,
           icon: const Icon(Icons.close, semanticLabel: 'Back to the problem'),
           onPressed: () => Navigator.of(context).pop(),
         ),
-      ),
+      ],
       body: WebViewWidget(controller: web),
     ),
   );

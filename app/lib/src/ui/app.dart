@@ -139,7 +139,24 @@ class _ShellState extends State<_Shell> {
     final snap = _c.snapshot;
     final generated = (snap?.generatedAt ?? _c.now()).toUtc();
     return switch (_tab) {
-      0 => StatusTab(snapshot: snap, openUrl: widget.app.openUrl),
+      0 => StatusTab(
+        snapshot: snap,
+        openUrl: widget.app.openUrl,
+        footer: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                asOf(_c.freshAt),
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const KuhyCredit(),
+            ],
+          ),
+        ],
+      ),
       1 => CoachTab(
         coach: snap?.coach,
         openUrl: widget.app.openUrl,
@@ -182,55 +199,42 @@ class _ShellState extends State<_Shell> {
         ),
       ],
     );
-    final fresh = Text(
-      asOf(_c.freshAt),
-      style: Theme.of(context).textTheme.labelMedium
-          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-    );
-    return Scaffold(
-      appBar: AppBar(
-        leading: const Padding(padding: EdgeInsets.all(8), child: KLogoSmall()),
-        title: wide
-            ? AppPlaces(
-                selectedIndex: _tab,
-                onDestinationSelected: _select,
-                destinations: [
-                  for (final (icon, selected, label) in kDestinations)
-                    NavigationDestination(
-                      icon: Icon(icon, semanticLabel: label),
-                      selectedIcon: Icon(selected, semanticLabel: label),
-                      // Spoken only, by the icon.
-                      label: '',
-                    ),
-                ],
-              )
-            : fresh,
-        actions: [
-          if (wide) fresh,
-          if (widget.app.debugThrow)
-            IconButton(
-              key: const Key('debug-throw'),
-              icon: const Icon(
-                Icons.bug_report_outlined,
-                semanticLabel: 'Throw a test error',
-              ),
-              onPressed: () => throw StateError('debug throw'),
+    return AppPage(
+      tabs: wide
+          ? AppPlaces(
+              selectedIndex: _tab,
+              onDestinationSelected: _select,
+              destinations: [
+                for (final (icon, selected, label) in kDestinations)
+                  NavigationDestination(
+                    icon: Icon(icon, semanticLabel: label),
+                    selectedIcon: Icon(selected, semanticLabel: label),
+                    // Spoken only, by the icon.
+                    label: '',
+                  ),
+              ],
+            )
+          : null,
+      actions: [
+        if (widget.app.debugThrow)
+          IconButton(
+            key: const Key('debug-throw'),
+            icon: const Icon(
+              Icons.bug_report_outlined,
+              semanticLabel: 'Throw a test error',
             ),
-          ?widget.app.lockAction,
-          if (settings != null)
-            IconButton(
-              icon: const Icon(
-                Icons.manage_accounts_outlined,
-                semanticLabel: 'Sync account',
-              ),
-              onPressed: () => _openSettings(settings),
-            ),
-          const Padding(
-            padding: EdgeInsets.only(right: 12),
-            child: KuhyCredit(size: 32, below: true),
+            onPressed: () => throw StateError('debug throw'),
           ),
-        ],
-      ),
+        ?widget.app.lockAction,
+        if (settings != null)
+          IconButton(
+            icon: const Icon(
+              Icons.manage_accounts_outlined,
+              semanticLabel: 'Sync account',
+            ),
+            onPressed: () => _openSettings(settings),
+          ),
+      ],
       body: content,
       bottomNavigationBar: wide
           ? null

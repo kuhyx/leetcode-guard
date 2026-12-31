@@ -1,6 +1,7 @@
 /// The coach over an open problem, so asking for help does not leave it.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:leetcode_guard/src/coach/controller.dart';
 import 'package:leetcode_guard/src/state/controller.dart';
 import 'package:leetcode_guard/src/ui/coach_live_card.dart';
@@ -28,15 +29,7 @@ class CoachPage extends StatelessWidget {
   final UrlOpener openUrl;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      leading: Center(
-        child: IconButton(
-          icon: const Icon(Icons.close, semanticLabel: 'Back to the problem'),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
-    ),
+  Widget build(BuildContext context) => AppPage(
     body: ListenableBuilder(
       listenable: status,
       builder: (_, _) => CoachTab(

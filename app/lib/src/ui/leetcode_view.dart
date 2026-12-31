@@ -13,6 +13,7 @@ library;
 
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:leetcode_guard/src/hold/exercise_watch.dart';
 import 'package:leetcode_guard/src/hold/solve_probe.dart';
 import 'package:leetcode_guard/src/problem_url.dart';
@@ -169,44 +170,37 @@ class _LeetcodeViewState extends State<LeetcodeView> {
     },
     child: ListenableBuilder(
       listenable: _watch,
-      builder: (context, page) => Scaffold(
-        appBar: AppBar(
-          leading: Center(
-            child: IconButton(
-              key: kLeetcodeCloseKey,
-              icon: const Icon(Icons.close, semanticLabel: 'Close'),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
+      builder: (context, page) => AppPage(
+        actions: [
+          ?_mark(context),
+          // The system's own back goes to the last web page.
+          IconButton(
+            key: kLeetcodeCloseKey,
+            icon: const Icon(Icons.close, semanticLabel: 'Close'),
+            onPressed: () => Navigator.of(context).pop(),
           ),
-          title: _mark(context),
-          actions: [
-            if (widget.signIn case final signIn?) SignInButton(signIn: signIn),
+          if (widget.signIn case final signIn?) SignInButton(signIn: signIn),
+          IconButton(
+            key: kLeetcodeSearchKey,
+            icon: const Icon(Icons.search, semanticLabel: 'Look it up'),
+            onPressed: () =>
+                _over('/search', SearchView(web: _search ??= openSearchTab())),
+          ),
+          if (widget.coach case final coach?)
             IconButton(
-              key: kLeetcodeSearchKey,
-              icon: const Icon(Icons.search, semanticLabel: 'Look it up'),
-              onPressed: () => _over(
-                '/search',
-                SearchView(web: _search ??= openSearchTab()),
+              key: kLeetcodeCoachKey,
+              icon: const Icon(
+                Icons.school_outlined,
+                semanticLabel: 'Ask the coach',
               ),
+              onPressed: () => _over('/coach', coach(_openFromCoach)),
             ),
-            if (widget.coach case final coach?)
-              IconButton(
-                key: kLeetcodeCoachKey,
-                icon: const Icon(
-                  Icons.school_outlined,
-                  semanticLabel: 'Ask the coach',
-                ),
-                onPressed: () => _over('/coach', coach(_openFromCoach)),
-              ),
-          ],
-          bottom: _progress < 100
-              ? PreferredSize(
-                  preferredSize: const Size.fromHeight(2),
-                  child: LinearProgressIndicator(value: _progress / 100),
-                )
-              : null,
-        ),
-        body: page,
+        ],
+        tabs: _progress < 100
+            ? LinearProgressIndicator(value: _progress / 100)
+            // Not null: the web page would load again.
+            : const SizedBox.shrink(),
+        body: page!,
       ),
       child: WebViewWidget(controller: _web),
     ),

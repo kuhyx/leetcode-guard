@@ -61,7 +61,7 @@ void main() {
     expect(opened, [
       Uri.parse('https://leetcode.com/problems/missing-number/'),
     ]);
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(CoachPage), findsNothing);
   });

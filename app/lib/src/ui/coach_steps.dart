@@ -26,6 +26,7 @@ class StepsPanel extends StatelessWidget {
     required this.selected,
     required this.onSelect,
     required this.openUrl,
+    this.onEnd,
     super.key,
   });
 
@@ -43,6 +44,9 @@ class StepsPanel extends StatelessWidget {
 
   /// Opens the problem page.
   final UrlOpener openUrl;
+
+  /// Ends the session; null hides the button.
+  final VoidCallback? onEnd;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +69,11 @@ class StepsPanel extends StatelessWidget {
       key: const Key('steps-list'),
       padding: kGutter,
       children: [
+        if (state.session?.title ?? state.session?.slug case final name?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Text(name, style: Theme.of(context).textTheme.titleMedium),
+          ),
         for (var n = 1; n <= kStepGlyphs.length; n++) ...[
           _StepHeader(n, state.stepAt(n), onSelect, selected: selected == n),
           if (selected == n)
@@ -77,6 +86,18 @@ class StepsPanel extends StatelessWidget {
                 openUrl: openUrl,
               ),
         ],
+        if (onEnd case final onEnd?)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              key: const Key('end-session'),
+              onPressed: controller.canAct ? onEnd : null,
+              child: const Icon(
+                Icons.stop_circle_outlined,
+                semanticLabel: 'End session',
+              ),
+            ),
+          ),
       ],
     );
   }

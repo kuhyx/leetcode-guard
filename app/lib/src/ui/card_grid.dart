@@ -79,7 +79,7 @@ class CardGrid extends StatelessWidget {
     }
     return ListView(
       key: listKey,
-      padding: kGutter,
+      padding: kGutter.add(AppPage.room),
       children: [
         ...header,
         if (columns == 1)
