@@ -33,7 +33,7 @@ export DISPLAY={display} I3SOCK={socket}
   xdotool getmouselocation && echo "OUT: display"
   systemctl --user list-units && echo "OUT: systemd"
   pgrep exercise_hold && echo "OUT: processes"
-  echo "asked: $1"
+  echo "asked: ${{@: -1}}"
 }} >{out} 2>/dev/null
 exec sleep 600
 """
