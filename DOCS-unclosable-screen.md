@@ -117,6 +117,6 @@ The lock holds the PC only. The app does not hold your phone.
 
 Build first: `cd app && dart build cli -t bin/exercise_hold.dart -o build/hold`.
 
-- `scripts/verify_exercise_hold.py`: the Dart program alone.
+- `app/tool/verify_exercise_hold.dart` checks the hold on a fake screen.
 - `scripts/verify_dart_lock.sh` checks the lock on a fake screen.
-- `scripts/verify_search_tab.py`: it checks the second tab with a real browser. You need the web for it.
+- `app/tool/verify_search_tab.dart`: it checks the second tab with a real browser. You need the web for it.

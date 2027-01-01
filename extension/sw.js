@@ -3,7 +3,7 @@
 // request fails; that is the normal state and is ignored.
 const NUDGE_URL = "http://127.0.0.1:8772/nudge";
 // The guard's heartbeat listener; same exemption, same "closed port is normal".
-// Its own line so scripts/verify_heartbeat_extension.py can swap the port.
+// Its own line so app/tool/verify_extension.dart can swap the port.
 const BEAT_URL = "http://127.0.0.1:8782/beat";
 
 chrome.runtime.onMessage.addListener((message) => {

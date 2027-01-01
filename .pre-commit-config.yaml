@@ -27,20 +27,12 @@ repos:
       - id: check-ast
       - id: mixed-line-ending
         args: [--fix=lf]
-      - id: requirements-txt-fixer
 
   - repo: local
     hooks:
       - id: no-noqa
         name: Block noqa comments
         entry: '(?i)#\s*(noqa|type:\s*ignore)'
-        language: pygrep
-        types: [python]
-      # monkeypatch.undo() also reverts the fixtures that keep a test off the
-      # real files. Use monkeypatch.context() for a scoped patch instead.
-      - id: no-monkeypatch-undo
-        name: Block monkeypatch.undo() in tests
-        entry: 'monkeypatch\.undo\(\)'
         language: pygrep
         types: [python]
       - id: no-ruff-noqa
@@ -70,28 +62,10 @@ repos:
     hooks:
       # The CI mirror, one hook per stage of scripts/ci_mirror.sh so no single
       # call outlives the 60 s action cap (the old single `ci-mirror` hook took
-      # 100+ s). ci-venv runs first so a requirements.txt change pays for the
-      # rebuild in its own call; ci-pytest re-checks the hash and would rebuild
-      # it if run alone.
-      - id: ci-venv
-        name: CI mirror - clean venv from requirements.txt
-        entry: bash scripts/ci_mirror.sh venv
-        language: system
-        pass_filenames: false
-        always_run: true
-        require_serial: true
-        stages: [manual]
+      # 100+ s).
       - id: ci-precommit
         name: CI mirror - pre-commit run --all-files
         entry: bash scripts/ci_mirror.sh precommit
-        language: system
-        pass_filenames: false
-        always_run: true
-        require_serial: true
-        stages: [manual]
-      - id: ci-pytest
-        name: CI mirror - pytest -n auto in the clean venv
-        entry: bash scripts/ci_mirror.sh pytest
         language: system
         pass_filenames: false
         always_run: true
@@ -144,11 +118,6 @@ repos:
 
   - repo: local
     hooks:
-      - id: no-silent-failures
-        name: Block silent failures (swallowed exceptions must log why)
-        entry: python3 scripts/check_silent_failures.py
-        language: system
-        types: [python]
       # The test fixtures say what LeetCode answers, and on 2026-08-14 they said
       # it wrongly: a null `status` was "signed out", but it means "never
       # attempted". Every test passed on that. So this asks LeetCode itself,

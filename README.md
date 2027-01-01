@@ -300,9 +300,8 @@ The real lock runs that `sync` first, so each PC makes the same choice.
 ## These steps test the code
 
 ```bash
-(cd app && dart test test/guard)  # it tests the rules
-python3 -m pytest                # it tests the scripts
-pre-commit run --all-files     # it runs `ruff ALL`, strict `mypy`, all of `pylint`, and `bandit`
+(cd app && flutter test)       # it tests the rules, the window and the scripts
+pre-commit run --all-files     # it runs the checks of each file
 ```
 
 The repo bans `# noqa` and `# type: ignore` in all files.

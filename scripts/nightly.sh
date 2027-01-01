@@ -1,7 +1,6 @@
 #!/bin/bash
 # The full checks, run each night on this PC (no GitHub Actions). Every check
 # runs even when an earlier one is red; the exit status names the red ones.
-# The venv is scripts/ci_mirror.sh's, on the Python pyproject pins for pylint.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -22,13 +21,11 @@ check() {
 	((rc == 0)) || failed+=("$name")
 }
 
-CI_MIRROR_PYTHON="$(sed -nE 's/^py-version = "([0-9.]+)"/\1/p' pyproject.toml)"
-export CI_MIRROR_PYTHON
-scripts/ci_mirror.sh venv
-export PATH="$PWD/.ci-mirror-venv/bin:$PATH"
-
 check "pre-commit" env SKIP=dependency-freshness scripts/ci_mirror.sh precommit
-check "pytest" scripts/ci_mirror.sh pytest
+# In four parts, as before a push: one run of them all is too long for the queue.
+for shard in 0 1 2 3; do
+	check "tests $((shard + 1))/4" scripts/ci_mirror.sh flutter-test "$shard/4"
+done
 # The installed lock, on a hidden screen of its own.
 check "lock on a hidden screen" scripts/verify_dart_lock.sh
 check "LeetCode's answers" scripts/leetcode_shapes.sh

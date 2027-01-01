@@ -196,7 +196,7 @@ imports it lazily and fenced, and it never writes the ledger.
 ## Verify
 
 ```bash
-python3 -m scripts.verify_heartbeat_extension   # real browser, mock leetcode.com, stub listener
+(cd app && dart tool/verify_extension.dart beats)
 scripts/leetcode_shapes.sh                      # it asks the real LeetCode
 ```
 

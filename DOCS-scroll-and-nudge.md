@@ -76,16 +76,21 @@ This script checks it on its own network:
 
 ```bash
 unshare -Un --map-current-user --keep-caps sh -c \
-  'ip link set lo up && exec python3 scripts/verify_nudge_extension.py'
+  'ip link set lo up && exec dart app/tool/verify_extension.dart nudge'
 ```
 
 The extension also reports the open problem. While a LeetCode problem tab is
 visible, `extension/relay.js` POSTs `{"slug": ..., "tab": ...}` to
 `127.0.0.1:8782/beat` on load, on every route change, when the tab becomes
 visible again, and once a minute; it sends nothing while the tab is hidden.
-`python3 -m scripts.verify_heartbeat_extension` checks this headlessly against a
-stub listener (a copy of the extension with a free port and a 4 s interval).
-Like the nudge check, it is not a pre-push hook.
+
+This script checks it with a fake page:
+
+```bash
+dart app/tool/verify_extension.dart beats
+```
+
+You run the two checks by hand.
 
 ## The study strip: dots, no clock (2026-11-22)
 

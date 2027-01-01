@@ -4,7 +4,7 @@
 /// and a rule for one of its tabs would be a rule for all of them. This one has
 /// its own profile, and a sandbox gives it a browser policy that nobody else
 /// sees: every address is blocked, `chrome://` too, except [kSearchSites].
-/// `scripts/verify_search_tab.py` tries the ways out with the real browser.
+/// `tool/verify_search_tab.dart` tries the ways out with the real browser.
 library;
 
 import 'dart:convert';

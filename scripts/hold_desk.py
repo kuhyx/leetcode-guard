@@ -1,8 +1,9 @@
 """A hidden desktop with a real i3, for the checks of the exercise screen.
 
-Shared by ``verify_exercise_hold.py``, ``verify_search_tab.py`` and tutor's
-``scripts/e2e_gate_hold.py``. Xvfb with an access cookie, like the real
-desktop, a stand-in page, and a stand-in Claude that tries to break out.
+Only tutor's ``scripts/e2e_gate_hold.py`` uses it, until tutor is Dart too; the
+checks of this repo have ``app/tool/src/hidden_desk.dart``. Xvfb with an access
+cookie, like the real desktop, a stand-in page, and a stand-in Claude that tries
+to break out.
 """
 
 from __future__ import annotations

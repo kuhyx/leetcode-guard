@@ -1,8 +1,8 @@
-# Ruff config for the Python that is left: scripts/ and scripts/tests.
+# Ruff config for the two Python files that are left in scripts/.
 
 target-version = "py314"
 include = ["*.py", "**/*.py"]
-exclude = [".git", ".venv", ".ci-mirror-venv", "__pycache__", "build", "dist", ".eggs"]
+exclude = [".git", ".venv", "__pycache__", "build", "dist", ".eggs"]
 force-exclude = true
 
 [lint]
@@ -18,16 +18,6 @@ fixable = ["ALL"]
 unfixable = []
 
 [lint.per-file-ignores]
-"**/tests/**/*.py" = [
-    "ANN", "ARG", "D", "DTZ011", "E501", "FBT",
-    "PLC0415", "PLR0913", "PLR2004", "PTH", "RUF003", "S101", "S104", "S105",
-    "SLF001",
-]
-"**/test_*.py" = [
-    "ANN", "ARG", "D", "DTZ011", "E501", "FBT",
-    "PLC0415", "PLR0913", "PLR2004", "PTH", "RUF003", "S101", "S104", "S105",
-    "SLF001",
-]
 # scripts/ is no package. What a check prints is its output, and it starts the
 # programs of a hidden screen (Xvfb, i3) by name.
 "scripts/**/*.py" = ["INP001", "S607", "T201"]

@@ -10,8 +10,8 @@
 # TMPDIR and two isolates (the default, one per core, overruns capped.sh).
 #
 # A shard that went green on the exact same app/ tree is not run again: the
-# stamp is keyed on every file under app/lib, app/test and the pubspecs, plus
-# this script and the shard's file list. Only a green run writes a stamp.
+# stamp is keyed on every file that the tests read (see tree_key), plus this
+# script and the shard's file list. Only a green run writes a stamp.
 # ============================================================================
 
 set -euo pipefail
@@ -29,7 +29,8 @@ fail() {
 
 # Every input the shard's result depends on, hashed into one key: every
 # non-ignored file under app/ (assets, web/, tool/ and fixtures count, not just
-# lib/ and test/), this script, the shard's file list and the Flutter SDK.
+# lib/ and test/), what the tests of the shell scripts read, this script, the
+# shard's file list and the Flutter SDK.
 # A key that misses an input would replay a green over a red tree.
 # Paths are hashed relative to the root, so another checkout of the same app/
 # tree (the no-limit runner's worktree) reuses the green: keyed on the absolute
@@ -41,7 +42,8 @@ tree_key() {
         sha256sum <"${BASH_SOURCE[0]}"
         sdk_identity
         cd "$ROOT"
-        git ls-files -co --exclude-standard -z -- app | LC_ALL=C sort -z \
+        git ls-files -co --exclude-standard -z -- app scripts install.sh run.sh \
+            '*.service' '*.timer' '*.path' leetcode_guard coach | LC_ALL=C sort -z \
             | while IFS= read -r -d '' file; do
                 [[ -f "$file" ]] && sha256sum -- "$file"
             done
@@ -107,6 +109,8 @@ main() {
     TMPDIR="$tmp" flutter_app test --no-pub \
         --concurrency="${FLUTTER_TEST_CONCURRENCY:-2}" "${files[@]}" || status=$?
     rm -rf -- "$tmp"
+    # The build queue is busy: the caller may ask again.
+    ((status == 75)) && exit 75
     ((status == 0)) || fail "flutter test shard $index/$total"
     : >"$STAMP_DIR/$key"
 }

@@ -7,7 +7,8 @@ Read this before changing anything; most of it is something that already went wr
 `scripts/build_dart.sh` builds `app/` into `~/.local/lib/leetcode-guard/<stamp>`; units, tray, evening chain and MCP
 run its link `current`, never the checkout. `bin/leetcode-guard` is the one command; exit 75 inside it = open the window.
 All rules are in `app/lib/guard/` (no Flutter in it), the window in `app/lib/lock/`, the coach in `app/lib/guard/coach/`.
-Python is left only in `scripts/lc_module.py`, the browser checks and the script tests. `leetcode_guard/` holds just the two
+Python is left only in `scripts/arbiter_peer.py` (the peer of `lock_turn_test.dart`) and `scripts/hold_desk.py` (tutor's
+`e2e_gate_hold.py` imports it). The browser checks are in `app/tool/`. `leetcode_guard/` holds just the two
 data files that other programs read by path; older notes and commits name Python files that are gone.
 
 ## Never break these
@@ -79,7 +80,7 @@ anything else means LOCKED. `verify_dart_lock.sh` proves it. No strip clock; its
 **Open can hold the screen** (`screen_hold.dart` + `app/lib/hold/`: page and Claude, `Ctrl+T` one extra tab, i3 shortcuts off); learn holds
 the tutor until `tutor_task.dart` reads its unit as done ("cannot check" is not done). Off until
 i3 has the mode `exercise`; any failure opens the plain browser. After a change run
-`scripts/verify_exercise_hold.py`, and `verify_search_tab.py` for the extra tab. `DOCS-unclosable-screen.md`.
+`app/tool/verify_exercise_hold.dart`, and `verify_search_tab.dart` for the extra tab. `DOCS-unclosable-screen.md`.
 After a lock change: `scripts/verify_dart_lock.sh`.
 **The phone is never held or locked** (kuhy, 2026-12-26): no lock task, only the PC locks. Its lock block is
 the PC's own `lock/lock_card.dart` over `status.lock.view` (`view_wire.dart`): change the screen there, never in a
@@ -122,7 +123,7 @@ session, so an exhaustive check manufactures the failure: rank, verify the top N
 `recentAcSubmissionList` is hard-capped at **20 rows**; never raise the limit in `queries.dart` (it mints).
 
 **A changed extension service worker needs a new file name**: Chromium keeps the cached worker
-across version bumps. `scripts/verify_heartbeat_upgrade.py` checks the upgrade.
+across version bumps. `app/tool/verify_extension.dart upgrade` checks it.
 
 **A swapped idle lock stalls its window >1 s** (2026-11-22): the unit pins `MemorySwapMax=0`, deploy sets
 it live; never `MemoryLow`/mlock (no-ops), Open's browser gets its own scope.
@@ -165,9 +166,9 @@ deploy from the working tree.
 
 - run: `dart run app/bin/leetcode_guard_web.dart leetcode_guard/curriculum.json`
 - deploy: `scripts/release.sh` (PC via `scripts/deploy.sh`, then the phone app through the app store)
-- test: `python3 -m pytest -n auto -q --dist worksteal`
+- test: `cd app && flutter test`
 - nightly: `scripts/nightly.sh`
 - test-changed: `scripts/test_changed.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)
-- coverage: `python3 -m pytest -q --cov --cov-branch --cov-report=xml`
-- coverage-gaps: `coverage-gaps coverage.xml`
+- coverage: `cd app && flutter test --coverage`
+- coverage-gaps: `coverage-gaps app/coverage/lcov.info`

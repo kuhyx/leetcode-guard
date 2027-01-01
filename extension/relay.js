@@ -9,7 +9,7 @@ window.addEventListener("message", (event) => {
 
 // Heartbeat: tells the guard which problem page is open so it can time solving.
 // Only the slug and the tab leave this file; never the title, code or URL.
-// Own line, so scripts/verify_heartbeat_extension.py can shorten the minute.
+// Own line, so app/tool/verify_extension.dart can shorten the minute.
 const BEAT_INTERVAL_MS = 60000;
 const ROUTE_POLL_MS = 1000;
 const TABS = ["editorial", "solutions", "submissions"];

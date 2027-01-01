@@ -7,10 +7,8 @@ dist/
 
 # Virtualenvs
 .venv/
-.ci-mirror-venv/
 
 # Test / coverage artefacts
-.pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .coverage
