@@ -142,7 +142,9 @@ Tests and lint are necessary but not sufficient: a mock hides a released grab (2
 the lock run `scripts/verify_dart_lock.sh`: a real lock on its own Xvfb, held, freed for study, and freed again
 after a restart. Never `pkill -f leetcode_guard`: it matches the shell running it, and a real lock.
 After a change of the runner (`app/linux/runner/`) or of Flutter: `scripts/verify_dark_monitors.sh` (15 s, in a headless
-gamescope): no frame may wait for a sleeping monitor (`perf.slow lock.frame`). `--old` shows the fault.
+gamescope): no frame may wait for a sleeping monitor (`perf.slow lock.frame`). `--old` shows the fault. A lock that
+draws without waiting (`vblank_mode=0`) must be redirected by Composite (`no_wait.h`): a flip of it hung nouveau
+(Xid 56, 2027-01-01) and the session was lost. `verify_dart_lock.sh` checks that X may not flip it.
 
 **Fixtures asserting LeetCode's behaviour need a live check** (a wrong belief once made a green suite
 and a broken product). `scripts/leetcode_shapes.sh` asks the real LeetCode and

@@ -16,7 +16,7 @@
 # LeetCode, 42 slowed requests (30 s), before it opens its window.
 #
 # Pictures and logs stay in the folder that the last line names.
-# Needs: Xvfb, xdotool, import (ImageMagick), setxkbmap, python3.
+# Needs: Xvfb, xdotool, import (ImageMagick), setxkbmap, python3, gcc.
 # ============================================================================
 # `check` and the trap call the functions by name.
 # shellcheck disable=SC2329
@@ -179,7 +179,7 @@ is_drawn() {
     printf 'verify_dart_lock: no guard at %s\n' "$GUARD" >&2
     exit 1
 }
-for tool in Xvfb xdotool import identify magick setxkbmap python3; do
+for tool in Xvfb xdotool import identify magick setxkbmap python3 gcc; do
     command -v "$tool" >/dev/null || {
         printf 'verify_dart_lock: %s is not installed\n' "$tool" >&2
         exit 1
@@ -232,6 +232,9 @@ check "the first run locks nothing" over_within "$START_TENTHS"
 
 check "the timer's run opens a window" start_lock production --production
 check "the lock has a drawing" is_drawn production
+# A flip of a lock that does not wait hangs the graphics card (no_wait.h).
+gcc -o "$WORK/may_flip" "${BASH_SOURCE[0]%/*}/may_flip.c" -lX11 -lXcomposite
+check "X can only copy the lock, never flip it" "$WORK/may_flip"
 check "the lock holds the keyboard and the mouse" test "$(grabs)" = "held held"
 
 check "a click opens an exercise" click_button production
