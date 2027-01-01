@@ -4,8 +4,7 @@
 #
 # The guard and the coach are Dart: scripts/build_dart.sh makes a copy of their
 # programs under ~/.local/lib/leetcode-guard, and the systemd units run that
-# copy. The tray is the one Python program left; it needs only the system
-# python and its GTK bindings.
+# copy. So does the tray, which i3 starts.
 #
 # Idempotent. Safe to re-run after any change. The build is skipped while the
 # sources match; `--force` builds anyway.
@@ -97,25 +96,26 @@ install_coach_relay() {
 }
 
 install_tray() {
-    # i3 launches the tray from ~/.config/i3/scripts (screen-locker's lives
-    # there too). Copied rather than symlinked, matching how the sibling
-    # units are installed.
-    local dest="${HOME}/.config/i3/scripts"
-    mkdir -p "$dest"
-    install -m 755 "$REPO_DIR/scripts/leetcode_guard_tray.py" "$dest/"
-    log "tray installed to $dest/leetcode_guard_tray.py"
-
+    # i3 starts the tray at login. The Python tray that it took the place of
+    # stays in ~/.config/i3/scripts: its line in the config is the way back.
     local i3_config="${HOME}/.config/i3/config"
-    local exec_line="exec --no-startup-id /usr/bin/python3 $dest/leetcode_guard_tray.py"
-    if [[ -f "$i3_config" ]] && ! grep -qF "leetcode_guard_tray.py" "$i3_config"; then
+    local exec_line="exec --no-startup-id ${GUARD_LIVE}/cli/bin/leetcode_guard_tray"
+    if [[ ! -f "$i3_config" ]]; then
+        log "no i3 config: the tray is not started at login"
+    elif grep -qF "$exec_line" "$i3_config"; then
+        log "tray already in $i3_config"
+    elif grep -q '^exec .*leetcode_guard_tray\.py' "$i3_config"; then
+        # --follow-symlinks: the config may be a link into a checkout.
+        sed -i --follow-symlinks \
+            "s#^exec .*leetcode_guard_tray\.py.*#${exec_line}#" "$i3_config"
+        log "the tray in $i3_config is the Dart one now"
+    else
         {
             printf '\n# leetcode-guard status tray. Left-click opens the status app\n'
             printf '# (app/tool/leetcode_guard_app.sh); right-click gives refresh and quit.\n'
             printf '%s\n' "$exec_line"
         } >> "$i3_config"
         log "added the tray to $i3_config -- reload i3 (\$mod+Shift+r) to start it"
-    else
-        log "tray already referenced in $i3_config (or no i3 config found)"
     fi
 }
 

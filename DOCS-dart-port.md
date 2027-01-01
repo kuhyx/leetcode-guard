@@ -3,7 +3,7 @@
 Dart runs the lock, the web server, the commands and the coach.
 The `systemd` units start a built copy in `~/.local/lib/leetcode-guard/current`.
 We took out the old Python program.
-The tray and the script tests still use Python.
+The script tests still use Python.
 
 | Part | Job | State |
 | --- | --- | --- |

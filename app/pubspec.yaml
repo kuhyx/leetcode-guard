@@ -70,6 +70,12 @@ dependencies:
       url: https://github.com/kuhyx/utils
       ref: sync_settings_ui-v0.8.15
       path: sync_settings_ui
+  # The tray icon of the PC.
+  tray_icon:
+    git:
+      url: https://github.com/kuhyx/utils
+      ref: tray_icon_dart-v0.1.0
+      path: tray_icon_dart
   # Opens a suggestion's problem page in the browser: the app's one action.
   url_launcher: 6.3.3
   # A problem opens in an in-app view locked to leetcode.com (kuhy,

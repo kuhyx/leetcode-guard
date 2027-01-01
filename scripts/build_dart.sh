@@ -31,7 +31,7 @@ readonly PROC_ROOT="${BUILD_PROC_ROOT:-/proc}"
 readonly SHARED=(curriculum.json delayed_checks.json)
 # The coach's folder: its data, and the texts the programs read.
 readonly COACH_DATA=(toolbox.json answer_key.json clusters.json)
-readonly PROGRAMS=(leetcode_guard leetcode_guard_web leetcode_coach)
+readonly PROGRAMS=(leetcode_guard leetcode_guard_web leetcode_coach leetcode_guard_tray)
 readonly KEEP=2
 
 log() { printf 'build_dart: %s\n' "$1" >&2; }
@@ -112,7 +112,7 @@ check_copy() {
     local copy="$1" program data
     for program in bin/leetcode-guard cli/bin/leetcode_guard cli/bin/leetcode_guard_web \
         hold/bin/exercise_hold lock/leetcode_guard_lock \
-        bin/leetcode-coach cli/bin/leetcode_coach; do
+        bin/leetcode-coach cli/bin/leetcode_coach cli/bin/leetcode_guard_tray; do
         [[ -x "$copy/$program" ]] || fail "the build made no $program"
     done
     for data in "${COACH_DATA[@]}" SKILL.md CLAUDE-post-mortem.md skeletons; do

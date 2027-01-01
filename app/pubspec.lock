@@ -1050,6 +1050,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.6.20"
+  tray_icon:
+    dependency: "direct main"
+    description:
+      path: tray_icon_dart
+      ref: "tray_icon_dart-v0.1.0"
+      resolved-ref: "56cb2dadf305f93063e7b4f9e71a26e22a17f018"
+      url: "https://github.com/kuhyx/utils"
+    source: git
+    version: "0.1.0"
   typed_data:
     dependency: transitive
     description:

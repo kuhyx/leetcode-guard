@@ -7,7 +7,7 @@ Read this before changing anything; most of it is something that already went wr
 `scripts/build_dart.sh` builds `app/` into `~/.local/lib/leetcode-guard/<stamp>`; units, tray, evening chain and MCP
 run its link `current`, never the checkout. `bin/leetcode-guard` is the one command; exit 75 inside it = open the window.
 All rules are in `app/lib/guard/` (no Flutter in it), the window in `app/lib/lock/`, the coach in `app/lib/guard/coach/`.
-Python is left only in the tray, `scripts/lc_module.py` and the script tests. `leetcode_guard/` holds just the two
+Python is left only in `scripts/lc_module.py`, the browser checks and the script tests. `leetcode_guard/` holds just the two
 data files that other programs read by path; older notes and commits name Python files that are gone.
 
 ## Never break these

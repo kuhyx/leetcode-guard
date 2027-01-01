@@ -1,4 +1,4 @@
-# Ruff config for the Python that is left: the tray, scripts/ and scripts/tests.
+# Ruff config for the Python that is left: scripts/ and scripts/tests.
 
 target-version = "py314"
 include = ["*.py", "**/*.py"]
@@ -28,10 +28,6 @@ unfixable = []
     "PLC0415", "PLR0913", "PLR2004", "PTH", "RUF003", "S101", "S104", "S105",
     "SLF001",
 ]
-# PyGObject requires `gi.require_version` to run BEFORE `from gi.repository
-# import ...`, so E402 (import not at top of file) is unavoidable and correct
-# here. INP001 likewise: scripts/ is not a package and must not become one.
-"scripts/leetcode_guard_tray.py" = ["E402", "INP001"]
 # scripts/ is no package. What a check prints is its output, and it starts the
 # programs of a hidden screen (Xvfb, i3) by name.
 "scripts/**/*.py" = ["INP001", "S607", "T201"]
