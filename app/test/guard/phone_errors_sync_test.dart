@@ -56,7 +56,7 @@ void main() {
     for (final error in <Exception>[
       ConfigException('?auth=x'),
       RemoteSyncError('?auth=x'),
-      const E2eLockedError('?auth=x'),
+      const GuardE2eLockedError('?auth=x'),
       const SocketException('?auth=x'),
       const FormatException('?auth=x'),
     ]) {

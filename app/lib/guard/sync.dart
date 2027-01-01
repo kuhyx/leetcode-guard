@@ -170,7 +170,7 @@ class LedgerSync {
         stateStore: FileSyncState(files.data('sync_state-e2e.json')),
         revsPath: opened.layout.revsPath,
       );
-    } on E2eLockedError catch (error) {
+    } on GuardE2eLockedError catch (error) {
       guardLog('ledger sync skipped, e2e locked: $error');
       return _off('e2e locked, not syncing: $error', records: local.length);
     } on ConfigException catch (error) {

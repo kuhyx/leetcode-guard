@@ -26,7 +26,7 @@ final appErrorsLayout = E2eLayout.of('leetcode-guard/app_errors');
 final _hexKey = RegExp(r'^[0-9a-fA-F]{64}$');
 
 /// No key can be had, so the caller skips the tick.
-class E2eLockedError implements Exception {
+class GuardE2eLockedError implements Exception {
   /// Locked because of [message].
   const new(this.message);
 
@@ -80,7 +80,7 @@ class E2e {
   /// Unlocks [store], copies [oldPrefix] when it changed, and returns the
   /// sealing view.
   ///
-  /// Throws [E2eLockedError] without a key, and [E2eHeaderError] when the
+  /// Throws [GuardE2eLockedError] without a key, and [E2eHeaderError] when the
   /// header broke under a cached key.
   Future<OpenE2e> open(RemoteStore store, String oldPrefix) async {
     final layout = E2eLayout.of(oldPrefix);
@@ -127,7 +127,7 @@ class E2e {
     }
     final passphrase = readPassphrase();
     if (passphrase.isEmpty) {
-      throw const E2eLockedError('no crdt-sync passphrase on this device');
+      throw const GuardE2eLockedError('no crdt-sync passphrase on this device');
     }
     final E2eKey key;
     try {
@@ -139,9 +139,9 @@ class E2e {
         e2ePath: layout.e2ePath,
       );
     } on E2eWrongPassphraseError catch (error) {
-      throw E2eLockedError('$error');
+      throw GuardE2eLockedError('$error');
     } on E2eHeaderError catch (error) {
-      throw E2eLockedError('$error');
+      throw GuardE2eLockedError('$error');
     }
     Directory(stateDir).createSync(recursive: true);
     writeAtomically(

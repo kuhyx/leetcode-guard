@@ -31,8 +31,8 @@ typedef Notify = Future<bool> Function(String title, String body);
 /// `device -> report text`, opened, over [network].
 ///
 /// Signs in as the snapshot push does, so there is no second session. Throws
-/// [ConfigException], [RemoteSyncError] or [E2eLockedError]; then nothing is
-/// read.
+/// [ConfigException], [RemoteSyncError] or [GuardE2eLockedError]; then nothing
+/// is read.
 Future<Map<String, String>> fetchPhoneErrors(
   GuardFiles files,
   http.Client network, {
@@ -158,7 +158,7 @@ Future<String> syncPhoneErrorsQuietly(
     return unavailable(error);
   } on RemoteSyncError catch (error) {
     return unavailable(error);
-  } on E2eLockedError catch (error) {
+  } on GuardE2eLockedError catch (error) {
     return unavailable(error);
   } on IOException catch (error) {
     return unavailable(error);

@@ -50,7 +50,9 @@ void main() {
         await expectLater(
           e2e.open(store, _old),
           throwsA(
-            error == 'locked' ? isA<E2eLockedError>() : isA<E2eHeaderError>(),
+            error == 'locked'
+                ? isA<GuardE2eLockedError>()
+                : isA<E2eHeaderError>(),
           ),
           reason: reason,
         );
@@ -148,7 +150,7 @@ void _extra() {
       await expectLater(
         e2e.open(MemoryStore(), _old),
         throwsA(
-          isA<E2eLockedError>().having(
+          isA<GuardE2eLockedError>().having(
             (error) => '$error',
             'message',
             'no crdt-sync passphrase on this device',

@@ -54,7 +54,7 @@ typedef Connect = Future<RemoteStore> Function();
 
 /// The store the snapshot is written to, over [network].
 ///
-/// Throws [ConfigException], [RemoteSyncError] or [E2eLockedError]; then
+/// Throws [ConfigException], [RemoteSyncError] or [GuardE2eLockedError]; then
 /// nothing may be written.
 Future<RemoteStore> openSnapshotStore(
   GuardFiles files,
@@ -181,7 +181,7 @@ Future<PushResult> pushSnapshot(
     return _failed(error.message);
   } on RemoteSyncError catch (error) {
     return _failed(error.message);
-  } on E2eLockedError catch (error) {
+  } on GuardE2eLockedError catch (error) {
     return _failed(error.message);
   } on IOException catch (error) {
     return _failed(error);

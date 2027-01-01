@@ -59,7 +59,7 @@ Exception _error(String kind) {
   return switch (kind) {
     'sync' => RemoteSyncError(message),
     'config' => ConfigException(message),
-    'locked' => E2eLockedError(message),
+    'locked' => GuardE2eLockedError(message),
     _ => FormatException(message),
   };
 }
