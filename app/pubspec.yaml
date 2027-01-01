@@ -14,21 +14,21 @@ dependencies:
   crdt_sync:
     git:
       url: https://github.com/kuhyx/utils
-      ref: crdt_sync_dart-v0.14.3
+      ref: crdt_sync_dart-v0.15.0
       path: crdt_sync_dart
   # End-to-end encryption: the keystore-held passphrase, the cached key and
   # the icon-only lock button. Phone only, like crdt_sync.
   crdt_sync_flutter:
     git:
       url: https://github.com/kuhyx/utils
-      ref: crdt_sync_flutter-v0.10.4
+      ref: crdt_sync_flutter-v0.10.5
       path: crdt_sync_flutter
   # HMAC of the guard's signed files (lib/guard), as Python signs them.
   crypto: 3.0.8
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.12.0
+      ref: design_system-v0.13.0
       path: design_system
   flutter:
     sdk: flutter
@@ -46,7 +46,7 @@ dependencies:
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.4.13
+      ref: kuhy-credit-v0.4.17
       path: kuhy_credit/flutter
   # Material widgets, off package:flutter/material.dart (deprecated in
   # Flutter 3.50); the shared packages build on it too.
@@ -58,7 +58,7 @@ dependencies:
   phone_claude:
     git:
       url: https://github.com/kuhyx/utils
-      ref: phone_claude-v0.1.10
+      ref: phone_claude-v0.1.11
       path: phone_claude
   # The last good snapshot, so an offline launch shows it (stale) rather
   # than a screen of "unknown". Display data only; no credential.
@@ -68,7 +68,7 @@ dependencies:
   sync_settings_ui:
     git:
       url: https://github.com/kuhyx/utils
-      ref: sync_settings_ui-v0.8.12
+      ref: sync_settings_ui-v0.8.14
       path: sync_settings_ui
   # Opens a suggestion's problem page in the browser: the app's one action.
   url_launcher: 6.3.3

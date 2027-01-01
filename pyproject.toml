@@ -10,4 +10,4 @@ pythonpath = ["scripts", "scripts/tests"]
 addopts = ["--strict-markers", "--strict-config"]
 
 [tool.pylint.main]
-py-version = "3.14"
+py-version = "3.15"

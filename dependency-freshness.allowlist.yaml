@@ -13,14 +13,3 @@ exceptions:
       app/test/guard as plain Dart. Clears when Flutter pins a newer test_api.
       2026-12-24.
     blocked_by: "transitive:flutter_test@0.0.0"
-
-  - ecosystem: toolchain
-    package: python
-    pinned: "3.14"
-    latest_known: "3.15.2"
-    reason: >-
-      The tray and the scripts run on Arch's system /usr/bin/python3
-      (3.14.10), so their tests run on that minor. Bump when Arch's python is
-      3.15. 2026-11-27.
-    blocked_by: "arch:python"
-    expires: "2027-02-24"
