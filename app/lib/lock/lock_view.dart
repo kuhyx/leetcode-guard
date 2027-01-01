@@ -35,7 +35,7 @@ class LockView extends StatelessWidget {
     final form = window.form;
     final hooks = window.hooks;
     return ColoredBox(
-      color: AppPalette.ink,
+      color: lockColors.surface,
       child: Stack(
         children: [
           Positioned.fill(
@@ -91,7 +91,7 @@ class LockView extends StatelessWidget {
           Positioned(
             right: theme.xl,
             bottom: theme.xl,
-            child: const KuhyCredit(size: 32),
+            child: const KuhyCredit(size: 44),
           ),
         ],
       ),
@@ -118,7 +118,7 @@ class _Column extends StatelessWidget {
       hooks: window.hooks.view,
       status: _text(
         warning ?? model.statusLine,
-        theme.body(watching ? AppPalette.mutedOnDark : AppPalette.danger),
+        theme.body(watching ? lockColors.onSurfaceVariant : lockStatus.danger),
       ),
     );
   }
@@ -140,7 +140,7 @@ class _Column extends StatelessWidget {
             consoleOff: window.guard.real,
             stop: window.hooks.stop,
           ).join('\n'),
-          theme.caption(AppPalette.mutedOnDark),
+          theme.caption(lockColors.onSurfaceVariant),
         ),
         if (escape != null && (model?.showEscape ?? false))
           GlyphButton(

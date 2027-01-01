@@ -50,7 +50,7 @@ class StaleRow extends StatelessWidget {
     final error = c.error;
     final kind = error == null ? null : failureKind(error);
     final status = error == null ? null : httpStatusIn(error);
-    final warning = AppPillTone.warning.color;
+    final warning = context.statusColors.warning;
     final facts = <Widget>[
       if (c.snapshot != null)
         Text(ageText(c.freshAt, c.now()), key: const Key('stale-age')),
@@ -71,8 +71,11 @@ class StaleRow extends StatelessWidget {
           leading: c.snapshot != null
               ? Icon(Icons.history, color: warning)
               : error == null
-              ? WaitWatch(operation: 'snapshot.load', child: _noSnapshot)
-              : _noSnapshot,
+              ? WaitWatch(
+                  operation: 'snapshot.load',
+                  child: _noSnapshot(warning),
+                )
+              : _noSnapshot(warning),
           title: facts.isEmpty
               ? null
               : Row(spacing: AppSpacing.sm, children: facts),
@@ -82,7 +85,5 @@ class StaleRow extends StatelessWidget {
   }
 }
 
-final _noSnapshot = Icon(
-  Icons.cloud_download_outlined,
-  color: AppPillTone.warning.color,
-);
+Widget _noSnapshot(Color color) =>
+    Icon(Icons.cloud_download_outlined, color: color);

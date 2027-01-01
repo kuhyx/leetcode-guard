@@ -2,7 +2,7 @@
 /// padlock character is a colour emoji.
 library;
 
-import 'package:design_system/design_system.dart';
+import 'package:leetcode_guard/lock/lock_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// How big it is.
@@ -35,7 +35,7 @@ class PadlockPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final side = size.shortestSide;
-    final colour = open ? AppPalette.success : AppPalette.danger;
+    final colour = open ? lockStatus.success : lockStatus.danger;
     final fill = Paint()..color = colour;
     final line = Paint()
       ..color = colour
@@ -61,7 +61,7 @@ class PadlockPainter extends CustomPainter {
     canvas.drawCircle(
       Offset(side / 2, (bodyTop + side) / 2),
       side * 0.07,
-      Paint()..color = AppPalette.ink,
+      Paint()..color = lockColors.surface,
     );
   }
 

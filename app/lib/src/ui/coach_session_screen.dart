@@ -175,8 +175,14 @@ class _CoachSessionScreenState extends State<CoachSessionScreen> {
             ),
           ),
         ),
+        // Only the pane shown is built: an IndexedStack leaves the buttons of a
+        // pane once hidden marked as out of the keyboard's reach. Typed text
+        // lives in the drafts, so nothing is lost.
         Expanded(
-          child: IndexedStack(index: _pane, children: [_steps(), _chat()]),
+          child: KeyedSubtree(
+            key: PageStorageKey<int>(_pane),
+            child: _pane == 0 ? _steps() : _chat(),
+          ),
         ),
       ],
     );

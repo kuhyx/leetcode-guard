@@ -99,7 +99,7 @@ class _StepListState extends State<StepList> {
   Widget _step(int i, SolveStep step, int done) {
     final theme = widget.theme;
     final ticked = i < done;
-    final colour = ticked ? AppPalette.mutedOnDark : AppPalette.textOnDark;
+    final colour = ticked ? lockColors.onSurfaceVariant : lockColors.onSurface;
     final turn = i == done
         ? () => _keep(done + 1)
         : i == done - 1
@@ -120,7 +120,7 @@ class _StepListState extends State<StepList> {
             children: [
               Icon(
                 ticked ? Icons.check_box : Icons.check_box_outline_blank,
-                color: i == done ? AppPalette.accent : colour,
+                color: i == done ? lockColors.primary : colour,
               ),
               Expanded(
                 child: Text(
@@ -161,7 +161,7 @@ class _StepListState extends State<StepList> {
                   line.label,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.subtitle(AppPalette.textOnDark),
+                  style: theme.subtitle(lockColors.onSurface),
                 ),
               ),
               SignButton(

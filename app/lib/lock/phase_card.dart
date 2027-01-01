@@ -50,19 +50,19 @@ class PhaseSlot extends StatelessWidget {
     }
     if (screen.unitBar.isEmpty) return const SizedBox.shrink();
     return Container(
-      color: AppPalette.inkRaised1,
+      color: lockColors.surfaceContainer,
       padding: EdgeInsets.symmetric(horizontal: theme.md, vertical: theme.xs),
       child: Row(
         spacing: theme.md,
         children: [
           Text(
             Glyph.solved,
-            style: theme.subtitle(AppPalette.success, bold: true),
+            style: theme.subtitle(lockStatus.success, bold: true),
           ),
           Flexible(
             child: Text(
               screen.unitBar,
-              style: theme.subtitle(AppPalette.textOnDark),
+              style: theme.subtitle(lockColors.onSurface),
             ),
           ),
         ],
@@ -99,7 +99,7 @@ class TheoryPanel extends StatelessWidget {
     final route = card.route;
     final learn = onLearn;
     return Container(
-      color: AppPalette.inkRaised1,
+      color: lockColors.surfaceContainer,
       padding: EdgeInsets.symmetric(horizontal: theme.lg, vertical: theme.md),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -118,13 +118,13 @@ class TheoryPanel extends StatelessWidget {
                     Flexible(
                       child: Text(
                         card.title,
-                        style: theme.title(AppPalette.textOnDark, bold: true),
+                        style: theme.title(lockColors.onSurface, bold: true),
                       ),
                     ),
                     if (card.readyMark.isNotEmpty)
                       Text(
                         card.readyMark,
-                        style: theme.title(AppPalette.warning, bold: true),
+                        style: theme.title(lockStatus.warning, bold: true),
                       ),
                   ],
                 ),
@@ -136,24 +136,24 @@ class TheoryPanel extends StatelessWidget {
                       child: Container(
                         width: barWidth,
                         height: 12,
-                        color: AppPalette.ink,
+                        color: lockColors.surface,
                         alignment: Alignment.centerLeft,
                         child: FractionallySizedBox(
                           widthFactor: card.fraction ?? 0,
                           heightFactor: 1,
-                          child: const ColoredBox(color: AppPalette.accent),
+                          child: ColoredBox(color: lockColors.primary),
                         ),
                       ),
                     ),
                     Flexible(
                       child: Text(
                         card.counts,
-                        style: theme.subtitle(AppPalette.textOnDark),
+                        style: theme.subtitle(lockColors.onSurface),
                       ),
                     ),
                   ],
                 ),
-                Text(card.rate, style: theme.body(AppPalette.accent)),
+                Text(card.rate, style: theme.body(lockColors.primary)),
               ],
             ),
           ),

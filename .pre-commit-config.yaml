@@ -46,6 +46,14 @@ repos:
         language: system
         pass_filenames: false
         files: ^(CLAUDE\.md|AGENTS\.md|scripts/test_changed\.sh)$|(^|/)(AndroidManifest\.xml|build\.gradle(\.kts)?|strings\.xml|pubspec\.yaml|repo-contract\.toml|[^/]+\.desktop|package\.json|assets/icon/[^/]+\.png)$|\.(dart|css|scss|html|astro|svelte|vue|tsx|jsx)$
+      # The browser build ([site_app] in repo-contract.toml): AgentReady and
+      # WCAG 2.2 AAA, through the shared gate in utils.
+      - id: agent-ready
+        name: AgentReady (website build output)
+        entry: scripts/check_agent_ready.sh
+        language: system
+        pass_filenames: false
+        files: '^(app/(lib|web|assets)/|app/pubspec\.yaml$|scripts/build_site_app\.sh$|repo-contract\.toml$)'
       - id: plain-docs
         name: plain docs (short words, short lines, active voice, S-V-O)
         entry: scripts/check_plain_docs.sh

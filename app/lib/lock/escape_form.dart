@@ -27,7 +27,7 @@ class EscapeForm extends StatelessWidget {
       children: [
         SizedBox(
           width: theme.xl,
-          child: Text(sign, style: theme.title(AppPalette.mutedOnDark)),
+          child: Text(sign, style: theme.title(lockColors.onSurfaceVariant)),
         ),
         Expanded(
           child: TextField(
@@ -35,8 +35,8 @@ class EscapeForm extends StatelessWidget {
             autofocus: field == WayOutField.reason,
             minLines: lines,
             maxLines: lines,
-            style: theme.body(AppPalette.textOnDark),
-            cursorColor: AppPalette.accent,
+            style: theme.body(lockColors.onSurface),
+            cursorColor: lockColors.primary,
             // The theme draws the field; an empty error line turns a refused
             // one red.
             decoration: InputDecoration(errorText: refused ? '' : null),
@@ -52,12 +52,12 @@ class EscapeForm extends StatelessWidget {
     builder: (context, _) => Container(
       width: 760,
       padding: EdgeInsets.all(theme.md),
-      color: AppPalette.inkRaised1,
+      color: lockColors.surfaceContainer,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         spacing: theme.sm,
         children: [
-          Text(form.budget, style: theme.title(AppPalette.danger)),
+          Text(form.budget, style: theme.title(lockStatus.danger)),
           _field(WayOutField.reason, '✎'),
           _field(WayOutField.onset, '◷'),
           _field(WayOutField.description, '¶', lines: 6),
@@ -66,14 +66,17 @@ class EscapeForm extends StatelessWidget {
             child: Text(
               '${form.written}/${EscapePolicy.reasonLength}',
               style: theme.caption(
-                form.enough ? AppPalette.success : AppPalette.danger,
+                form.enough ? lockStatus.success : lockStatus.danger,
               ),
             ),
           ),
           if (form.recent.isNotEmpty)
-            Text(form.recent, style: theme.caption(AppPalette.mutedOnDark)),
+            Text(
+              form.recent,
+              style: theme.caption(lockColors.onSurfaceVariant),
+            ),
           if (form.failed)
-            Text(Glyph.blind, style: theme.title(AppPalette.danger)),
+            Text(Glyph.blind, style: theme.title(lockStatus.danger)),
           GlyphButton(
             icon: Icons.check,
             tip: 'submit',

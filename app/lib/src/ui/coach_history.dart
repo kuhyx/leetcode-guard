@@ -64,7 +64,7 @@ class ProblemHistoryTile extends StatelessWidget {
               semanticLabel: show(cluster),
             ),
             const SizedBox(width: AppSpacing.sm),
-            Muted(show(p.day)),
+            Flexible(child: Muted(show(p.day))),
           ],
         ),
         // A CLI-only session has neither grades nor an Accepted watch: one

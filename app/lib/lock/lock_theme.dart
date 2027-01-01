@@ -7,6 +7,12 @@ import 'dart:math';
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The lock's colours: those of the dark theme, on every screen.
+final ColorScheme lockColors = buildDarkTheme().colorScheme;
+
+/// The lock's colours of right, careful and wrong.
+const lockStatus = AppStatusColors.standard();
+
 /// The type and the space on one monitor.
 class LockTheme {
   /// A monitor of [height] pixels; a low one gets everything smaller.
@@ -99,16 +105,19 @@ class GlyphButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sign = Icon(icon);
-    return Tooltip(
-      message: tip,
-      waitDuration: const Duration(milliseconds: 500),
-      child: quiet
-          ? OutlinedButton(onPressed: onPressed, child: sign)
-          : FilledButton(
-              onPressed: onPressed,
-              style: tone == null ? null : AppButton.filled(tone!),
-              child: sign,
-            ),
+    // Merged, so the button is spoken by the tip and not left unnamed.
+    return MergeSemantics(
+      child: Tooltip(
+        message: tip,
+        waitDuration: const Duration(milliseconds: 500),
+        child: quiet
+            ? OutlinedButton(onPressed: onPressed, child: sign)
+            : FilledButton(
+                onPressed: onPressed,
+                style: tone == null ? null : AppButton.filled(tone!),
+                child: sign,
+              ),
+      ),
     );
   }
 }

@@ -62,7 +62,15 @@ class _LogDialogState extends State<_LogDialog> {
               ButtonSegment(
                 value: level,
                 // Four diamonds are wider than a third of a phone dialog.
-                label: FittedBox(child: DifficultyMark(level)),
+                label: FittedBox(
+                  child: DifficultyMark(
+                    level,
+                    // The picked segment is filled with the primary colour.
+                    on: level == _level
+                        ? Theme.of(context).colorScheme.onPrimary
+                        : null,
+                  ),
+                ),
               ),
           ],
           selected: {_level},

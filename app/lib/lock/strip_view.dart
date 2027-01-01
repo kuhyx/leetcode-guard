@@ -36,17 +36,15 @@ class StripView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final grid = dotGrid(text.filled, text.hollow, width: stripWidth);
-    final title = text.fastPathDown
-        ? AppPalette.warning
-        : AppPalette.textOnDark;
+    final title = text.fastPathDown ? lockStatus.warning : lockColors.onSurface;
     return ColoredBox(
-      color: AppPalette.inkRaised1,
+      color: lockColors.surfaceContainer,
       child: Column(
         children: [
           SizedBox(height: theme.sm),
           _line(text.title, theme.label(title)),
           if (text.headline.isNotEmpty)
-            _line(text.headline, theme.body(AppPalette.accent)),
+            _line(text.headline, theme.body(lockColors.primary)),
           SizedBox(height: theme.xs),
           if (grid.spots.isEmpty)
             SizedBox(
@@ -54,7 +52,7 @@ class StripView extends StatelessWidget {
               child: Center(
                 child: Text(
                   Glyph.solved,
-                  style: theme.body(AppPalette.mutedOnDark),
+                  style: theme.body(lockColors.onSurfaceVariant),
                 ),
               ),
             )
@@ -109,7 +107,7 @@ class DotPainter extends CustomPainter {
         // The line of a hollow one lies on its edge.
         full ? radius + 1 : radius,
         Paint()
-          ..color = full ? AppPalette.success : AppPalette.mutedOnDark
+          ..color = full ? lockStatus.success : lockColors.onSurfaceVariant
           ..style = full ? PaintingStyle.fill : PaintingStyle.stroke
           ..strokeWidth = 2,
       );

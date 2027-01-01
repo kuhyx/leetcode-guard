@@ -2,7 +2,6 @@
 /// both draw.
 library;
 
-import 'package:design_system/design_system.dart';
 import 'package:leetcode_guard/guard/glyphs.dart';
 import 'package:leetcode_guard/guard/view_data.dart';
 import 'package:leetcode_guard/guard/view_types.dart';
@@ -55,12 +54,12 @@ class LockCard extends StatelessWidget {
           Flexible(
             child: Text(
               model.headline,
-              style: theme.display(AppPalette.textOnDark),
+              style: theme.display(lockColors.onSurface),
             ),
           ),
         ],
       ),
-      _text(model.balanceLine, theme.subtitle(AppPalette.accent)),
+      _text(model.balanceLine, theme.subtitle(lockColors.primary)),
       if (model.screen.card != null || model.screen.unitBar.isNotEmpty)
         PhaseSlot(
           screen: model.screen,
@@ -71,7 +70,7 @@ class LockCard extends StatelessWidget {
       ProblemRows(model: model, theme: theme, hooks: hooks, refused: refused),
       ?status,
       if (model.notes.isNotEmpty)
-        _text(model.notes.join(Glyph.sep), theme.body(AppPalette.warning)),
+        _text(model.notes.join(Glyph.sep), theme.body(lockStatus.warning)),
     ],
   );
 }

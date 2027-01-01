@@ -70,11 +70,19 @@ class _CardPagesState extends State<CardPages> {
                   ChoiceChip(
                     // A text-free section names its chip with its icon.
                     // Anything without an icon falls back to its number.
-                    label: switch (page) {
-                      SectionCard(:final leading?) => leading,
-                      Iconic(:final cardIcon) => cardIcon,
-                      _ => Text('${i + 1}'),
-                    },
+                    // Material's own icon colour is too faint on the chip.
+                    label: IconTheme.merge(
+                      data: IconThemeData(
+                        color: i == index
+                            ? Theme.of(context).colorScheme.onPrimary
+                            : Theme.of(context).colorScheme.onSurface,
+                      ),
+                      child: switch (page) {
+                        SectionCard(:final leading?) => leading,
+                        Iconic(:final cardIcon) => cardIcon,
+                        _ => Text('${i + 1}'),
+                      },
+                    ),
                     selected: i == index,
                     onSelected: (_) => setState(() => _selected = i),
                   ),

@@ -3,7 +3,6 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The heatmap, sized to whatever width it is given.
@@ -55,7 +54,7 @@ class Heatmap extends StatelessWidget {
               start: start(today),
               cell: cell,
               empty: scheme.surfaceContainerHighest,
-              ink: AppPalette.accent,
+              ink: scheme.primary,
             ),
           ),
         ),

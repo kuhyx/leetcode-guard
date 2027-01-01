@@ -29,7 +29,8 @@ List<Widget> problemGrid(
 }) {
   if (problems == null) return const [Muted(kUnknown)];
   if (problems.isEmpty) return const [Muted(kNoneRecorded)];
-  final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+  final scheme = Theme.of(context).colorScheme;
+  final muted = scheme.onSurfaceVariant;
   return [
     Padding(
       // The rows are cards: the heads line up with what is inside them.
@@ -54,7 +55,7 @@ List<Widget> problemGrid(
             child: Text('${i + 1}', style: TextStyle(color: muted)),
           ),
           [
-            _oneShot(p.oneShot, muted),
+            _oneShot(p.oneShot, scheme.primary, muted),
             _phase(p.afterTheory, muted),
             Text(show(p.tries)),
             Text(show(p.minutes)),
@@ -78,12 +79,8 @@ Widget _cells(Widget first, List<Widget> cells) => Row(
   ],
 );
 
-Widget _oneShot(bool oneShot, Color muted) => oneShot
-    ? const Icon(
-        kOneShotIcon,
-        color: AppPalette.accent,
-        semanticLabel: 'One-shot',
-      )
+Widget _oneShot(bool oneShot, Color mark, Color muted) => oneShot
+    ? Icon(kOneShotIcon, color: mark, semanticLabel: 'One-shot')
     : Icon(Icons.remove, color: muted, semanticLabel: 'Not one-shot');
 
 Widget _phase(bool? afterTheory, Color muted) => switch (afterTheory) {

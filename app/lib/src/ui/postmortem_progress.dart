@@ -113,10 +113,14 @@ class _CardState extends State<PostmortemProgressCard> {
   Widget build(BuildContext context) {
     final p = widget.progress;
     final now = widget.now();
+    final scheme = Theme.of(context).colorScheme;
     final (icon, colour) = switch (p.state) {
-      PostmortemState.running => (Icons.hourglass_top, AppPalette.accent),
-      PostmortemState.failed => (Icons.error_outline, AppPalette.danger),
-      _ => (Icons.task_alt, AppPalette.success),
+      PostmortemState.running => (Icons.hourglass_top, scheme.primary),
+      PostmortemState.failed => (
+        Icons.error_outline,
+        context.statusColors.danger,
+      ),
+      _ => (Icons.task_alt, context.statusColors.success),
     };
     return SectionCard(
       key: const Key('pm-progress'),
@@ -161,7 +165,8 @@ class _Stages extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    final scheme = Theme.of(context).colorScheme;
+    final muted = scheme.onSurfaceVariant;
     final at = p.stage?.index;
     final finished = p.state == PostmortemState.done;
     return Row(
@@ -177,9 +182,9 @@ class _Stages extends StatelessWidget {
                 key: Key('pm-stage-${stage.name}'),
                 semanticLabel: word,
                 color: finished || (at != null && stage.index < at)
-                    ? AppPalette.success
+                    ? context.statusColors.success
                     : stage.index == at
-                    ? AppPalette.accent
+                    ? scheme.primary
                     : muted,
               ),
             ),
@@ -250,7 +255,7 @@ class _Times extends StatelessWidget {
               Text(
                 '+${clockOf(over)}',
                 key: const Key('pm-progress-over'),
-                style: const TextStyle(color: AppPalette.warning),
+                style: TextStyle(color: context.statusColors.warning),
               ),
             ],
           ],

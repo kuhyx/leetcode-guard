@@ -137,13 +137,15 @@ class DatedRow extends StatelessWidget {
         children: [
           Icon(Icons.check_circle_outline, size: 20, color: muted),
           const SizedBox(width: AppSpacing.sm),
-          Text(date, style: TextStyle(color: muted)),
-          const SizedBox(width: AppSpacing.md),
+          // Big text: the value goes under the date instead of off the screen.
           Expanded(
-            child: Text(
-              value,
-              key: const Key('value'),
-              textAlign: TextAlign.end,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: AppSpacing.md,
+              children: [
+                Text(date, style: TextStyle(color: muted)),
+                Text(value, key: const Key('value')),
+              ],
             ),
           ),
         ],

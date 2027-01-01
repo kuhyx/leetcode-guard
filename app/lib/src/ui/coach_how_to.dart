@@ -172,7 +172,13 @@ class _CommandRow extends StatelessWidget {
         Icon(Icons.terminal, size: 18, semanticLabel: show(entry.meaning)),
         const SizedBox(width: AppSpacing.sm),
         Expanded(
-          child: SelectableText(show(entry.command), style: monoStyle(context)),
+          child: Text(show(entry.command), style: monoStyle(context)),
+        ),
+        // A button, not a selection: a line of text is too small a target.
+        IconButton(
+          icon: const Icon(Icons.copy, semanticLabel: 'Copy command'),
+          onPressed: () =>
+              Clipboard.setData(ClipboardData(text: show(entry.command))),
         ),
       ],
     ),

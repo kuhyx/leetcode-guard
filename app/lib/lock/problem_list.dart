@@ -3,7 +3,6 @@ library;
 
 import 'dart:math';
 
-import 'package:design_system/design_system.dart';
 import 'package:leetcode_guard/guard/glyphs.dart';
 import 'package:leetcode_guard/guard/view_data.dart';
 import 'package:leetcode_guard/guard/view_types.dart';
@@ -105,7 +104,7 @@ class _ProblemRowsState extends State<ProblemRows> {
     final ViewModel(:problems, :screen) = widget.model;
     final theme = widget.theme;
     // Two lines of the title, at whatever size the phone's text is set to.
-    final title = theme.subtitle(AppPalette.textOnDark).fontSize!;
+    final title = theme.subtitle(lockColors.onSurface).fontSize!;
     final row = MediaQuery.sizeOf(context).width < narrowWidth
         ? max(
             theme.row,
@@ -136,7 +135,7 @@ class _ProblemRowsState extends State<ProblemRows> {
           ? Center(
               child: Text(
                 '${Glyph.any}  ${Glyph.credit}',
-                style: theme.subtitle(AppPalette.mutedOnDark),
+                style: theme.subtitle(lockColors.onSurfaceVariant),
               ),
             )
           : Scrollbar(
@@ -193,10 +192,10 @@ class ProblemRow extends StatelessWidget {
   final bool rework;
 
   static Color _colour(String difficulty) => switch (difficulty) {
-    'Easy' => AppPalette.success,
-    'Medium' => AppPalette.warning,
-    'Hard' => AppPalette.danger,
-    _ => AppPalette.mutedOnDark,
+    'Easy' => lockStatus.success,
+    'Medium' => lockStatus.warning,
+    'Hard' => lockStatus.danger,
+    _ => lockColors.onSurfaceVariant,
   };
 
   @override
@@ -214,7 +213,7 @@ class ProblemRow extends StatelessWidget {
               // Two on a phone: one cut two titles down to the same word.
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: theme.subtitle(AppPalette.textOnDark),
+              style: theme.subtitle(lockColors.onSurface),
             ),
           ),
           Padding(

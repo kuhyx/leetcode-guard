@@ -38,10 +38,16 @@ List<Widget> cardChips(
             key: Key('pm-card-$i'),
             tooltip: kChangeGlyphs[card.change]!.$2,
             showCheckmark: false,
-            label: Icon(
-              kChangeGlyphs[card.change]!.$1,
-              size: AppSpacing.md + 2,
-              semanticLabel: kChangeGlyphs[card.change]!.$2,
+            // Material's own icon colour is too faint on the chip.
+            label: Builder(
+              builder: (context) => Icon(
+                kChangeGlyphs[card.change]!.$1,
+                size: AppSpacing.md + 2,
+                color: i == selected
+                    ? Theme.of(context).colorScheme.onPrimary
+                    : Theme.of(context).colorScheme.onSurface,
+                semanticLabel: kChangeGlyphs[card.change]!.$2,
+              ),
             ),
             selected: i == selected,
             onSelected: (_) => onTap(i),

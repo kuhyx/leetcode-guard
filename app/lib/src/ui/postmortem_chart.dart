@@ -86,7 +86,7 @@ class _Bar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final rate = unit.post;
     final fraction = rate?.fraction;
-    final ink = AppPalette.accent.withValues(alpha: selected ? 1 : 0.45);
+    final ink = scheme.primary.withValues(alpha: selected ? 1 : 0.45);
     final label = rate == null ? kUnknown : '${rate.k}/${rate.n}';
     return Semantics(
       button: true,

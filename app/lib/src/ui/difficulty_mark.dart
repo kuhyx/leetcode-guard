@@ -17,13 +17,16 @@ const kLevelWeight = {'Easy': 1, 'Medium': 2, 'Hard': 4};
 /// The diamonds for [level], spoken as [semanticLabel] (default: the level).
 class DifficultyMark extends StatelessWidget {
   /// Creates the mark.
-  const new(this.level, {this.semanticLabel, super.key});
+  const new(this.level, {this.semanticLabel, this.on, super.key});
 
   /// A [kLevels] key.
   final String level;
 
   /// What a screen reader says instead of the diamonds.
   final String? semanticLabel;
+
+  /// The diamonds' colour where the level's own would not be seen.
+  final Color? on;
 
   /// The level's colour: a fill, never text on the page.
   static Color color(BuildContext context, String level) {
@@ -47,7 +50,7 @@ class DifficultyMark extends StatelessWidget {
             Icon(
               Icons.diamond,
               size: AppSpacing.md,
-              color: color(context, level),
+              color: on ?? color(context, level),
             ),
         ],
       ),

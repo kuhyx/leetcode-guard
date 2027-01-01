@@ -47,10 +47,10 @@ class Reveal extends StatelessWidget {
               padding: const EdgeInsets.only(top: AppSpacing.xs),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     kOneShotIcon,
                     size: AppSpacing.md,
-                    color: AppPalette.accent,
+                    color: theme.colorScheme.primary,
                     semanticLabel: 'One-shot solve',
                   ),
                   const SizedBox(width: AppSpacing.xs),

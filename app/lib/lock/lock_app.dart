@@ -22,13 +22,12 @@ class LockApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     color: Colors.black,
     theme: buildDarkTheme(),
-    home: MediaQuery.withNoTextScaling(
-      child: Scaffold(
-        backgroundColor: Colors.black,
-        body: ListenableBuilder(
-          listenable: window,
-          builder: (context, _) => _content(context),
-        ),
+    // The lock is shrunk to its monitor when large text would not fit it.
+    home: Scaffold(
+      backgroundColor: Colors.black,
+      body: ListenableBuilder(
+        listenable: window,
+        builder: (context, _) => _content(context),
       ),
     ),
   );

@@ -186,7 +186,7 @@ class _FetchedAt extends StatelessWidget {
           semanticLabel: 'Profile read at',
         ),
         const SizedBox(width: AppSpacing.xs),
-        Muted(at),
+        Flexible(child: Muted(at)),
       ],
     );
   }
