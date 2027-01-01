@@ -165,5 +165,5 @@ deploy from the working tree.
 - nightly: `scripts/nightly.sh`
 - test-changed: `scripts/test_changed.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)
-- coverage: n/a: dropped (kuhy, 2026-11-27)
-- coverage-gaps: n/a: dropped (kuhy, 2026-11-27)
+- coverage: `python3 -m pytest -q --cov --cov-branch --cov-report=xml`
+- coverage-gaps: `coverage-gaps coverage.xml`

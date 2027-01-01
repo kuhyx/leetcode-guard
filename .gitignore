@@ -25,3 +25,4 @@ pool_cache.json
 statements_cache.json
 escape_history*.json
 network_incidents*.json
+coverage.xml
