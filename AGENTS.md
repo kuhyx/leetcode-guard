@@ -141,6 +141,8 @@ it only when `setxkbmap -query` shows `srvrkeys:none` gone or an input device ch
 Tests and lint are necessary but not sufficient: a mock hides a released grab (2026-08-05). After a change of
 the lock run `scripts/verify_dart_lock.sh`: a real lock on its own Xvfb, held, freed for study, and freed again
 after a restart. Never `pkill -f leetcode_guard`: it matches the shell running it, and a real lock.
+After a change of the runner (`app/linux/runner/`) or of Flutter: `scripts/verify_dark_monitors.sh` (15 s, in a headless
+gamescope): no frame may wait for a sleeping monitor (`perf.slow lock.frame`). `--old` shows the fault.
 
 **Fixtures asserting LeetCode's behaviour need a live check** (a wrong belief once made a green suite
 and a broken product). `scripts/leetcode_shapes.sh` asks the real LeetCode and
