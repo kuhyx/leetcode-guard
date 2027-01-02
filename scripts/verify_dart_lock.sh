@@ -34,8 +34,7 @@ readonly DRAW_SECONDS=30
 readonly GRAB_TENTHS=100
 # Longer than the pause after which a lost grab is taken again.
 readonly SETTLE_SECONDS=3
-# An orange button: this colour over at least so many pixels of one row.
-readonly -a BUTTON_COLOUR=(184 134 46)
+# A filled button: the accent over at least so many pixels of one row.
 readonly BUTTON_WIDTH=20
 failed=0
 server=""
@@ -116,7 +115,22 @@ stop_sampling() {
 # Enough samples in the file $1 to mean something, and none of them held.
 never_held() { (($(wc -l <"$1") >= 20)) && ! grep -q held "$1"; }
 
-# Clicks the topmost orange button in the picture $1.
+# Red, green and blue of the accent in the design_system that the app pins: a
+# copy of the number here would go stale with the next change of the theme.
+accent() {
+    python3 - "${BASH_SOURCE[0]%/*}/../app/.dart_tool/package_config.json" <<'PY'
+import json, pathlib, re, sys
+
+config = pathlib.Path(sys.argv[1]).resolve()
+roots = {p["name"]: p["rootUri"] for p in json.loads(config.read_text())["packages"]}
+root = pathlib.Path(roots["design_system"].removeprefix("file://"))
+tokens = (config.parent / root / "lib/src/tokens.dart").read_text()
+rgb = re.search(r"Color accent = Color\(0xFF([0-9A-F]{6})\)", tokens)[1]
+print(*bytes.fromhex(rgb))
+PY
+}
+
+# Clicks the topmost filled button in the picture $1.
 click_button() {
     local at
     at="$(magick "$WORK/$1.png" -depth 8 rgb:- | python3 -c '
@@ -185,6 +199,13 @@ for tool in Xvfb xdotool import identify magick setxkbmap python3 gcc; do
         exit 1
     }
 done
+
+read -ra BUTTON_COLOUR <<<"$(accent)"
+((${#BUTTON_COLOUR[@]} == 3)) || {
+    echo "verify_dart_lock: no accent found: run 'flutter pub get' in app/" >&2
+    exit 1
+}
+readonly BUTTON_COLOUR
 
 mkdir -m 700 "$WORK/home" "$WORK/run" "$WORK/bin"
 # The browser of this check only notes the page. No unit of systemd is made.
