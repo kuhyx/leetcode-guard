@@ -1,7 +1,7 @@
 /// The coach's one icon vocabulary (textgate, 2026-11-08: no painted
 /// words). Each glyph keeps its old wording as the spoken label only: the
 /// stepper, the step body, the Coach-tab history and the how-to card all
-/// draw a step with the same shape, and a grade with the same pill.
+/// draw a step with the same shape, and a grade with the same mark.
 library;
 
 import 'package:leetcode_guard/src/coach/controller.dart';
@@ -63,7 +63,7 @@ int? stepNumberOf(String? name) {
   return null;
 }
 
-/// Grade shapes: a check, a half disc, a cross (the colour is the pill's).
+/// Grade shapes: a check, a half disc, a cross (the colour is the tone's).
 IconData gradeIcon(Grade grade) => switch (grade) {
   Grade.pass => Icons.check,
   Grade.partial => Icons.contrast,

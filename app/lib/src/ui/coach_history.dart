@@ -2,7 +2,7 @@
 /// session's four grades, the Accepted and the highest hint rung.
 ///
 /// No words (textgate): the slug and the day are data; the cluster is its
-/// glyph; each graded step is its mark plus the grade pill, a forced or an
+/// glyph; each graded step is its mark plus the grade shape, a forced or an
 /// unchecked mark and the try count; the rest are glyphs with ✓ / ✗ / the
 /// rung code. The old sentences are the spoken labels.
 library;
@@ -103,7 +103,7 @@ class ProblemHistoryTile extends StatelessWidget {
   }
 }
 
-/// One graded step: its mark, then the grade pill (or `–` when it was
+/// One graded step: its mark, then the grade shape (or `–` when it was
 /// never graded, `?` when unreadable), forced / unchecked marks, tries.
 class _GradeRow extends StatelessWidget {
   const new(this.n, this.g, {super.key});

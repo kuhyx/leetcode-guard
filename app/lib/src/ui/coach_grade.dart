@@ -16,8 +16,7 @@ import 'package:leetcode_guard/src/ui/coach_glyphs.dart';
 import 'package:leetcode_guard/src/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The grade badge: a filled pill holding the grade's shape in `on-fill`
-/// (never near-white on a status fill, which fails contrast).
+/// The grade: its shape in the colour of its tone.
 class GradeBadge extends StatelessWidget {
   /// Creates the badge for [grade].
   const new(this.grade, {super.key});
@@ -27,14 +26,14 @@ class GradeBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppPill.icon(
+    return Icon(
       gradeIcon(grade),
-      label: grade.name,
-      tone: switch (grade) {
-        Grade.pass => AppPillTone.success,
-        Grade.partial => AppPillTone.warning,
-        Grade.fail => AppPillTone.danger,
-      },
+      color: (switch (grade) {
+        Grade.pass => AppTone.success,
+        Grade.partial => AppTone.warning,
+        Grade.fail => AppTone.danger,
+      }).iconColor(Theme.of(context).colorScheme),
+      semanticLabel: grade.name,
     );
   }
 }
