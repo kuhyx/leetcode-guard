@@ -75,7 +75,7 @@ void main() {
         .cast<Map<String, dynamic>>()
         .where((row) => row['offset'] == offset)
         .toList();
-    expect(rows, isNotEmpty, reason: 'run in UTC or Europe/Warsaw');
+    expect(rows, isNotEmpty, reason: 'flutter_test_config.dart sets the zone');
     for (final row in rows) {
       final home = tempHome();
       put(home.data('other'), '');
