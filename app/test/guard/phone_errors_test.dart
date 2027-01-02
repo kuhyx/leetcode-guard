@@ -7,11 +7,17 @@ import 'golden.dart';
 import 'home.dart';
 
 // The golden times are written in UTC; the status shows local ones.
-String _local(String line) =>
-    line.replaceFirstMapped(RegExp(r'^  (\d{4}-\d\d-\d\d \d\d:\d\d)'), (match) {
-      final here = DateTime.parse('${match[1]}Z').toLocal();
-      return '  ${here.toString().substring(0, 16)}';
-    });
+String _local(String line) => line
+    .replaceFirstMapped(
+      RegExp(r'^  (\d{4}-\d\d-\d\d \d\d:\d\d)'),
+      (match) => '  ${_here('${match[1]}Z').substring(0, 16)}',
+    )
+    .replaceFirstMapped(
+      RegExp(r' since (\d{4}-\d\d-\d\d)  \['),
+      (match) => ' since ${_here('${match[1]} 00:00Z').substring(0, 10)}  [',
+    );
+
+String _here(String utc) => '${DateTime.parse(utc).toLocal()}';
 
 void main() {
   test('parses, mirrors and shows as Python does', () {
@@ -71,6 +77,29 @@ void main() {
     writePhoneMirror(path, errors, {});
     expect(phoneErrorLines(path, DateTime.utc(2026, 12, 25, 12)), isEmpty);
     expect(log, hasLength(4));
+  });
+
+  test('the count names its first day, unless that cannot be read', () {
+    final log = catchLog();
+    final path = phoneErrorsFile(tempHome());
+    final errors = parsePhoneErrors({
+      'd': {
+        'errors': [
+          for (final first in ['2026-10-28T12:00:00Z', 'once'])
+            {
+              'message': 'm',
+              'first_seen': first,
+              'last_seen': '2026-12-25T10:00:00Z',
+              'count': 113,
+            },
+        ],
+      },
+    });
+    writePhoneMirror(path, errors, {});
+    final lines = phoneErrorLines(path, DateTime.utc(2026, 12, 25, 12));
+    expect(lines[1], endsWith('  m  x113 since 2026-10-28  [d]'));
+    expect(lines[2], endsWith('  m  x113  [d]'));
+    expect(log, ['phone error has an unreadable first-seen: once']);
   });
 
   test('a mirror that cannot be written is only logged', () {

@@ -174,7 +174,7 @@ final _moment = RegExp(
 );
 
 /// [text] as a moment; null when it cannot be read or has no time zone.
-DateTime? _seen(String text) {
+DateTime? _seen(String text, {String which = 'last'}) {
   final match = _moment.firstMatch(text);
   if (match != null) {
     int part(int group) => int.parse(match[group] ?? '0');
@@ -204,7 +204,7 @@ DateTime? _seen(String text) {
       return match[9] == '-' ? wall.add(offset) : wall.subtract(offset);
     }
   }
-  guardLog('phone error has an unreadable last-seen: $text');
+  guardLog('phone error has an unreadable $which-seen: $text');
   return null;
 }
 
@@ -223,7 +223,7 @@ List<String> phoneErrorLines(String path, DateTime now) {
     return newest != 0 ? newest : a.$2 - b.$2;
   });
   return [
-    'phone errors (last 7 days):',
+    'phone errors (seen in the last 7 days):',
     for (final (seen, _, error) in recent) _line(seen, error),
   ];
 }
@@ -231,5 +231,10 @@ List<String> phoneErrorLines(String path, DateTime now) {
 String _line(DateTime seen, PhoneError error) {
   final when = isoLocal(seen).substring(0, 16).replaceFirst('T', ' ');
   final device = String.fromCharCodes(error.device.runes.take(8));
-  return '  $when  ${error.message}  x${_text(error.count)}  [$device]';
+  // The count runs from the first time on, not over the days of the heading.
+  final first = switch (_seen(error.firstSeen, which: 'first')) {
+    final first? => ' since ${isoLocal(first).substring(0, 10)}',
+    null => '',
+  };
+  return '  $when  ${error.message}  x${_text(error.count)}$first  [$device]';
 }
