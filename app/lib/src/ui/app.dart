@@ -73,6 +73,7 @@ class LeetGuardApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+    builder: ClearFocus.builder,
     navigatorKey: navigatorKey,
     // The app's proper noun, for the OS task switcher only (settled).
     title: 'LeetGuard',

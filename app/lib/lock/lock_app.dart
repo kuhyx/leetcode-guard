@@ -19,6 +19,7 @@ class LockApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+    builder: ClearFocus.builder,
     debugShowCheckedModeBanner: false,
     color: Colors.black,
     theme: buildDarkTheme(),

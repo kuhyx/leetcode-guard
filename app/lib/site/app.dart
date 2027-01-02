@@ -36,6 +36,7 @@ class SiteGuardApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+    builder: ClearFocus.builder,
     title: 'LeetGuard',
     debugShowCheckedModeBanner: false,
     theme: buildLightTheme(),
