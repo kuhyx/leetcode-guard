@@ -29,7 +29,7 @@ typedef TutorRunner = Future<({int code, String output})> Function(
   String cwd,
 );
 
-/// The tutor call for [unit] and where to run it. `LCG_TUTOR_PYTHON` and
+/// The tutor call for [unit] and where to run it. `LCG_TUTOR_PROGRAM` and
 /// `LCG_TUTOR_DIR` override what `tutor.service` runs.
 ({List<String> argv, String cwd}) tutorCommand(
   String unit, [
@@ -42,10 +42,11 @@ typedef TutorRunner = Future<({int code, String output})> Function(
     return set == null || set.isEmpty ? '$home/$fallback' : set;
   }
 
-  final python = or('LCG_TUTOR_PYTHON', 'src/tutor/.venv/bin/python');
+  const live = '.local/lib/tutor-live/current';
+  final program = or('LCG_TUTOR_PROGRAM', '$live/scripts/tutor_program.sh');
   return (
-    argv: [python, '-m', 'tutor', 'postmortem', unit, '--dry-run'],
-    cwd: or('LCG_TUTOR_DIR', '.local/lib/tutor-live/current'),
+    argv: [program, 'postmortem', unit, '--dry-run'],
+    cwd: or('LCG_TUTOR_DIR', live),
   );
 }
 

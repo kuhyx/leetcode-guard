@@ -67,7 +67,7 @@ void main() {
   });
 
   test('without a given environment the real one is read', () {
-    expect(tutorCommand('arrays').argv[4], 'arrays');
+    expect(tutorCommand('arrays').argv[2], 'arrays');
   });
 
   test('a tutor that cannot start or does not answer fails', () async {
@@ -161,7 +161,7 @@ void main() {
       say: said.add,
       keyPath: '${home.home}/key',
       environment: {'HOME': home.home},
-      runner: (argv, cwd) async => (code: 75, output: 'pending ${argv[4]}'),
+      runner: (argv, cwd) async => (code: 75, output: 'pending ${argv[2]}'),
     );
     // The signed pool and curriculum of the unit goldens.
     final parts = golden('theory').cast<Map<String, dynamic>>();
