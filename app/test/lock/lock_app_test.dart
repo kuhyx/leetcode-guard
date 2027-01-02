@@ -63,9 +63,6 @@ void main() {
     expect(tester.takeException(), isNull);
   }
 
-  AppButtonTone? toneOf(WidgetTester tester, IconData icon) =>
-      tester.widget<GlyphButton>(find.widgetWithIcon(GlyphButton, icon)).tone;
-
   testWidgets('the way out is there before anything else', (tester) async {
     await open(tester);
     expect(find.textContaining('Ctrl+Alt+F2 ⊘'), findsOne);
@@ -170,10 +167,9 @@ void main() {
     await show(tester, window);
     await tester.tap(find.byIcon(Icons.play_arrow));
     expect(did, ['learn /learn/a/b']);
-    expect(toneOf(tester, Icons.play_arrow), isNull);
     window.paint(shown(screen: theory(Glyph.noEntry, mark: '◌')));
     await show(tester, window);
-    expect(toneOf(tester, Icons.block), AppButtonTone.danger);
+    expect(find.widgetWithIcon(GlyphButton, Icons.block), findsOne);
     expect(find.text('◌'), findsOne);
   });
 

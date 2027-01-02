@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Asks before [action] (its icon, large and in the danger hue): a cross
-/// keeps things as they are, a check in the danger hue goes ahead. Escape
+/// keeps things as they are, the gold check goes ahead. Escape
 /// and a tap outside are "no"; the cross has focus, so a reflexive Return
 /// does not confirm. [semanticLabel] is spoken, never painted.
 Future<bool> confirmAction(
@@ -45,7 +45,6 @@ Future<bool> confirmAction(
             ),
             FilledButton(
               key: confirmKey,
-              style: AppButton.filled(AppButtonTone.danger),
               onPressed: () => close(yes: true),
               child: Icon(Icons.check, semanticLabel: semanticLabel),
             ),

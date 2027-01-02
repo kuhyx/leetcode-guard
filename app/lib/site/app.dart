@@ -115,7 +115,6 @@ class _ShellState extends State<_Shell> {
           Tooltip(
             message: 'Replace',
             child: FilledButton(
-              style: AppButton.filled(AppButtonTone.danger),
               onPressed: () => Navigator.of(context).pop(true),
               child: const Icon(Icons.check, semanticLabel: 'Replace'),
             ),

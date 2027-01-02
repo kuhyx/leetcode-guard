@@ -2,7 +2,6 @@
 /// or the unit whose problems are shown.
 library;
 
-import 'package:design_system/design_system.dart';
 import 'package:leetcode_guard/guard/glyphs.dart';
 import 'package:leetcode_guard/guard/view_data.dart';
 import 'package:leetcode_guard/lock/lock_theme.dart';
@@ -164,8 +163,6 @@ class TheoryPanel extends StatelessWidget {
                   ? Icons.link_off
                   : _icon(card.button),
               tip: 'learn',
-              // The tutor could not be opened: that stays in sight.
-              tone: card.button == Glyph.noEntry ? AppButtonTone.danger : null,
               onPressed: () => learn(route),
             ),
         ],

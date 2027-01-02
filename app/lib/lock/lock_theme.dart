@@ -82,7 +82,6 @@ class GlyphButton extends StatelessWidget {
     required this.icon,
     required this.tip,
     required this.onPressed,
-    this.tone,
     this.quiet = false,
     super.key,
   });
@@ -92,9 +91,6 @@ class GlyphButton extends StatelessWidget {
 
   /// The word.
   final String tip;
-
-  /// What the button means when it is not a plain action.
-  final AppButtonTone? tone;
 
   /// Whether it is the other action of a pair, without the gold.
   final bool quiet;
@@ -112,11 +108,7 @@ class GlyphButton extends StatelessWidget {
         waitDuration: const Duration(milliseconds: 500),
         child: quiet
             ? OutlinedButton(onPressed: onPressed, child: sign)
-            : FilledButton(
-                onPressed: onPressed,
-                style: tone == null ? null : AppButton.filled(tone!),
-                child: sign,
-              ),
+            : FilledButton(onPressed: onPressed, child: sign),
       ),
     );
   }

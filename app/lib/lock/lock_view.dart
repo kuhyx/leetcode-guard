@@ -1,7 +1,6 @@
 /// The whole lock on one monitor.
 library;
 
-import 'package:design_system/design_system.dart';
 import 'package:kuhy_credit/kuhy_credit.dart';
 import 'package:leetcode_guard/guard/breakglass.dart';
 import 'package:leetcode_guard/guard/view_model.dart';
@@ -74,7 +73,7 @@ class LockView extends StatelessWidget {
               child: GlyphButton(
                 icon: Icons.close,
                 tip: 'close',
-                tone: AppButtonTone.danger,
+                quiet: true,
                 onPressed: close,
               ),
             ),
@@ -146,7 +145,7 @@ class _Column extends StatelessWidget {
           GlyphButton(
             icon: Icons.logout,
             tip: 'escape',
-            tone: AppButtonTone.danger,
+            quiet: true,
             onPressed: escape,
           ),
       ],

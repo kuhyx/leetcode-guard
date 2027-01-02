@@ -1,7 +1,6 @@
 /// Draws the form of a way out over the lock.
 library;
 
-import 'package:design_system/design_system.dart';
 import 'package:leetcode_guard/guard/escape_tracker.dart';
 import 'package:leetcode_guard/guard/glyphs.dart';
 import 'package:leetcode_guard/lock/lock_theme.dart';
@@ -77,12 +76,7 @@ class EscapeForm extends StatelessWidget {
             ),
           if (form.failed)
             Text(Glyph.blind, style: theme.title(lockStatus.danger)),
-          GlyphButton(
-            icon: Icons.check,
-            tip: 'submit',
-            tone: AppButtonTone.warning,
-            onPressed: form.submit,
-          ),
+          GlyphButton(icon: Icons.check, tip: 'submit', onPressed: form.submit),
         ],
       ),
     ),
