@@ -22,6 +22,7 @@ import 'package:leetcode_guard/src/ui/postmortem_tab.dart';
 import 'package:leetcode_guard/src/ui/profile_tab.dart';
 import 'package:leetcode_guard/src/ui/stale_row.dart';
 import 'package:leetcode_guard/src/ui/status_health.dart';
+import 'package:leetcode_guard/src/ui/symbol_fonts.dart';
 import 'package:leetcode_guard/src/ui/tabs.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -78,8 +79,8 @@ class LeetGuardApp extends StatelessWidget {
     // The app's proper noun, for the OS task switcher only (settled).
     title: 'LeetGuard',
     debugShowCheckedModeBanner: false,
-    theme: buildLightTheme(),
-    darkTheme: buildDarkTheme(),
+    theme: withSymbolFonts(buildLightTheme()),
+    darkTheme: withSymbolFonts(buildDarkTheme()),
     navigatorObservers: [
       if (errors case final errors?) AppErrorsRouteObserver(errors),
     ],

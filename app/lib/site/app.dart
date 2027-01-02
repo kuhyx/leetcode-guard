@@ -20,6 +20,7 @@ import 'package:leetcode_guard/src/ui/projection_section.dart';
 import 'package:leetcode_guard/src/ui/status_days.dart';
 import 'package:leetcode_guard/src/ui/status_glyphs.dart';
 import 'package:leetcode_guard/src/ui/status_sections.dart';
+import 'package:leetcode_guard/src/ui/symbol_fonts.dart';
 import 'package:leetcode_guard/src/ui/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,8 +40,8 @@ class SiteGuardApp extends StatelessWidget {
     builder: ClearFocus.builder,
     title: 'LeetGuard',
     debugShowCheckedModeBanner: false,
-    theme: buildLightTheme(),
-    darkTheme: buildDarkTheme(),
+    theme: withSymbolFonts(buildLightTheme()),
+    darkTheme: withSymbolFonts(buildDarkTheme()),
     home: _Shell(store, controller),
   );
 }

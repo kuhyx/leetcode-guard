@@ -5,6 +5,7 @@ library;
 import 'dart:math';
 
 import 'package:design_system/design_system.dart';
+import 'package:leetcode_guard/src/ui/symbol_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The lock's colours: those of the dark theme, on every screen.
@@ -23,7 +24,7 @@ class LockTheme {
   TextStyle _type(double size, Color color, {bool bold = false}) => TextStyle(
     fontFamily: 'Arial',
     // Else the arrows come from the colour emoji font.
-    fontFamilyFallback: const ['DejaVu Sans', 'DejaVuSansMono'],
+    fontFamilyFallback: const ['DejaVu Sans', ...kSymbolFonts],
     fontSize: max(11, (size * _scale).roundToDouble()),
     fontWeight: bold ? FontWeight.bold : FontWeight.normal,
     color: color,

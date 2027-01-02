@@ -103,6 +103,15 @@ flutter:
     - family: DejaVuSansMono
       fonts:
         - asset: assets/fonts/DejaVuSansMono.ttf
+    # The symbols DejaVu Sans Mono lacks, cut out with fontTools.subset:
+    # U+23F1 2630 26BF of Noto Sans Symbols 2 (OFL) and U+27F3 of DejaVu Sans
+    # (the license of DejaVu Sans Mono). symbol_fonts_test.dart finds a gap.
+    - family: NotoSansSymbols2
+      fonts:
+        - asset: assets/fonts/NotoSansSymbols2-subset.ttf
+    - family: DejaVuSansSymbols
+      fonts:
+        - asset: assets/fonts/DejaVuSans-subset.ttf
 
 # The shared icon family (python_pkg/app_icons in testsAndMisc, key
 # leetcode_guard): charcoal field, </> glyph in the family accent.
