@@ -4,3 +4,5 @@
 # no global state behind.
 # buildlock: one-bundle-coverage
 # The same for `flutter test --coverage`: the wrapper runs all files as one program.
+# buildlock: files-per-part=18
+# A test shard has 69 files. One tester runs them on one thread in 33 to 43 s; cut in three they take 13 to 21 s.
