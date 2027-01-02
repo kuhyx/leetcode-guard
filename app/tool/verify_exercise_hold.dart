@@ -11,8 +11,9 @@ import 'dart:io';
 
 import 'src/hidden_desk.dart';
 
-Future<void> main() =>
-    runChecks((desk) async => [...await _holds(desk), ...await _tutor(desk)]);
+Future<void> main() => runChecks([
+  (desk) async => [...await _holds(desk), ...await _tutor(desk)],
+]);
 
 const Place _inSight = ('exercise', true);
 const Place _aside = ('held', false);

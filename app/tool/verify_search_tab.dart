@@ -3,7 +3,7 @@
 ///     dart build cli -t bin/exercise_hold.dart -o build/hold
 ///     dart tool/verify_search_tab.dart
 ///
-/// A hidden desktop, the built `exercise_hold`, and the real
+/// Hidden desktops, the built `exercise_hold`, and the real
 /// `/usr/bin/chromium` with the policy of `lib/hold/search_tab.dart`. Types
 /// addresses into it and reads the title of its window. Needs the network.
 library;
@@ -36,7 +36,16 @@ const Map<String, String> _shut = {
   'data:text/html,<title>hello</title>x': 'data:text/html,',
 };
 
-Future<void> main() => runChecks(_checks, standInSearch: false);
+/// The pages load slowly, so three desktops share them.
+Future<void> main() {
+  final shut = _shut.entries.toList();
+  final half = shut.length ~/ 2;
+  return runChecks([
+    _opens,
+    (desk) => _blocks(desk, shut.take(half)),
+    (desk) => _blocks(desk, shut.skip(half)),
+  ], standInSearch: false);
+}
 
 /// The title of every window of the extra tab.
 List<String> _titles(Desk desk) => [
@@ -94,17 +103,53 @@ Future<bool> _link(Desk desk) async {
   return false;
 }
 
-Future<List<Check>> _checks(Desk desk) async {
+/// Takes the screen and opens the extra tab.
+Future<(Process, List<Check>)> _start(Desk desk) async {
   final hold = await desk.hold(['--url', url]);
   final seen = <Check>[('takes the screen', await desk.waitHeld())];
   await desk.keys(['ctrl+t']);
   seen.add(('Ctrl+T opens the search page', await _shows(desk, 'DuckDuckGo')));
   await pause(2000);
+  return (hold, seen);
+}
+
+/// What opens, a new tab, a link, and the end of the hold.
+Future<List<Check>> _opens(Desk desk) async {
+  final (hold, seen) = await _start(desk);
   for (final MapEntry(key: address, value: word) in _open.entries) {
     await _go(desk, address);
-    seen.add(('opens: $address', await _shows(desk, word)));
+    var opens = await _shows(desk, word);
+    if (!opens) {
+      // The page before it took the tab back: Stack Overflow goes on by itself
+      // once it believes that a human is there.
+      await _go(desk, address);
+      opens = await _shows(desk, word);
+    }
+    seen.add(('opens: $address', opens));
   }
-  for (final MapEntry(key: address, value: word) in _shut.entries) {
+  await _go(desk, _list, enter: 'alt+Return');
+  seen
+    ..add(('a new tab opens in the one tab', await _shows(desk, 'Linked list')))
+    ..add(('so does a link', await _link(desk)));
+  return [...seen, await _end(desk, hold)];
+}
+
+/// Ends [hold], and the extra tab with it: that still writes to the folder of
+/// the desktop.
+Future<Check> _end(Desk desk, Process hold) async {
+  await hold.stdin.close();
+  await endsWell(hold);
+  await pause(2000);
+  return ('the end of the hold closes it', _titles(desk).isEmpty);
+}
+
+/// That each address of [shut] stays shut.
+Future<List<Check>> _blocks(
+  Desk desk,
+  Iterable<MapEntry<String, String>> shut,
+) async {
+  final (hold, seen) = await _start(desk);
+  for (final MapEntry(key: address, value: word) in shut) {
     // From a page with a known title, so an old title is not a pass.
     await _go(desk, _wiki);
     final known = await _shows(desk, 'Binary search - Wikipedia');
@@ -114,13 +159,5 @@ Future<List<Check>> _checks(Desk desk) async {
     final still = await _shows(desk, word, start: true);
     seen.add(('shut: $address', known && blocked && still));
   }
-  await _go(desk, _list, enter: 'alt+Return');
-  seen
-    ..add(('a new tab opens in the one tab', await _shows(desk, 'Linked list')))
-    ..add(('so does a link', await _link(desk)));
-  await hold.stdin.close();
-  await endsWell(hold);
-  await pause(2000);
-  seen.add(('the end of the hold closes it', _titles(desk).isEmpty));
-  return seen;
+  return [...seen, await _end(desk, hold)];
 }

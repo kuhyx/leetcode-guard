@@ -31,12 +31,12 @@ typedef Node = Map<String, dynamic>;
 Future<void> pause(int milliseconds) =>
     Future<void>.delayed(Duration(milliseconds: milliseconds));
 
-/// Runs [checks] on a hidden desktop, prints each one and exits: 1 if any
-/// failed.
-Future<Never> runChecks(
-  Future<List<Check>> Function(Desk desk) checks, {
-  bool standInSearch = true,
-}) async {
+/// The checks that need one desktop after the other.
+typedef Part = Future<List<Check>> Function(Desk desk);
+
+/// Runs the [parts] side by side, each on a hidden desktop of its own, prints
+/// every check and exits: 1 if any failed.
+Future<Never> runChecks(List<Part> parts, {bool standInSearch = true}) async {
   if (!File(holdProgram).existsSync()) {
     stdout.writeln(
       'FAIL no $holdProgram: in app/, '
@@ -44,28 +44,41 @@ Future<Never> runChecks(
     );
     exit(1);
   }
-  final scratch = Directory.systemTemp.createTempSync('hidden-desk');
-  final desk = Desk._(scratch.path, standInSearch: standInSearch);
+  final seen = await Future.wait([
+    for (final (nth, part) in parts.indexed)
+      _onDesk(part, nth, standInSearch: standInSearch),
+  ]);
   var failed = false;
-  try {
-    await desk._open();
-    for (final (name, passed) in await checks(desk)) {
-      failed |= !passed;
-      stdout.writeln('${passed ? 'ok  ' : 'FAIL'} $name');
-    }
-  } finally {
-    await desk._close();
-    scratch.deleteSync(recursive: true);
+  for (final (name, passed) in seen.expand((checks) => checks)) {
+    failed |= !passed;
+    stdout.writeln('${passed ? 'ok  ' : 'FAIL'} $name');
   }
   exit(failed ? 1 : 0);
 }
 
+/// What [part] sees on the [nth] desktop of this run.
+Future<List<Check>> _onDesk(
+  Part part,
+  int nth, {
+  required bool standInSearch,
+}) async {
+  final scratch = Directory.systemTemp.createTempSync('hidden-desk');
+  final desk = Desk._(scratch.path, nth, standInSearch: standInSearch);
+  try {
+    await desk._open();
+    return await part(desk);
+  } finally {
+    await desk._close();
+    scratch.deleteSync(recursive: true);
+  }
+}
+
 /// The hidden desktop and what runs on it.
 final class Desk {
-  new _(this.scratch, {required bool standInSearch})
-    : _display = ':${500 + pid % 400}',
+  new _(this.scratch, int nth, {required bool standInSearch})
+    : _display = ':${500 + pid % 400 + 400 * nth}',
       // Under the runtime folder, where the real i3 keeps its socket too.
-      _socket = '${Platform.environment['XDG_RUNTIME_DIR']}/hold-$pid' {
+      _socket = '${Platform.environment['XDG_RUNTIME_DIR']}/hold-$pid-$nth' {
     env = {
       ...Platform.environment,
       'DISPLAY': _display,
